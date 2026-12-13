@@ -1,5 +1,5 @@
 # Grill: fundação (visão, acesso, infra, CI/CD)
-Atualizado em: 2026-12-12
+Atualizado em: 2026-12-13
 
 ## Contexto
 VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começando por Shadow of the Demon Lord. O diferencial é o motor de regras declarativo (ver `docs/VTTs e Ferramentas de Mestre em 2026_...md`). Este grill cobre a fundação: visão, acesso, infra e esteira de entrega.
@@ -35,7 +35,9 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D21** · **Regra de custo do WebSocket:** o cliente fecha a conexão quando a aba fica 5 min em segundo plano e reconecta ao voltar · um socket aberto 24 h mantém o Cloud Run ligado (~US$ 45/mês) · firme
 - **D22** · **Licença MIT** no repo público · deixa claro o que vale para PRs dos amigos · firme
 - **D23** · **Spec da S0 aprovada como está** (`.specs/sprint-00/`, com as 41 decisões propostas DP-01 a DP-41); os agentes trabalham pelo `tarefas.md` e o que se mostrar excessivo é cortado na execução · firme
-- **D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme
+- ~~**D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme~~ (revogada pela D26)
+- **D25** · **Revisão independente antes do PR:** o agente executor só faz push da branch e deixa a descrição do PR num arquivo da própria worktree; um agente revisor (Opus) revisa a branch contra a tarefa e a spec e pode corrigir defeitos claros; depois disso a sessão principal (Claude) abre o PR. Com a autorização do dono ("vai seguindo sem parar", 2026-12-13), a sessão principal também faz o merge por squash dos PRs revisados e roda os `apply` previstos na spec, mostrando o `plan` antes. Cada agente usa nomes de arquivo exclusivos (o scratchpad é compartilhado) · pedido do dono · firme
+- **D26** · **Remoto `euvhmac/searud` no GitHub, privado por enquanto** (revoga a D24). A D4 (repositório público) continua valendo: o repo vira público depois da revisão pré-público (R17 da S0: licença, pesquisa, imagens geradas, e-mail dos commits). Desde 2026-12-13 os commits usam o e-mail `noreply` do GitHub; os anteriores ainda têm o e-mail pessoal · firme
 
 ## Em aberto
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?

@@ -80,7 +80,7 @@ Pré-requisitos: **Node 26.15.0** (`.nvmrc`) e **pnpm 12.29.0** (`corepack enabl
 Para um pacote só: `pnpm --filter @searud/server <script>`. Previstos, ainda não instalados: fast-check ("replay do log = mesmo estado") e Playwright só como teste de fumaça.
 
 ## Fluxo de trabalho
-- **Plano → spec em arquivo → agente executando.** Nenhum agente roda sem plano aprovado e spec escrita (fundação D18). Cada sprint vira `.specs/sprint-XX/` (spec e tarefas) antes de começar, e cada tarefa vira um PR revisável.
+- **Plano → spec em arquivo → agente executando.** Nenhum agente roda sem plano aprovado e spec escrita (fundação D18). Cada sprint vira `.specs/sprint-XX/` (spec e tarefas) antes de começar, e cada tarefa vira um PR revisável. Antes de abrir o PR, a branch passa por uma **revisão independente** (fundação D25): o agente executor faz push e para; o PR só é aberto depois da revisão.
 - **Decisões novas** vão para o `grill.md` do tema, com número e estado: `- **D12** · decisão · motivo · firme` (ou `provisória`). Os números são por tema: cite "mestre D6". **Revogar é explícito:** riscar a antiga (`~~`) e apontar a nova ("revoga a D14"); nunca apagar nem reescrever em silêncio.
 - **Nos logs, decisão riscada ou "revoga a Dx" não vale.** Eles guardam o histórico, então há itens mortos que parecem vivos. Os mais traiçoeiros:
   - grid hexagonal e câmera 3/4 → hoje **top-down com grid quadrado** (exploração D24, sessão D22);
