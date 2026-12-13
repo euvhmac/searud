@@ -78,7 +78,8 @@ jobs:
             echo "::error::Generated files are out of date. Run the generators and commit the result."
             exit 1
           fi
-      # S0-16 adds the step "Docker image builds" after it (spec 7.1, DP-41), once the Dockerfile exists.
+      - name: Docker image builds # added by task S0-16, when the Dockerfile exists (DP-41)
+        run: docker build --build-arg GIT_SHA="${GITHUB_SHA}" --tag searud:ci .
 
   terraform:
     name: terraform
