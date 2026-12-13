@@ -9,7 +9,7 @@ O merge na `main` publica o site sozinho (fundação D7), mas a `stack.md` pede 
 
 Na S0 ainda não existem sessões de jogo (elas chegam na S2), mas o contrato da trava precisa existir desde já, para que a S2 só troque a fonte da resposta.
 
-Esta ADR registra a decisão **DP-37**, proposta da spec da S0 (seções 7.4 a 7.6 e 8.5), que concretiza o princípio técnico nº 2 da `stack.md`.
+Esta ADR registra a decisão **DP-37**, proposta na spec da S0 (seções 7.4 a 7.6 e 8.5), que concretiza o princípio técnico nº 2 da `stack.md`.
 
 ## Decisão
 
