@@ -1,0 +1,25 @@
+# infra/terraform.tfvars.example: copy to terraform.tfvars (git-ignored). Never commit real values.
+#
+#   cp infra/terraform.tfvars.example infra/terraform.tfvars
+#
+# Every value below is fake. Where to find the real ones: docs/runbooks/terraform.md.
+# Variables that are not listed here (project_id, region, zone, domain_name, github_owner,
+# github_repo, budget_amount_brl, db_deletion_protection, postgres_image) have public defaults
+# in variables.tf.
+
+# Billing account ID, format XXXXXX-XXXXXX-XXXXXX. See: gcloud billing accounts list
+billing_account_id = "000000-000000-000000"
+
+# Existing budget (created via gcloud). See: gcloud billing budgets list --billing-account=<ID>
+budget_id           = "00000000-0000-0000-0000-000000000000"
+budget_display_name = "same display name that `gcloud billing budgets describe` shows"
+
+# Numeric GitHub repository ID (hardens the WIF condition against repo rename/recreate).
+# See: gh api repos/euvhmac/searud --jq .id
+github_repository_id = "000000000"
+
+# OAuth client ID (not a secret). Empty until task S0-09 creates the client in the console.
+google_oauth_client_id = ""
+
+# Bootstrap: keep false until the first deploy (S0-18), then set true and apply again.
+enable_startup_probe = false
