@@ -12,6 +12,7 @@ Mesa virtual de RPG (VTT) que roda no navegador, feita para as mesas de um grupo
 | a ordem das sprints e o que cada uma entrega | [`.specs/roadmap.md`](.specs/roadmap.md) |
 | o que a sprint atual (S0) constrói | [`.specs/sprint-00/spec.md`](.specs/sprint-00/spec.md) |
 | como contribuir com código ou documentos | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| rodar, testar e depurar no seu computador, em detalhe | [`docs/runbooks/dev-local.md`](docs/runbooks/dev-local.md) |
 | as regras do projeto para agentes de IA | [`AGENTS.md`](AGENTS.md) |
 | por que as decisões de arquitetura foram tomadas | [`docs/adr/`](docs/adr/) |
 
@@ -39,7 +40,10 @@ pnpm db:up
 # 5. Variáveis de ambiente de desenvolvimento
 cp .env.example .env
 
-# 6. Servidor (porta 8080) e site (porta 5173)
+# 6. Tabelas do banco (aplica as migrações no Postgres local)
+pnpm --filter @searud/server job migrate
+
+# 7. Servidor (porta 8080) e site (porta 5173)
 pnpm dev
 ```
 
@@ -48,7 +52,8 @@ Depois abra `http://localhost:5173`.
 - No Windows com nvm-windows, informe a versão: `nvm install 26.15.0` e `nvm use 26.15.0`.
 - Se o seu Node não trouxer o Corepack, instale o pnpm direto: `npm install --global pnpm@12.29.0`.
 - O arquivo `.env` é só seu e não vai para o Git.
-- Entrar com Google, mesmo em desenvolvimento, precisa de credenciais OAuth no `.env` (`GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`) e do seu e-mail em `ALLOWED_EMAILS`. O passo a passo vai para `docs/runbooks/dev-local.md` (tarefa S0-16). Sem isso você vê a tela inicial, mas não consegue entrar.
+- Entrar com Google, mesmo em desenvolvimento, precisa de credenciais OAuth no `.env` (`GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`) e do seu e-mail em `ALLOWED_EMAILS`. O passo a passo está em [`docs/runbooks/dev-local.md`](docs/runbooks/dev-local.md). Sem isso você vê a tela inicial, mas não consegue entrar.
+- Os testes, as migrações, a imagem Docker e os problemas mais comuns (inclusive no Windows) também estão nesse runbook.
 
 ## Comandos do dia a dia
 
