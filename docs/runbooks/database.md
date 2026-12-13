@@ -23,7 +23,7 @@ Fonte: `.specs/sprint-00/spec.md`, seção 3 (DP-03 a DP-06), riscos R04 a R07 e
 | Backup lógico | `searud-pgdump.timer` | todo dia às 07:00 UTC (04:00 em Brasília): `pg_dump -Fc` para `gs://rpg-mesa-prod-backups/pg/`, mantido por 30 dias |
 | Snapshot | política `searud-db-daily` | todo dia às 08:00 UTC (05:00 em Brasília) no disco de dados, mantido por 7 dias |
 
-O que acontece a cada boot: o cloud-init regrava `/etc/searud/*` e as unidades; `searud-data-disk.service` monta o disco (e só o formata se estiver **sem sistema de arquivos**); `searud-postgres.service` sobe o contêiner (na **primeira** vez, com o diretório de dados vazio, lê a senha do Secret Manager e a imagem cria o usuário `searud`; nas seguintes **não** depende do Secret Manager); `searud-pgdump.timer` agenda o backup. `Restart=always` faz o Postgres subir de novo sozinho se o contêiner cair, e insistir se o primeiro `pull` da imagem falhar.
+O que acontece a cada boot: o cloud-init regrava `/etc/searud/*` e as unidades; `searud-data-disk.service` monta o disco (e só o formata se estiver **sem sistema de arquivos e zerado**, como sai um disco novo); `searud-postgres.service` sobe o contêiner (na **primeira** vez, com o diretório de dados vazio, lê a senha do Secret Manager e a imagem cria o usuário `searud`; nas seguintes **não** depende do Secret Manager); `searud-pgdump.timer` agenda o backup. `Restart=always` faz o Postgres subir de novo sozinho se o contêiner cair, e insistir se o primeiro `pull` da imagem falhar.
 
 ## 2. Acesso e diagnóstico
 
@@ -183,7 +183,7 @@ Por SSH (seção 2.1), na VM:
 
 ```bash
 # 1) as ferramentas que os scripts usam (risco R07): todas têm de imprimir um caminho (como root, que é quem as roda)
-sudo bash -c 'command -v curl sed tr wc base64 date blkid mountpoint mkfs.ext4 sleep chown docker docker-credential-gcr'
+sudo bash -c 'command -v curl sed tr wc head base64 date blkid mountpoint mkfs.ext4 sleep chown docker docker-credential-gcr'
 # 2) as unidades e o contêiner
 sudo systemctl status searud-data-disk searud-postgres searud-pgdump.timer --no-pager
 sudo docker ps
@@ -434,6 +434,7 @@ Não é rotina (o 18 muda o layout de `/var/lib/postgresql`): é uma migração 
 |---|---|---|
 | `terraform apply` diz que o bucket já existe (409) | o nome é global e já é de outra pessoa | avise: o nome muda por PR |
 | `searud-data-disk` falha com `blkid failed ... not formatting` | o `blkid` devolveu algo diferente de "disco vazio" ou "formatado" (ou não existe) | **não formate à mão** antes de entender: `sudo blkid /dev/disk/by-id/google-searud-data; echo $?` e `command -v blkid`; avise |
+| `searud-data-disk` falha com `not blank or could not be read: not formatting` | o `blkid` não reconheceu sistema de arquivos, mas o disco não lê como zeros (sistema de arquivos danificado) ou não pôde ser lido; o `blkid` devolve o mesmo código nos dois casos, por isso o script também confere se o disco está zerado | **não formate à mão**: `sudo blkid -p /dev/disk/by-id/google-searud-data; echo $?` e `sudo dmesg | tail -50`; avise. Se o sistema de arquivos estiver danificado, o caminho é o `fsck` ou o snapshot (seção 6.3), nunca o `mkfs` |
 | `searud-data-disk` falha com `not found` | o disco de dados não foi anexado (`gcloud compute instances describe searud-db --zone us-central1-a` mostra `disks`) | conferir o `apply`; a VM não pode subir o Postgres sem o disco |
 | `searud-postgres` reinicia a cada 15 s com erro no `pull` | `401`, `403`, `404` ou `429` no espelho | seção 3 e 4.1 |
 | `searud-postgres` falha antes do `docker run` com erro do `docker-credential-gcr` | `HOME` ou o binário não existem como a documentação do COS diz | `sudo journalctl -u searud-postgres -n 50 --no-pager`; avise |
