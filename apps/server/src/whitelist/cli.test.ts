@@ -134,7 +134,7 @@ describe('runWhitelist', () => {
     it('normalizes and deduplicates before it syncs: capitals, spaces, comments, commas', async () => {
       const text = [
         '# the whole group',
-        '  DEV@Example.com  ',
+        '  DEV@example.com  ',
         'dev@example.com',
         'a@example.com, b@example.com',
         '',

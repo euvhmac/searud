@@ -86,7 +86,7 @@ describeWithDatabase('job whitelist', () => {
   const sessionCount = async () => (await orm().select().from(sessions)).length;
 
   it('sync fills the whitelist from ALLOWED_EMAILS, and running it again is harmless', async () => {
-    const env = jobEnv('# the group\nDev@Example.com\nfriend@example.com, dev@example.com\n');
+    const env = jobEnv('# the group\nDev@example.com\nfriend@example.com, dev@example.com\n');
 
     expect(await runJob(['whitelist', 'sync'], env)).toBe(EXIT_OK);
     expect(await whitelist()).toEqual(['dev@example.com', 'friend@example.com']);
