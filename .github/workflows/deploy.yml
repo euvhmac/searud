@@ -1,0 +1,194 @@
+# Deploy to production (spec 7.4, DP-26, ADR 0006; fundação D7): a merge to main builds the image, runs
+# the migrations in the Cloud Run Job and switches the service, never during a live game session.
+#
+# It is OFF until the owner sets the repository variable DEPLOY_ENABLED to `true` (task S0-18): while it
+# is empty or `false`, the `guard` job is skipped and so is the whole deploy. Setting it to `false` again
+# pauses every deploy (before a game night, for instance). How to operate it: docs/runbooks/deploy.md.
+#
+# Who may deploy, in layers: only the `deploy` job (Environment `production`, whose branch policy admits
+# main alone) gets the OIDC token, and the Workload Identity Federation of Google accepts it only for this
+# repository, `refs/heads/main` and the Environment `production` (spec 5.8). The service account of the
+# deploy has no key and no project role. Pull requests never reach this file.
+# Hard rules (spec 7.8): every action pinned by SHA, `permissions: {}` at the top and the minimum per job,
+# `persist-credentials: false`, and every value of the GitHub contexts reaches `run:` through `env:`.
+# The Environment variables (GCP_PROJECT_ID, GCP_REGION, WIF_PROVIDER, DEPLOY_SA_EMAIL, PUBLIC_URL) come
+# from `terraform output github_environment_variables` (S0-10); nothing here is a secret.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      skip_live_check:
+        description: "Skip the live-session lock (emergency only)"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false # never kill a deploy halfway; GitHub keeps only the newest pending run
+
+jobs:
+  guard:
+    name: guard
+    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      stale: ${{ steps.check.outputs.stale }}
+    steps:
+      # Re-running an old run must never put an old version in production: a run of main is stale
+      # when main has moved on, and the deploy always publishes the tip of main.
+      - id: check
+        name: Is this run the tip of main?
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            # Not a run of main (a manual run on another branch): do not hide it here. The `deploy` job
+            # is refused by the branch policy of the Environment `production` and, if that were ever
+            # lifted, by the condition of the Workload Identity provider (spec 10, A11).
+            echo "::notice::This run is on ${GITHUB_REF}, not on main: the deploy job will be refused by the production Environment."
+            echo "stale=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
+          latest="$(git ls-remote --heads "https://github.com/${GITHUB_REPOSITORY}.git" main | cut -f1)"
+          if [ -z "${latest}" ]; then
+            echo "::error::Could not read the tip of main. Run the workflow again."
+            exit 1
+          fi
+          if [ "${latest}" = "${GITHUB_SHA}" ]; then
+            echo "stale=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "::notice::main is now at ${latest}; this run (${GITHUB_SHA}) is superseded and will not deploy."
+            echo "stale=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+  deploy:
+    name: deploy
+    needs: guard
+    if: ${{ needs.guard.outputs.stale == 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      REGION: ${{ vars.GCP_REGION }}
+      PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+      SERVICE: searud
+      JOB: searud-job
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/searud/app:${{ github.sha }}
+      SKIP_LIVE_CHECK: ${{ inputs.skip_live_check || 'false' }}
+    steps:
+      # The `guard` again, inside this job: "Re-run failed jobs" (or re-running this job alone) does not
+      # run `guard` again and reuses its old `stale=false`, so without this step a re-run of an old run
+      # would put an old version in production after main has moved on. Here it fails instead.
+      - name: Is this run still the tip of main?
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::This run is on ${GITHUB_REF}, not on main: it never deploys."
+            exit 1
+          fi
+          latest="$(git ls-remote --heads "https://github.com/${GITHUB_REPOSITORY}.git" main | cut -f1)"
+          if [ -z "${latest}" ]; then
+            echo "::error::Could not read the tip of main. Run the workflow again."
+            exit 1
+          fi
+          if [ "${latest}" != "${GITHUB_SHA}" ]; then
+            echo "::error::main is now at ${latest}; this run (${GITHUB_SHA}) is superseded and will not deploy. Start a new run instead (gh workflow run deploy.yml)."
+            exit 1
+          fi
+
+      # Fails in a second, with a clear message, instead of deep inside the auth step or as a 401 of the lock.
+      - name: Check the configuration
+        env:
+          WIF_PROVIDER: ${{ vars.WIF_PROVIDER }}
+          DEPLOY_SA_EMAIL: ${{ vars.DEPLOY_SA_EMAIL }}
+        shell: bash
+        run: |
+          failed=0
+          check() { # VARIABLE VALUE
+            if [ -z "$2" ]; then
+              echo "::error::The production Environment has no $1 variable (see docs/runbooks/deploy.md, section 2)."
+              failed=1
+            fi
+          }
+          check GCP_PROJECT_ID "${PROJECT_ID}"
+          check GCP_REGION "${REGION}"
+          check PUBLIC_URL "${PUBLIC_URL}"
+          check WIF_PROVIDER "${WIF_PROVIDER}"
+          check DEPLOY_SA_EMAIL "${DEPLOY_SA_EMAIL}"
+          if [ "${failed}" != "0" ]; then
+            exit 1
+          fi
+          # PUBLIC_URL is the audience of the ID token and the server compares it character by character.
+          if ! [[ "${PUBLIC_URL}" =~ ^https://[^/]+$ ]]; then
+            echo "::error::The PUBLIC_URL variable must be the bare origin of the site (https://host), with no trailing slash and no path."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image (no credentials needed yet)
+        run: docker build --build-arg GIT_SHA="${GITHUB_SHA}" --tag "${IMAGE}" .
+
+      - name: Authenticate to Google Cloud (WIF, no keys)
+        id: auth
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA_EMAIL }}
+          token_format: id_token
+          id_token_audience: ${{ vars.PUBLIC_URL }}
+          id_token_include_email: true # without the `email` claim the lock answers 403
+
+      - name: Push image
+        run: |
+          gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+          docker push "${IMAGE}"
+
+      - name: Live-session lock (before migrations)
+        env:
+          ID_TOKEN: ${{ steps.auth.outputs.id_token }}
+        run: bash .github/scripts/live-gate.sh
+
+      - name: Point the job at the new image
+        run: gcloud run jobs update "${JOB}" --project "${PROJECT_ID}" --region "${REGION}" --image "${IMAGE}" --quiet
+
+      # The job runs the same image on the same network. The migrations run in one transaction: if one
+      # fails, the schema is untouched and the deploy stops here, with the old revision still serving.
+      - name: Run migrations
+        run: gcloud run jobs execute "${JOB}" --project "${PROJECT_ID}" --region "${REGION}" --args=migrate --wait --quiet
+
+      # The ID token lasts 10 minutes and the migrations may have taken most of that: ask for another.
+      - name: Fresh ID token for the second lock check
+        id: auth_gate
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.DEPLOY_SA_EMAIL }}
+          create_credentials_file: false
+          token_format: id_token
+          id_token_audience: ${{ vars.PUBLIC_URL }}
+          id_token_include_email: true
+
+      - name: Live-session lock (right before the switch)
+        env:
+          ID_TOKEN: ${{ steps.auth_gate.outputs.id_token }}
+        run: bash .github/scripts/live-gate.sh
+
+      - name: Deploy service
+        run: gcloud run services update "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" --image "${IMAGE}" --quiet
+
+      - name: Smoke test
+        run: bash .github/scripts/smoke-test.sh
