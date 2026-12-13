@@ -1,14 +1,18 @@
+import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { createAppRouter } from './router';
+import './styles.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Missing #root element in index.html');
 }
 
-// Placeholder: the real SPA (router, login, connection indicator) arrives in S0-15.
+const router = createAppRouter();
+
 createRoot(rootElement).render(
   <StrictMode>
-    <h1>Searud</h1>
+    <RouterProvider router={router} />
   </StrictMode>,
 );

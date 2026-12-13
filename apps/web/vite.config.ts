@@ -1,7 +1,6 @@
+import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type ProxyOptions } from 'vite';
-
-// The TanStack Router plugin is added in S0-15, before react().
 
 // Forwards to the server WITHOUT rewriting the Host header. Vite's string shorthand
 // ('/api': 'http://...') sets changeOrigin: true, which would make the server see
@@ -14,7 +13,8 @@ const toServer = (options: ProxyOptions = {}): ProxyOptions => ({
 });
 
 export default defineConfig({
-  plugins: [react()],
+  // The router plugin generates src/routeTree.gen.ts and must run before the React plugin.
+  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
   server: {
     // PUBLIC_URL and the OAuth redirect URIs point at this port, so never fall back to another one.
     port: 5173,

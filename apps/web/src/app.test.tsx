@@ -1,0 +1,199 @@
+import { AuthErrorCodeSchema } from '@searud/shared';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { AUTH_ERROR_MESSAGES } from './lib/auth-errors';
+import { createAppRouter } from './router';
+import { socketAt, stubWebSocket } from './test/fakes';
+
+const user = {
+  id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
+  email: 'baldo@example.com',
+  name: 'Baldo',
+};
+
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+const noSession = () => jsonResponse(401, { error: 'unauthenticated' });
+const loggedIn = () => jsonResponse(200, { user });
+
+/** A server double: each handler answers one `METHOD /path`; anything else fails the test. */
+function stubServer(handlers: Record<string, () => Response>) {
+  const requests: string[] = [];
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(async (input, init) => {
+      const request = `${init?.method ?? 'GET'} ${String(input)}`;
+      requests.push(request);
+      const handler = handlers[request];
+      if (handler === undefined) {
+        throw new Error(`unexpected request: ${request}`);
+      }
+      return handler();
+    }),
+  );
+  return requests;
+}
+
+function renderApp(path = '/') {
+  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
+  render(<RouterProvider router={router} />);
+  return router;
+}
+
+describe('login screen (no session)', () => {
+  it('offers "Entrar com Google" as a plain link to /auth/login', async () => {
+    const requests = stubServer({ 'GET /api/me': noSession });
+
+    renderApp();
+
+    const link = await screen.findByRole('link', { name: 'Entrar com Google' });
+    expect(link.tagName).toBe('A');
+    expect(link.getAttribute('href')).toBe('/auth/login');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Searud');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
+    expect(requests).toEqual(['GET /api/me']);
+  });
+
+  it.each(AuthErrorCodeSchema.options)('explains ?auth_error=%s', async (code) => {
+    stubServer({ 'GET /api/me': noSession });
+
+    renderApp(`/?auth_error=${code}`);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe(AUTH_ERROR_MESSAGES[code]);
+    expect(screen.getByRole('link', { name: 'Entrar com Google' })).toBeTruthy();
+  });
+
+  it('tells a barred e-mail to ask the owner', async () => {
+    stubServer({ 'GET /api/me': noSession });
+
+    renderApp('/?auth_error=not_allowed');
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Este e-mail não tem acesso. Peça ao dono do servidor para liberar.',
+    );
+  });
+
+  it('ignores an auth_error that is not one of the known codes', async () => {
+    stubServer({ 'GET /api/me': noSession });
+
+    renderApp('/?auth_error=something_else');
+
+    await screen.findByRole('link', { name: 'Entrar com Google' });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('greeting (with a session)', () => {
+  it('greets the user and shows the connection and the logout button', async () => {
+    const sockets = stubWebSocket();
+    stubServer({ 'GET /api/me': loggedIn });
+
+    renderApp();
+
+    expect((await screen.findByText('Olá, Baldo')).tagName).toBe('P');
+    expect(screen.getByRole('status').textContent).toBe('Conectando…');
+    expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).toBeNull();
+    expect(sockets).toHaveLength(1);
+  });
+
+  it('falls back to the e-mail when Google gave no name', async () => {
+    stubWebSocket();
+    stubServer({ 'GET /api/me': () => jsonResponse(200, { user: { ...user, name: null } }) });
+
+    renderApp();
+
+    expect(await screen.findByText('Olá, baldo@example.com')).toBeTruthy();
+  });
+
+  it('ignores a stale ?auth_error once there is a session', async () => {
+    stubWebSocket();
+    stubServer({ 'GET /api/me': loggedIn });
+
+    renderApp('/?auth_error=not_allowed');
+
+    await screen.findByText('Olá, Baldo');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('logout', () => {
+  it('posts to /auth/logout, closes the socket and goes back to the login screen', async () => {
+    const sockets = stubWebSocket();
+    let session = true;
+    const requests = stubServer({
+      'GET /api/me': () => (session ? loggedIn() : noSession()),
+      'POST /auth/logout': () => {
+        session = false;
+        return new Response(null, { status: 204 });
+      },
+    });
+    renderApp();
+    fireEvent.click(await screen.findByRole('button', { name: 'Sair' }));
+
+    await screen.findByRole('link', { name: 'Entrar com Google' });
+
+    expect(requests).toEqual(['GET /api/me', 'POST /auth/logout', 'GET /api/me']);
+    expect(socketAt(sockets, 0).closedByClientWith).toBe(1000);
+    expect(screen.queryByText('Olá, Baldo')).toBeNull();
+  });
+
+  it('keeps the session on screen and says so when the server refuses', async () => {
+    stubWebSocket();
+    stubServer({
+      'GET /api/me': loggedIn,
+      'POST /auth/logout': () => jsonResponse(500, { error: 'internal' }),
+    });
+    renderApp();
+    const button = await screen.findByRole('button', { name: 'Sair' });
+
+    fireEvent.click(button);
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Não foi possível sair. Tente de novo.',
+    );
+    expect(screen.getByText('Olá, Baldo')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Sair' }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+  });
+});
+
+describe('failures', () => {
+  it('says the server did not answer and retries on request', async () => {
+    let serverUp = false;
+    const requests = stubServer({
+      'GET /api/me': () => (serverUp ? noSession() : jsonResponse(500, { error: 'internal' })),
+    });
+    renderApp();
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Não foi possível falar com o servidor.',
+    );
+    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).toBeNull();
+
+    serverUp = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+
+    await screen.findByRole('link', { name: 'Entrar com Google' });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(requests).toEqual(['GET /api/me', 'GET /api/me']);
+  });
+
+  it('says so for a path that is not a page, and links back home', async () => {
+    stubServer({ 'GET /api/me': noSession });
+
+    renderApp('/nada-aqui');
+
+    expect(await screen.findByText('Página não encontrada.')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Voltar ao início' }).getAttribute('href')).toBe('/');
+  });
+});
