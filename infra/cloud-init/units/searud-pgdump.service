@@ -1,0 +1,10 @@
+# One logical backup: pg_dump to the backups bucket (spec 3.7). Started by searud-pgdump.timer, or by
+# hand: sudo systemctl start searud-pgdump.service
+[Unit]
+Description=Searud daily pg_dump to GCS
+Requires=searud-postgres.service
+After=searud-postgres.service
+
+[Service]
+Type=oneshot
+ExecStart=/etc/searud/pg-dump.sh

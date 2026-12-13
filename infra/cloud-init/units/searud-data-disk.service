@@ -1,0 +1,9 @@
+# Formats the data disk if it is blank and mounts it at /mnt/disks/data (spec 3.5).
+# cloud-init writes this file on every boot and starts it with `systemctl start`.
+[Unit]
+Description=Searud data disk (format if blank, then mount)
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/etc/searud/mount-data-disk.sh

@@ -1,0 +1,50 @@
+#cloud-config
+# Rendered by templatefile() in database_vm.tf and sent to the VM as the `user-data` metadata key
+# (spec 3.5). The scripts and units are real files next to this one, so shellcheck can lint them:
+# this template only embeds them, indented to sit inside the YAML block scalars.
+#
+# Container-Optimized OS runs cloud-init on EVERY boot and /etc is stateless, so everything is
+# written again on each boot, and the services are started with `systemctl start`
+# (`systemctl enable` does not persist). Nothing here is a secret.
+write_files:
+  - path: /etc/searud/env
+    permissions: "0644"
+    content: |
+      ${indent(6, env_file)}
+  - path: /etc/searud/mount-data-disk.sh
+    permissions: "0755"
+    content: |
+      ${indent(6, mount_data_disk)}
+  - path: /etc/searud/fetch-db-password.sh
+    permissions: "0755"
+    content: |
+      ${indent(6, fetch_db_password)}
+  - path: /etc/searud/start-postgres.sh
+    permissions: "0755"
+    content: |
+      ${indent(6, start_postgres)}
+  - path: /etc/searud/pg-dump.sh
+    permissions: "0755"
+    content: |
+      ${indent(6, pg_dump)}
+  - path: /etc/systemd/system/searud-data-disk.service
+    permissions: "0644"
+    content: |
+      ${indent(6, unit_data_disk)}
+  - path: /etc/systemd/system/searud-postgres.service
+    permissions: "0644"
+    content: |
+      ${indent(6, unit_postgres)}
+  - path: /etc/systemd/system/searud-pgdump.service
+    permissions: "0644"
+    content: |
+      ${indent(6, unit_pgdump)}
+  - path: /etc/systemd/system/searud-pgdump.timer
+    permissions: "0644"
+    content: |
+      ${indent(6, unit_pgdump_timer)}
+runcmd:
+  - systemctl daemon-reload
+  - systemctl start searud-data-disk.service
+  - systemctl start searud-postgres.service
+  - systemctl start searud-pgdump.timer
