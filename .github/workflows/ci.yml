@@ -70,8 +70,14 @@ jobs:
       - run: pnpm test
       - run: pnpm build
       # ---- Steps that later tasks add to this job, below "pnpm build" and in this order ----
-      # S0-12 adds the step "Generated files are committed" here (spec 7.1; it also covers
-      #   apps/web/src/routeTree.gen.ts, which comes from S0-15).
+      - name: Generated files are committed # added by task S0-12 (Drizzle); it also covers routeTree.gen.ts (S0-15)
+        run: |
+          pnpm --filter @searud/server run db:generate
+          if [ -n "$(git status --porcelain -- apps/server/drizzle apps/web/src/routeTree.gen.ts)" ]; then
+            git status --short
+            echo "::error::Generated files are out of date. Run the generators and commit the result."
+            exit 1
+          fi
       # S0-16 adds the step "Docker image builds" after it (spec 7.1, DP-41), once the Dockerfile exists.
 
   terraform:
