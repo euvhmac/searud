@@ -1,0 +1,29 @@
+import react from '@vitejs/plugin-react';
+import { defineConfig, type ProxyOptions } from 'vite';
+
+// The TanStack Router plugin is added in S0-15, before react().
+
+// Forwards to the server WITHOUT rewriting the Host header. Vite's string shorthand
+// ('/api': 'http://...') sets changeOrigin: true, which would make the server see
+// "localhost:8080"; the canonical host redirect (spec 2.7) compares Host with PUBLIC_URL
+// ("localhost:5173") and would bounce every proxied request in a loop.
+const toServer = (options: ProxyOptions = {}): ProxyOptions => ({
+  target: 'http://localhost:8080',
+  changeOrigin: false,
+  ...options,
+});
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    // PUBLIC_URL and the OAuth redirect URIs point at this port, so never fall back to another one.
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      '/api': toServer(),
+      '/auth': toServer(),
+      '/healthz': toServer(),
+      '/ws': toServer({ ws: true }),
+    },
+  },
+});
