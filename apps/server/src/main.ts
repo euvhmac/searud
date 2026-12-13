@@ -1,7 +1,9 @@
+import { createRemoteJWKSet } from 'jose';
 import { buildApp } from './app';
 import { createGoogleOidcClient } from './auth/oidc';
 import { ConfigError, loadServerConfig, type ServerConfig } from './config';
 import { createDatabase } from './db/client';
+import { GOOGLE_JWKS_URL } from './internal/live-sessions';
 import { createBootstrapLogger, createLogger } from './logger';
 import { installShutdownHandlers } from './shutdown';
 
@@ -32,7 +34,10 @@ async function main(): Promise<void> {
       clientSecret: config.google.clientSecret,
       redirectUri: `${config.publicUrl}/auth/callback`,
     });
-    const app = await buildApp({ config, database, logger, oidc });
+    // Makes no request either: Google's keys are fetched (and cached) the first time a deploy
+    // asks /internal/live-sessions.
+    const jwks = createRemoteJWKSet(new URL(GOOGLE_JWKS_URL));
+    const app = await buildApp({ config, database, logger, oidc, jwks });
     installShutdownHandlers({ app, database, logger });
     // 0.0.0.0, not localhost: inside Cloud Run the container is reached from outside.
     await app.listen({ host: '0.0.0.0', port: config.port });

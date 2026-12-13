@@ -146,8 +146,7 @@ describe('SPA fallback', () => {
     '/auth',
     '/auth/nothing-here',
     '/auth/login/extra?code=x',
-    '/internal/live-sessions',
-    '/ws',
+    '/internal/nothing-here',
     '/ws/extra',
   ])('never falls back to the SPA for the reserved path %s (JSON 404)', async (url) => {
     const { app } = await startApp();
@@ -158,6 +157,24 @@ describe('SPA fallback', () => {
     expect(response.headers['content-type']).toContain('application/json');
     expect(ApiErrorSchema.parse(response.json())).toEqual({ error: 'not_found' });
   });
+
+  it.each([
+    ['/ws', 426],
+    ['/internal/live-sessions', 503],
+  ])(
+    'answers with the route itself, in JSON, at %s: its own status, never the SPA',
+    async (url, status) => {
+      // Not 404, because the routes exist (S0-14): a plain GET to /ws is not an upgrade, and with
+      // no DEPLOY_SA_EMAIL the deploy lock says it is not configured.
+      const { app } = await startApp();
+
+      const response = await request(app, { url, headers: { accept: HTML_ACCEPT } });
+
+      expect(response.statusCode).toBe(status);
+      expect(response.headers['content-type']).toContain('application/json');
+      expect(response.body).not.toContain('Searud test SPA');
+    },
+  );
 
   it('keeps the hardening headers on the SPA answers', async () => {
     const { app } = await startApp();
