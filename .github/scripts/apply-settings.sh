@@ -386,7 +386,10 @@ branch_policy=branch:${DEPLOY_BRANCH}"
   case "${code}" in
     200)
       have="$(ghx "repos/${REPO}/environments/${ENV_NAME}" --jq '"deployment_branch_policy.protected_branches=\(.deployment_branch_policy.protected_branches)", "deployment_branch_policy.custom_branch_policies=\(.deployment_branch_policy.custom_branch_policies)"')"
-      have+=$'\n'"$(ghx "repos/${REPO}/environments/${ENV_NAME}/deployment-branch-policies" --jq '.branch_policies[] | "branch_policy=\(.type):\(.name)"')"
+      # The branch policies only exist (and can only be listed) while custom branch policies are on.
+      if has_line "${have}" "deployment_branch_policy.custom_branch_policies=true"; then
+        have+=$'\n'"$(ghx "repos/${REPO}/environments/${ENV_NAME}/deployment-branch-policies?per_page=100" --jq '.branch_policies[] | "branch_policy=\(.type):\(.name)"')"
+      fi
       ;;
     404) ;; # not created yet: everything below is "missing"
     *) die "reading environment ${ENV_NAME}: unexpected HTTP status '${code}'" ;;
