@@ -1,13 +1,16 @@
 import type { FastifyInstance, InjectOptions, LightMyRequestResponse } from 'fastify';
+import { createLocalJWKSet, type JWTVerifyGetKey } from 'jose';
 import { buildApp } from '../app';
 import { type Env, loadServerConfig, type ServerConfig } from '../config';
 import { createDatabase, type Database } from '../db/client';
+import type { LiveSessionProvider } from '../internal/live-sessions';
 import { createLogger } from '../logger';
 import { closedPort } from './db';
 import { FakeOidc, TestClock } from './fakes';
 
-// Helpers to build the app in tests: no network (Google is a fake, see `test/fakes.ts`), and a
-// database that is down unless the test hands in a real one (see `test/db.ts`).
+// Helpers to build the app in tests: no network (Google is a fake, see `test/fakes.ts` and
+// `test/google.ts`), and a database that is down unless the test hands in a real one (see
+// `test/db.ts`).
 
 export const TEST_PUBLIC_URL = 'https://searud.example.com';
 export const TEST_HOST = 'searud.example.com';
@@ -59,7 +62,14 @@ export interface TestAppOptions {
   readonly env?: Readonly<Record<string, string | undefined>>;
   /** A real database. Without it the app gets one that refuses connections. */
   readonly database?: Database;
+  /** Google's signing keys (see `test/google.ts`). Without it Google publishes no keys at all. */
+  readonly jwks?: JWTVerifyGetKey;
+  /** Which game sessions are live. Without it, none (the S0's provider). */
+  readonly liveSessions?: LiveSessionProvider;
 }
+
+/** A Google that publishes no keys: every ID token fails to verify against it. */
+const NO_GOOGLE_KEYS: JWTVerifyGetKey = createLocalJWKSet({ keys: [] });
 
 export async function createTestApp(options: TestAppOptions = {}): Promise<TestApp> {
   const logLines: string[] = [];
@@ -82,7 +92,15 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
 
   let app: FastifyInstance;
   try {
-    app = await buildApp({ config, database, logger, oidc, now: clock.now });
+    app = await buildApp({
+      config,
+      database,
+      logger,
+      oidc,
+      jwks: options.jwks ?? NO_GOOGLE_KEYS,
+      liveSessions: options.liveSessions,
+      now: clock.now,
+    });
   } catch (error) {
     if (ownsDatabase) await database.close();
     throw error;

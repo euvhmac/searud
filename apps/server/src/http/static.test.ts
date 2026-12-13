@@ -146,7 +146,7 @@ describe('SPA fallback', () => {
     '/auth',
     '/auth/nothing-here',
     '/auth/login/extra?code=x',
-    '/internal/live-sessions',
+    '/internal/nothing-here',
     '/ws',
     '/ws/extra',
   ])('never falls back to the SPA for the reserved path %s (JSON 404)', async (url) => {
