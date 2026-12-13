@@ -1,0 +1,124 @@
+/*
+ * Provisional screen of the S0 (spec 2.12, DP-28): readable, with no design system. The game's
+ * look arrives with I2/S1. Colors come from the art bible (docs/arte/biblia-v1.md, section 3.1)
+ * so the page does not look like a generic app; system fonts only, no third-party assets.
+ */
+:root {
+  color-scheme: dark;
+  --ink: #0e0a08;
+  --panel: #1c1919;
+  --panel-raised: #2c2721;
+  --text: #c9af98;
+  --text-muted: #ad8d70;
+  --title: #ecb165;
+  --accent: #db7431;
+  --dried-blood: #69352a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* Padding, not a margin on .shell: that margin would collapse and make the page scroll. */
+  padding-top: 12vh;
+  background: var(--ink);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.shell {
+  width: min(26rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem;
+  background: var(--panel);
+  border: 1px solid var(--panel-raised);
+}
+
+.title {
+  margin: 0 0 1.5rem;
+  color: var(--title);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.greeting {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.notice {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--panel-raised);
+  border-left: 3px solid var(--dried-blood);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--title);
+  background: var(--title);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--title);
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--text-muted);
+}
+
+.button-quiet:hover {
+  background: var(--panel-raised);
+  border-color: var(--text);
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.connection-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+}
+
+.connection[data-status="connected"] .connection-dot {
+  border-color: var(--accent);
+  background: var(--accent);
+}
