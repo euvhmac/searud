@@ -102,5 +102,5 @@ jobs:
       - run: terraform -chdir=infra validate
       - name: ShellCheck (infra)
         run: |
-          # S0-08 adds here: shellcheck --shell=sh infra/cloud-init/scripts/*.sh
+          shellcheck --shell=sh infra/cloud-init/scripts/*.sh
           shellcheck infra/scripts/*.sh
