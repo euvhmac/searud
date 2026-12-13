@@ -20,7 +20,7 @@ Esta ADR registra a decisão **DP-37**, proposta na spec da S0 (seções 7.4 a 7
 5. **`DEPLOY_ENABLED`:** variável do repositório que funciona como chave geral. Vazia ou `false`, o deploy é pulado (o dono a desliga antes de uma noite de jogo). Uma guarda também descarta uma execução obsoleta, se a `main` já andou.
 6. **Migrações antes da troca de revisão.** Depois da trava, o workflow aponta o Cloud Run Job para a imagem nova e executa `migrate` (mesma imagem, mesma rede). O Drizzle aplica as migrações pendentes numa só transação: se uma falhar, o esquema fica intacto e o deploy para antes de trocar a revisão.
 7. **Migrações sempre compatíveis com a revisão anterior** (expandir/contrair): adicionar antes de usar e remover só numa migração posterior, porque o esquema pode ficar à frente do código se a revisão nova não subir.
-8. **A revisão nova só recebe tráfego depois do probe `/readyz`**, que consulta o banco e, com isso, exercita a rede até ele. Se o probe falhar, a revisão antiga segue servindo.
+8. **A revisão nova só recebe tráfego depois do probe `/ready`**, que consulta o banco e, com isso, exercita a rede até ele. Se o probe falhar, a revisão antiga segue servindo.
 9. **Rollback = reverter o PR** (um commit novo) e deixar o deploy rodar. Não existe migração "desfazer": corrige-se para a frente. Em emergência, mover o tráfego de volta para a revisão antiga com `gcloud` funciona na hora, mas o Terraform e o próximo deploy o desfazem.
 10. **Um deploy por vez:** o workflow usa um grupo de concorrência que não cancela o deploy em andamento.
 

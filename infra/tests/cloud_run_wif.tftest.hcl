@@ -153,11 +153,11 @@ run "service_is_cheap_private_egress_and_public_url_without_slash" {
 
   assert {
     condition     = length(google_cloud_run_v2_service.searud.template[0].containers[0].startup_probe) == 0
-    error_message = "enable_startup_probe = false must leave the startup probe out (the placeholder has no /readyz)."
+    error_message = "enable_startup_probe = false must leave the startup probe out (the placeholder has no /ready)."
   }
 }
 
-run "probe_switch_adds_readyz" {
+run "probe_switch_adds_ready" {
   command = plan
 
   variables {
@@ -165,8 +165,8 @@ run "probe_switch_adds_readyz" {
   }
 
   assert {
-    condition     = google_cloud_run_v2_service.searud.template[0].containers[0].startup_probe[0].http_get[0].path == "/readyz"
-    error_message = "enable_startup_probe = true must add the /readyz startup probe."
+    condition     = google_cloud_run_v2_service.searud.template[0].containers[0].startup_probe[0].http_get[0].path == "/ready"
+    error_message = "enable_startup_probe = true must add the /ready startup probe."
   }
 }
 

@@ -170,7 +170,7 @@ describe('sanitizeUrl', () => {
     expect(sanitizeUrl('/?auth_error=not_allowed')).toBe('/?auth_error=not_allowed');
     expect(sanitizeUrl('/api/me?x=1')).toBe('/api/me?x=1');
     expect(sanitizeUrl('/authors?id=1')).toBe('/authors?id=1');
-    expect(sanitizeUrl('/healthz')).toBe('/healthz');
+    expect(sanitizeUrl('/health')).toBe('/health');
     expect(sanitizeUrl(undefined)).toBeUndefined();
   });
 });

@@ -14,26 +14,26 @@ describeWithDatabase('the app with a real Postgres', () => {
     await testApp.close();
   });
 
-  it('GET /readyz answers 200 when the database answers select 1', async () => {
-    const response = await request(testApp.app, { url: '/readyz' });
+  it('GET /ready answers 200 when the database answers select 1', async () => {
+    const response = await request(testApp.app, { url: '/ready' });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(ReadyResponseSchema.parse(response.json())).toEqual({ status: 'ready' });
   });
 
-  it('GET /readyz answers 200 on any host, as the Cloud Run startup probe needs', async () => {
+  it('GET /ready answers 200 on any host, as the Cloud Run startup probe needs', async () => {
     const response = await testApp.app.inject({
       method: 'GET',
-      url: '/readyz',
+      url: '/ready',
       headers: { host: '169.254.8.129:8080' },
     });
 
     expect(response.statusCode).toBe(200);
   });
 
-  it('GET /healthz is unaffected by the database', async () => {
-    const response = await request(testApp.app, { url: '/healthz' });
+  it('GET /health is unaffected by the database', async () => {
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.statusCode).toBe(200);
   });

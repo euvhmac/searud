@@ -34,13 +34,13 @@ function smokeEnv(service: FakeServer, overrides: Record<string, string | undefi
 
 const paths = (service: FakeServer): string[] => service.requests.map((request) => request.path);
 
-/** The app: `/healthz` reports `version` and `/readyz` answers `ready` (200) or 503. */
+/** The app: `/health` reports `version` and `/ready` answers `ready` (200) or 503. */
 function app(version: string, ready = true): Responder {
   return (request) => {
-    if (request.path === '/healthz') {
+    if (request.path === '/health') {
       return { status: 200, body: JSON.stringify({ status: 'ok', version }) };
     }
-    if (request.path === '/readyz') {
+    if (request.path === '/ready') {
       return ready
         ? { status: 200, body: '{"status":"ready"}' }
         : { status: 503, body: '{"error":"not_ready","message":"database unavailable"}' };
@@ -52,14 +52,14 @@ function app(version: string, ready = true): Responder {
 describeWithTools('smoke-test.sh', () => {
   const harness = useScriptHarness();
 
-  it('passes when /healthz reports the SHA of the deploy and /readyz answers 200', async () => {
+  it('passes when /health reports the SHA of the deploy and /ready answers 200', async () => {
     const service = await harness.serve(app(SHA));
 
     const result = await harness.run(SCRIPT, smokeEnv(service));
 
     expect(result.code, result.output).toBe(0);
     expect(result.output).toContain('Smoke test passed');
-    expect(paths(service)).toEqual(['/healthz', '/readyz']);
+    expect(paths(service)).toEqual(['/health', '/ready']);
   });
 
   it('waits for the new revision: the old one answers first', async () => {
@@ -71,31 +71,31 @@ describeWithTools('smoke-test.sh', () => {
 
     expect(result.code, result.output).toBe(0);
     expect(result.output).toContain('waiting for');
-    expect(paths(service)).toEqual(['/healthz', '/healthz', '/readyz']);
+    expect(paths(service)).toEqual(['/health', '/health', '/ready']);
   });
 
-  it('waits for the database: /readyz answers 503 at first, as it does while Direct VPC comes up', async () => {
-    let readyz = 0;
+  it('waits for the database: /ready answers 503 at first, as it does while Direct VPC comes up', async () => {
+    let readyCalls = 0;
     const service = await harness.serve((request, nth) => {
-      if (request.path === '/readyz') readyz += 1;
-      return app(SHA, readyz !== 1)(request, nth);
+      if (request.path === '/ready') readyCalls += 1;
+      return app(SHA, readyCalls !== 1)(request, nth);
     });
 
     const result = await harness.run(SCRIPT, smokeEnv(service));
 
     expect(result.code, result.output).toBe(0);
-    expect(paths(service)).toEqual(['/healthz', '/readyz', '/healthz', '/readyz']);
+    expect(paths(service)).toEqual(['/health', '/ready', '/health', '/ready']);
   });
 
-  it('fails when /healthz never reports the SHA (the old revision still serves)', async () => {
+  it('fails when /health never reports the SHA (the old revision still serves)', async () => {
     const service = await harness.serve(app(OLD_SHA));
 
     const result = await harness.run(SCRIPT, smokeEnv(service));
 
     expect(result.code, result.output).toBe(1);
     expect(result.output).toContain(`still reports '${OLD_SHA}'`);
-    // Three attempts, and /readyz is not even asked about a revision that is not the new one.
-    expect(paths(service)).toEqual(['/healthz', '/healthz', '/healthz']);
+    // Three attempts, and /ready is not even asked about a revision that is not the new one.
+    expect(paths(service)).toEqual(['/health', '/health', '/health']);
   });
 
   it('fails when only a prefix of the SHA matches', async () => {
@@ -106,13 +106,13 @@ describeWithTools('smoke-test.sh', () => {
     expect(result.code, result.output).toBe(1);
   });
 
-  it('fails when the new revision cannot reach the database (/readyz keeps answering 503)', async () => {
+  it('fails when the new revision cannot reach the database (/ready keeps answering 503)', async () => {
     const service = await harness.serve(app(SHA, false));
 
     const result = await harness.run(SCRIPT, smokeEnv(service));
 
     expect(result.code, result.output).toBe(1);
-    expect(result.output).toContain('/readyz answers 503');
+    expect(result.output).toContain('/ready answers 503');
     expect(result.output).toContain('database');
   });
 
@@ -157,7 +157,7 @@ describeWithTools('smoke-test.sh', () => {
 
       expect(result.code, result.output).toBe(0);
       expect(result.output).not.toContain('::warning::');
-      expect(paths(domain)).toEqual(['/healthz']);
+      expect(paths(domain)).toEqual(['/health']);
     });
 
     it('only warns when it serves another version: a domain problem does not undo a healthy deploy', async () => {

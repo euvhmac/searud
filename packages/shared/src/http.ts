@@ -3,14 +3,14 @@ import { z } from 'zod';
 // HTTP contracts shared by the server (which builds the bodies) and the web app (which parses
 // them). Source of truth: .specs/sprint-00/spec.md, sections 1.7, 2.3 and 2.8.
 
-/** `GET /healthz`: the process is alive. Does not touch the database. */
+/** `GET /health`: the process is alive. Does not touch the database. */
 export const HealthResponseSchema = z.object({
   status: z.literal('ok'),
   version: z.string().min(1),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
-/** `GET /readyz`: the process can reach the database. Used as the Cloud Run startup probe. */
+/** `GET /ready`: the process can reach the database. Used as the Cloud Run startup probe. */
 export const ReadyResponseSchema = z.object({
   status: z.literal('ready'),
 });

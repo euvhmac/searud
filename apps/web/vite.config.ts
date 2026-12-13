@@ -22,7 +22,7 @@ export default defineConfig({
     proxy: {
       '/api': toServer(),
       '/auth': toServer(),
-      '/healthz': toServer(),
+      '/health': toServer(),
       '/ws': toServer({ ws: true }),
     },
   },

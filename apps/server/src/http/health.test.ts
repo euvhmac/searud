@@ -13,8 +13,8 @@ describe('health routes with a database that is down', () => {
     await testApp.close();
   });
 
-  it('GET /healthz answers 200 with the version, without touching the database', async () => {
-    const response = await request(testApp.app, { url: '/healthz' });
+  it('GET /health answers 200 with the version, without touching the database', async () => {
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toContain('application/json');
@@ -26,8 +26,8 @@ describe('health routes with a database that is down', () => {
     expect(testApp.database.pool.totalCount).toBe(0);
   });
 
-  it('GET /readyz answers 503 when the database refuses connections', async () => {
-    const response = await request(testApp.app, { url: '/readyz' });
+  it('GET /ready answers 503 when the database refuses connections', async () => {
+    const response = await request(testApp.app, { url: '/ready' });
 
     expect(response.statusCode).toBe(503);
     expect(response.headers['cache-control']).toBe('no-store');
@@ -37,8 +37,8 @@ describe('health routes with a database that is down', () => {
     });
   });
 
-  it('GET /readyz does not leak the connection error to the client, but logs the failure', async () => {
-    const response = await request(testApp.app, { url: '/readyz' });
+  it('GET /ready does not leak the connection error to the client, but logs the failure', async () => {
+    const response = await request(testApp.app, { url: '/ready' });
 
     expect(response.body).not.toContain('ECONNREFUSED');
     expect(response.body).not.toContain('127.0.0.1');
@@ -46,7 +46,7 @@ describe('health routes with a database that is down', () => {
   });
 });
 
-describe('GET /readyz timeout', () => {
+describe('GET /ready timeout', () => {
   it('answers 503 within the time limit when the database hangs', async () => {
     const app = Fastify();
     registerHealthRoutes(app, {
@@ -57,7 +57,7 @@ describe('GET /readyz timeout', () => {
     try {
       const startedAt = Date.now();
 
-      const response = await app.inject({ method: 'GET', url: '/readyz' });
+      const response = await app.inject({ method: 'GET', url: '/ready' });
 
       expect(response.statusCode).toBe(503);
       expect(Date.now() - startedAt).toBeLessThan(2_000);
@@ -73,7 +73,7 @@ describe('GET /readyz timeout', () => {
       pool: { query: async () => ({ rows: [{ '?column?': 1 }] }) },
     });
     try {
-      const response = await app.inject({ method: 'GET', url: '/readyz' });
+      const response = await app.inject({ method: 'GET', url: '/ready' });
 
       expect(response.statusCode).toBe(200);
       expect(response.json()).toEqual({ status: 'ready' });
