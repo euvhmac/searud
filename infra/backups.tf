@@ -36,3 +36,40 @@ resource "google_storage_bucket_iam_member" "db_backup_writer" {
   role   = "roles/storage.objectCreator"
   member = google_service_account.db.member
 }
+
+# Daily snapshot of the data disk, kept for 7 days. start_time is UTC, on the hour (the provider
+# documents 00, 04, 08, 12, 16 and 20): 08:00 UTC is 05:00 in Brasilia, an hour after the pg_dump.
+# The policy is attached to the DISK, not to the VM: attaching it to the instance would recreate it.
+# Snapshots are not covered by the Always Free allowance: ~1 to 3 GB of incremental data costs a few
+# cents a month (spec 9).
+resource "google_compute_resource_policy" "daily_snapshot" {
+  name        = "searud-db-daily"
+  description = "Daily snapshot of the Searud database data disk, kept for 7 days"
+  region      = var.region
+
+  snapshot_schedule_policy {
+    schedule {
+      daily_schedule {
+        days_in_cycle = 1
+        start_time    = "08:00"
+      }
+    }
+    retention_policy {
+      max_retention_days    = 7
+      on_source_disk_delete = "KEEP_AUTO_SNAPSHOTS"
+    }
+    snapshot_properties {
+      storage_locations = [var.region]
+      guest_flush       = false # COS has no guest flush: Postgres recovers from the WAL
+      labels            = { app = "searud" }
+    }
+  }
+
+  depends_on = [google_project_service.enabled]
+}
+
+resource "google_compute_disk_resource_policy_attachment" "data" {
+  name = google_compute_resource_policy.daily_snapshot.name
+  disk = google_compute_disk.data.name
+  zone = var.zone
+}
