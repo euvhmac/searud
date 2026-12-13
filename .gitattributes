@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.sh text eol=lf
+pnpm-lock.yaml linguist-generated
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary

@@ -1,0 +1,50 @@
+# Grill: fundação (visão, acesso, infra, CI/CD)
+Atualizado em: 2026-12-12
+
+## Contexto
+VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começando por Shadow of the Demon Lord. O diferencial é o motor de regras declarativo (ver `docs/VTTs e Ferramentas de Mestre em 2026_...md`). Este grill cobre a fundação: visão, acesso, infra e esteira de entrega.
+
+## Decisões
+- **D1** · Projeto pessoal para usar nas sessões com o grupo de amigos · motivação do usuário · firme
+- **D2** · Aplicação web · acesso pelo navegador, sem instalar nada · firme
+- **D3** · Login com Google (SSO) + whitelist de e-mails dos amigos · acesso restrito sem gerenciar senhas · firme
+- **D4** · Repositório público no GitHub do usuário; os amigos (da área de tecnologia) contribuem por PR · colaboração aberta · firme
+- **D5** · Infraestrutura no GCP · o usuário já tem a nuvem · firme
+- **D6** · Todo PR passa por gates de qualidade e segurança; se algum gate falhar, o PR fica bloqueado · firme
+- **D7** · Merge na `main` dispara o deploy automático; tudo em GitHub Actions + GCP · firme
+- **D8** · Princípios: custo sempre analisado, arquitetura escalável e sem over-engineering (nem no código, nem no que for provisionado) · firme
+- **D9** · Single-tenant: uma instância, um grupo. "Escalável" significa arquitetura bem pensada, não volume de usuários · firme
+- **D10** · Arquitetura orientada a eventos desde o início: tudo o que acontece na sessão (mover token, rolar dado, mudar HP) é um evento propagado em tempo real para todos, com experiência fluida e clara · "no final das contas é um jogo e existem eventos" · firme
+
+- **D11** · Estado autoritativo no servidor + log de eventos append-only (não é event sourcing puro). O log serve para histórico, reconexão, replay e IA. Princípios aceitos: comando ≠ evento; o servidor filtra por jogador antes de enviar; eventos numerados em sequência; eventos persistentes × efêmeros; UI otimista · evita versionar eventos antigos para replay · firme
+
+- **D12** · **IaC com Terraform** (estado remoto num bucket do GCS) · firme
+
+- **D13** · **Stack v2 aprovada** (`.specs/fundacao/stack.md`): TypeScript em tudo, pnpm workspaces, React 19 + Vite (sem Next.js), PixiJS imperativo, Fastify + WebSocket próprio, Postgres + Drizzle, openid-client, Biome, Vitest. Adesão ao parecer do Fable: memória é cache (persistir antes de transmitir), sem deploy durante sessão ao vivo, motor de regras com vocabulário fechado, RNG e visibilidade só no servidor · firme
+- **D14** · **Projeto GCP `rpg-mesa-prod`** (nome de exibição "RPG Mesa") criado em 2026-12-12 na organização GCP do dono, ligado à conta de faturamento, com **alerta de orçamento de R$ 150/mês** (50%, 90%, 100% e previsão de 100%). Criados via gcloud no bootstrap; o alerta será importado no Terraform · firme
+
+- **D15** · **Opção B de infra:** tudo em `us-central1`; Postgres em Docker na VM e2-micro Always Free (a vaga era do `chatbot-db`, VM **parada** em 2026-12-12, não apagada; o chatbot é projeto antigo de portfólio e o usuário religa quando precisar). Troca consciente: ~US$ 0–3/mês e ~150 ms de latência, com o Postgres sob nossa responsabilidade (snapshots + `pg_dump` no GCS). Revoga a região São Paulo e o Cloud SQL da proposta · firme
+
+- **D16** · **Domínio `searud.vhmac.com`:** CNAME `searud` → `ghs.googlehosted.com` criado na Hostinger em 2026-12-12 (TTL 3600). `vhmac.com` já é verificado no Google (desde o chatbot). Na S0, o Terraform cria o `google_cloud_run_domain_mapping` (região `us-central1` suporta) e o Google emite o certificado HTTPS. A pasta `.playwright-mcp/` (artefatos do Playwright) vai no `.gitignore` · firme
+
+- **D17** · **Idioma:** código em inglês (identificadores, commits, branches); documentação em português (`docs/`, `.specs/`, CLAUDE.md, PRs) · firme
+- **D18** · **Fluxo de trabalho:** plano → spec em arquivo → agente executando; nenhum agente roda sem plano aprovado e spec escrita · firme
+
+- **D19** · **Node 26** (26.15.0, LTS ativo desde out/2026) em vez do 24, que já está em manutenção · projeto começa do zero, suporte mais longo · firme
+- **D20** · **Domain mapping do Cloud Run testado na S0** (latência e WebSocket por `searud.vhmac.com`, aceite A8). Se falhar, a escolha entre `run.app` como URL canônica e um balanceador (~US$ 18/mês) volta para o dono · o recurso é Preview e WebSocket por ele não é documentado · firme
+- **D21** · **Regra de custo do WebSocket:** o cliente fecha a conexão quando a aba fica 5 min em segundo plano e reconecta ao voltar · um socket aberto 24 h mantém o Cloud Run ligado (~US$ 45/mês) · firme
+- **D22** · **Licença MIT** no repo público · deixa claro o que vale para PRs dos amigos · firme
+- **D23** · **Spec da S0 aprovada como está** (`.specs/sprint-00/`, com as 41 decisões propostas DP-01 a DP-41); os agentes trabalham pelo `tarefas.md` e o que se mostrar excessivo é cortado na execução · firme
+- **D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme
+
+## Em aberto
+- Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?
+
+## Estacionamento (ideias para depois)
+- Critério de "pronto" do MVP: uma sessão real de SotDL do começo ao fim no sistema, só com o Discord ao lado · sugestão do Claude
+- Log estruturado de eventos desde o início, para alimentar a IA depois · sugestão do Claude (absorvida pela D10)
+- Replay da sessão e "previously on…" gerados a partir do log de eventos · sugestão do Claude
+- Self-host com um botão para outros grupos (opção b da P2) · descartado por ora, mas o design single-tenant não impede
+
+## Fora de escopo
+- Conteúdo dos livros de SotDL no repositório (ancestralidades, magias etc.) · sem licença aberta; o repo é público, então só as mecânicas entram no código e o conteúdo fica no banco, cadastrado pelo grupo
