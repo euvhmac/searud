@@ -13,8 +13,8 @@ describe('health routes with a database that is down', () => {
     await testApp.close();
   });
 
-  it('GET /healthz answers 200 with the version, without touching the database', async () => {
-    const response = await request(testApp.app, { url: '/healthz' });
+  it('GET /health answers 200 with the version, without touching the database', async () => {
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['content-type']).toContain('application/json');

@@ -483,6 +483,6 @@ describe('without DEPLOY_SA_EMAIL', () => {
   it('lets the app start: only this route is affected', async () => {
     const { app } = await startApp({ env: { DEPLOY_SA_EMAIL: undefined } });
 
-    expect((await request(app, { url: '/healthz' })).statusCode).toBe(200);
+    expect((await request(app, { url: '/health' })).statusCode).toBe(200);
   });
 });

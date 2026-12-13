@@ -17,7 +17,7 @@ describe('security headers', () => {
   it('sends the CSP of the spec, and no upgrade-insecure-requests', async () => {
     const { app } = await startApp();
 
-    const response = await request(app, { url: '/healthz' });
+    const response = await request(app, { url: '/health' });
 
     const csp = String(response.headers['content-security-policy']);
     expect(csp.split(';').map((directive) => directive.trim())).toEqual([
@@ -42,7 +42,7 @@ describe('security headers', () => {
   it('sends the other hardening headers', async () => {
     const { app } = await startApp();
 
-    const { headers } = await request(app, { url: '/healthz' });
+    const { headers } = await request(app, { url: '/health' });
 
     expect(headers['x-content-type-options']).toBe('nosniff');
     expect(headers['x-frame-options']).toBe('DENY');
@@ -62,7 +62,7 @@ describe('security headers', () => {
       DB_PASSWORD: 'unused-in-this-test',
     });
 
-    const response = await request(app, { url: '/healthz' });
+    const response = await request(app, { url: '/health' });
 
     // vhmac.com hosts other subdomains: HSTS must stay on this host only.
     expect(response.headers['strict-transport-security']).toBe('max-age=31536000');
@@ -71,7 +71,7 @@ describe('security headers', () => {
   it('leaves HSTS out in development and tests', async () => {
     const { app } = await startApp();
 
-    const response = await request(app, { url: '/healthz' });
+    const response = await request(app, { url: '/health' });
 
     expect(response.headers['strict-transport-security']).toBeUndefined();
   });
@@ -139,7 +139,7 @@ describe('canonical host', () => {
     }
   });
 
-  it.each(['/healthz', '/readyz', '/internal/live-sessions', '/internal/anything/else?x=1'])(
+  it.each(['/health', '/readyz', '/internal/live-sessions', '/internal/anything/else?x=1'])(
     'does not redirect %s on any host',
     async (url) => {
       const { app } = await startApp();
@@ -155,12 +155,12 @@ describe('canonical host', () => {
     },
   );
 
-  it('serves /healthz on another host with the usual answer (the deploy smoke test)', async () => {
+  it('serves /health on another host with the usual answer (the deploy smoke test)', async () => {
     const { app } = await startApp();
 
     const response = await app.inject({
       method: 'GET',
-      url: '/healthz',
+      url: '/health',
       headers: { host: 'searud-abc123-uc.a.run.app' },
     });
 
@@ -199,10 +199,10 @@ describe('canonical host', () => {
 
 describe('isHostExempt and pathOf', () => {
   it('exempts only the health checks and /internal', () => {
-    for (const path of ['/healthz', '/readyz', '/internal', '/internal/live-sessions']) {
+    for (const path of ['/health', '/readyz', '/internal', '/internal/live-sessions']) {
       expect(isHostExempt(path), path).toBe(true);
     }
-    for (const path of ['/', '/api/me', '/internalx', '/healthz/x', '/auth/login', '/ws']) {
+    for (const path of ['/', '/api/me', '/internalx', '/health/x', '/auth/login', '/ws']) {
       expect(isHostExempt(path), path).toBe(false);
     }
   });

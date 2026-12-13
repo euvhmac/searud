@@ -30,15 +30,17 @@ Dispara em `push` na `main` e por `workflow_dispatch` (manual). Só roda **um de
 | 9 | Fresh ID token | pede um ID token novo: o primeiro vale 10 minutos e a migração pode ter demorado | seção 8 |
 | 10 | Live-session lock (right before the switch) | **trava nº 2**, logo antes da troca | seção 4 |
 | 11 | Deploy service | `gcloud run services update searud --image …`. Com o probe ligado, a revisão nova só recebe tráfego depois de o `/readyz` dar 200 | seções 6, 7.3 e 8 |
-| 12 | Smoke test | `/healthz` do endereço `run.app` tem de devolver o SHA do deploy e `/readyz` tem de dar 200; o domínio `searud.vhmac.com` só gera **aviso** | seção 8 |
+| 12 | Smoke test | `/health` do endereço `run.app` tem de devolver o SHA do deploy e `/readyz` tem de dar 200; o domínio `searud.vhmac.com` só gera **aviso** | seção 8 |
 
 Saber o que está no ar:
 
 ```bash
-curl -s https://searud.vhmac.com/healthz     # {"status":"ok","version":"<SHA do commit>"}
+curl -s https://searud.vhmac.com/health     # {"status":"ok","version":"<SHA do commit>"}
 gcloud run services describe searud --project "${PROJECT}" --region "${REGION}" \
   --format='value(spec.template.spec.containers[0].image)'
 ```
+
+O "está vivo" é `/health`, e não `/healthz`: o front-end do Google (GFE) do Cloud Run reserva alguns caminhos terminados em `z` e responde `/healthz` com um 404 HTML dele, que nunca chega ao app ("Reserved URL paths", nos *known issues* do Cloud Run). O `/readyz` fica: foi verificado em produção (responde pelo app, no `run.app` e no domínio) e é o caminho do *startup probe* já aplicado pelo Terraform; como o deploy só troca a imagem e mantém o probe, renomeá-lo quebraria a revisão nova. Uma troca futura exigiria uma versão de transição que sirva os dois caminhos, antes de mudar o probe no Terraform.
 
 ## 2. Configuração no GitHub (uma vez, na S0-18)
 
@@ -173,9 +175,9 @@ gh run watch                       # ou: gh run list --workflow deploy.yml --lim
 3. As **duas travas** terminam com o aviso `First deploy (the service still runs the placeholder image): live-session lock skipped.` (a imagem ainda é a *hello*, que não tem a rota).
 4. `Run migrations`: o job cria as tabelas (`users`, `sessions`, `allowed_emails`) no Postgres da VM, pela primeira vez.
 5. `Deploy service`: a revisão nova sobe (sem probe, na primeira vez) e recebe o tráfego.
-6. `Smoke test`: o `/healthz` do endereço `run.app` devolve o SHA, o `/readyz` dá 200 (prova que o Direct VPC alcança o banco) e, no fim, o aviso do domínio: se o certificado de `searud.vhmac.com` ainda não saiu, vem só um `::warning::` e o deploy fica verde.
+6. `Smoke test`: o `/health` do endereço `run.app` devolve o SHA, o `/readyz` dá 200 (prova que o Direct VPC alcança o banco) e, no fim, o aviso do domínio: se o certificado de `searud.vhmac.com` ainda não saiu, vem só um `::warning::` e o deploy fica verde.
 
-Depois: `curl -s https://searud.vhmac.com/healthz` (versão = SHA), a whitelist (`docs/runbooks/whitelist.md`: `whitelist sync --prune` no job) e ligar o probe: no `terraform.tfvars` ponha `enable_startup_probe = true` (ou apague a linha `false`: o padrão é `true`) e rode `terraform plan`, que deve mostrar **só** o probe do serviço; depois `terraform apply`, e um novo `plan` tem de dizer "No changes". Se o `plan` acusar outras diferenças, em algo que o `gcloud` gravou no serviço ou no job (o `ignore_changes` de `infra/cloud_run.tf` já cobre `image`, `client` e `client_version`), não aplique: registre no PR e acrescente o campo ao `ignore_changes` (spec 4.3).
+Depois: `curl -s https://searud.vhmac.com/health` (versão = SHA), a whitelist (`docs/runbooks/whitelist.md`: `whitelist sync --prune` no job) e ligar o probe: no `terraform.tfvars` ponha `enable_startup_probe = true` (ou apague a linha `false`: o padrão é `true`) e rode `terraform plan`, que deve mostrar **só** o probe do serviço; depois `terraform apply`, e um novo `plan` tem de dizer "No changes". Se o `plan` acusar outras diferenças, em algo que o `gcloud` gravou no serviço ou no job (o `ignore_changes` de `infra/cloud_run.tf` já cobre `image`, `client` e `client_version`), não aplique: registre no PR e acrescente o campo ao `ignore_changes` (spec 4.3).
 
 ### 7.3 Se o primeiro deploy falhar no meio
 
@@ -219,7 +221,7 @@ Esperado: o `guard` termina com o aviso `This run is on refs/heads/teste-negativ
 | `jobs update` ou `services update`: `Permission 'iam.serviceaccounts.actAs' denied` | falta o `serviceAccountUser` nas SAs `searud-run` e `searud-job` | revisar `infra/` (spec 5.7) |
 | `USER_PROJECT_DENIED` | a API de uso de serviço exige um papel que a SA de deploy não tem | spec 5.7: acrescentar `roles/serviceusage.serviceUsageConsumer` à SA, com justificativa no PR; não antecipar |
 | o build do `docker build` falha com `429 Too Many Requests` | cota do Docker Hub nos `FROM` | reexecutar; se persistir, PR com o espelho do ECR Público (spec 7.1) |
-| `Smoke test`: aviso do domínio | certificado ainda não saiu, ou o *domain mapping* (risco R01) | o deploy está saudável; confira `https://searud.vhmac.com/healthz` depois |
+| `Smoke test`: aviso do domínio | certificado ainda não saiu, ou o *domain mapping* (risco R01) | o deploy está saudável; confira `https://searud.vhmac.com/health` depois |
 | `Smoke test`: `/readyz answers 503` | o serviço não alcança o banco: Direct VPC, VM do banco, senha | `docs/runbooks/database.md`; logs do Cloud Run (seção 7.3) |
 
 ## 9. Forçar instâncias novas do Cloud Run

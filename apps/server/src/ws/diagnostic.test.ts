@@ -190,7 +190,9 @@ describe('a message that is not valid', () => {
     expect(logs()).toContainEqual(
       expect.objectContaining({ severity: 'WARNING', message: 'ws.message_ignored', reason }),
     );
-    if (text.length > 0) expect(lines.join('\n')).not.toContain(text);
+    // Leave out `time`: a timestamp can contain short payloads such as "42" by chance.
+    const logged = JSON.stringify(logs().map(({ time: _time, ...entry }) => entry));
+    if (text.length > 0) expect(logged).not.toContain(JSON.stringify(text).slice(1, -1));
   });
 
   it('is ignored when it is binary, even if its bytes spell a ping', () => {

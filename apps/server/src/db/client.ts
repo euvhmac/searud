@@ -46,7 +46,7 @@ function toPoolConfig(config: DatabaseConfig): PoolConfig {
 
 /**
  * Builds the pool without connecting: the first query opens the first connection, so the process
- * starts (and `/healthz` answers) even while the database is down; `/readyz` is what reports it.
+ * starts (and `/health` answers) even while the database is down; `/readyz` is what reports it.
  */
 export function createDatabase(config: DatabaseConfig, logger: AppLogger): Database {
   const pool = new Pool(toPoolConfig(config));

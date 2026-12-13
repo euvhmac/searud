@@ -260,13 +260,13 @@ Eles não são segredos, mas incluem o número do projeto: **não** os cole no r
 ```bash
 RUN_URL="$(terraform -chdir=infra output -raw cloud_run_url)"
 for i in 1 2 3 4 5 6; do
-  D="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' https://searud.vhmac.com/healthz)"
-  R="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' "${RUN_URL}/healthz")"
+  D="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' https://searud.vhmac.com/health)"
+  R="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' "${RUN_URL}/health")"
   echo "dominio: ${D}   run.app: ${R}"
 done
 ```
 
-Cada par mostra o código HTTP e o tempo até o primeiro byte, em segundos. Use `/healthz` e não `/`: o app de verdade responde nele em qualquer host (a URL `run.app` devolve um redirecionamento 308 para o domínio em todos os outros caminhos, e isso falsearia a medida). Com a imagem *hello* ele dá 404, o que não atrapalha: só o tempo importa. A primeira linha inclui a partida a frio (o serviço escala a zero): ignore-a. Anote a ordem de grandeza dos dois tempos e **decida**: aceitar o domain mapping (fundação D16) ou ir ao plano B do R01 (`run.app` como URL canônica ou balanceador global; fundação D20). O WebSocket pelo domínio não dá para testar agora, porque a imagem *hello* não fala WebSocket: quem prova é o indicador "Conectado" da S0-18 e o aceite A8 (≥ 10 min).
+Cada par mostra o código HTTP e o tempo até o primeiro byte, em segundos. Use `/health` e não `/`: o app de verdade responde nele em qualquer host (a URL `run.app` devolve um redirecionamento 308 para o domínio em todos os outros caminhos, e isso falsearia a medida). Com a imagem *hello* ele dá 404, o que não atrapalha: só o tempo importa. A primeira linha inclui a partida a frio (o serviço escala a zero): ignore-a. Anote a ordem de grandeza dos dois tempos e **decida**: aceitar o domain mapping (fundação D16) ou ir ao plano B do R01 (`run.app` como URL canônica ou balanceador global; fundação D20). O WebSocket pelo domínio não dá para testar agora, porque a imagem *hello* não fala WebSocket: quem prova é o indicador "Conectado" da S0-18 e o aceite A8 (≥ 10 min).
 
 **Registro:** anote na descrição do PR seguinte (ou num comentário) o resultado do `plan`, os tempos e a decisão sobre o R01, **sem IDs nem segredos**.
 

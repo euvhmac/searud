@@ -550,7 +550,7 @@ describe('the limit of /auth/*, per IP', () => {
     const ip = { 'x-forwarded-for': '203.0.113.30' };
     await loginsFrom(app, '203.0.113.30', AUTH_RATE_LIMIT_MAX + 1);
 
-    for (const url of ['/api/me', '/healthz']) {
+    for (const url of ['/api/me', '/health']) {
       for (let i = 0; i < AUTH_RATE_LIMIT_MAX + 5; i += 1) {
         const response = await request(app.app, { url, headers: ip });
         expect(response.statusCode, `${url} #${i}`).not.toBe(429);

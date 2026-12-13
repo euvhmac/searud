@@ -11,14 +11,14 @@ describe('request logging', () => {
   it('logs each request as Cloud Logging JSON, with the response status and time', async () => {
     testApp = await createTestApp();
 
-    await request(testApp.app, { url: '/healthz' });
+    await request(testApp.app, { url: '/health' });
 
     const logs = testApp.logs();
     const incoming = logs.find((line) => line.message === 'incoming request');
     const completed = logs.find((line) => line.message === 'request completed');
     expect(incoming).toMatchObject({
       severity: 'INFO',
-      req: { method: 'GET', url: '/healthz', host: 'searud.example.com' },
+      req: { method: 'GET', url: '/health', host: 'searud.example.com' },
     });
     expect(completed).toMatchObject({ severity: 'INFO', res: { statusCode: 200 } });
     expect(typeof completed?.responseTime).toBe('number');
@@ -42,7 +42,7 @@ describe('request logging', () => {
     testApp = await createTestApp();
 
     await request(testApp.app, {
-      url: '/healthz',
+      url: '/health',
       headers: { cookie: '__Host-searud_sid=a-session-token', authorization: 'Bearer a-jwt' },
     });
 
@@ -56,7 +56,7 @@ describe('the app as a whole', () => {
   it('answers the health check of a bare app (no SPA, database down)', async () => {
     testApp = await createTestApp();
 
-    const response = await request(testApp.app, { url: '/healthz' });
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.json()).toEqual({ status: 'ok', version: TEST_VERSION });
   });

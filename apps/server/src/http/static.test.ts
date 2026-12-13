@@ -204,10 +204,10 @@ describe('without PUBLIC_DIR (development: Vite serves the SPA)', () => {
     }
   });
 
-  it('still answers /healthz', async () => {
+  it('still answers /health', async () => {
     testApp = await createTestApp();
 
-    const response = await request(testApp.app, { url: '/healthz' });
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.statusCode).toBe(200);
   });

@@ -32,8 +32,8 @@ describeWithDatabase('the app with a real Postgres', () => {
     expect(response.statusCode).toBe(200);
   });
 
-  it('GET /healthz is unaffected by the database', async () => {
-    const response = await request(testApp.app, { url: '/healthz' });
+  it('GET /health is unaffected by the database', async () => {
+    const response = await request(testApp.app, { url: '/health' });
 
     expect(response.statusCode).toBe(200);
   });
