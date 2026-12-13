@@ -74,5 +74,9 @@ scan 'Google OAuth client secret' 'GOCSPX-[A-Za-z0-9_-]{20,}'
 
 if [ "${status}" -eq 0 ]; then
   echo "No sensitive data found in tracked files."
+else
+  # For contributors who are not used to this: the data stays in the PR history even if a later
+  # commit removes it, so the owner has to know.
+  echo "::error::Use a placeholder instead (user@example.com, 000000-000000-000000). If real data was already pushed, tell the owner privately: a new commit does not erase it. See CONTRIBUTING.md."
 fi
 exit "${status}"

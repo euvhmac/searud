@@ -79,6 +79,7 @@ violation() { # NAME LABEL VALUE: a file holding VALUE fails with LABEL, naming 
   run_guard 1
   says "$2"
   says 'sample.txt:1'
+  says 'CONTRIBUTING.md'
   never_says "$3"
   pass
 }
