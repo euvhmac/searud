@@ -7,15 +7,16 @@ Searud é um VTT (mesa virtual de RPG) web para o grupo de amigos do dono, come�
 O diferencial não é o tabuleiro, e sim o motor de regras: o mestre escreve as regras como dados, e o sistema aplica efeitos e rolagens, cita a origem no log e guia o jogador, para o mestre gastar a sessão em ambientação e NPCs.
 São três camadas, **Motor** (nosso, genérico) · **Regras** (o mestre escolhe: SotDL ou Livre, esta sem automação de regras) · **Conteúdo** (100% do mestre), com cara de jogo dark fantasy em 2D, não de app.
 
-**Estado atual:** fase de planejamento, **ainda sem código**. A primeira sprint de código é a **S0**, a fundação técnica (`.specs/roadmap.md`).
+**Estado atual:** sprint **S0** (fundação técnica) em execução: o monorepo, o Terraform e os arquivos do repositório já existem; o app ainda é um esqueleto. Progresso nas tarefas em `.specs/sprint-00/tarefas.md` e ordem das sprints em `.specs/roadmap.md`.
 
 ## Mapa do repo
-Hoje o repo só tem documentação:
+Documentação e memória do projeto:
 - `docs/`: visão do produto (`visao.md`), arte (`arte/`: imagem-mestre, moodboards, bíblia de arte `biblia-v1.md`) e a pesquisa de mercado de VTTs (contexto, não é decisão).
 - `.specs/`: memória do projeto. Um log de decisões por tema (`<tema>/grill.md`), `fundacao/stack.md`, `roadmap.md`, `planejamento/` (specs dos pacotes de planejamento) e, a partir da S0, `sprint-XX/` (spec e tarefas de cada sprint).
 - `.claude/skills/`: skills do Claude Code. A `grill-me` também define o formato dos logs.
+- `docs/adr/` (decisões de arquitetura) e `docs/runbooks/` (como operar: Terraform, banco, deploy).
 
-Estrutura **planejada** do monorepo (ainda não existe; nasce na S0):
+Estrutura do monorepo (criada na S0; o conteúdo de cada pacote cresce sprint a sprint):
 ```text
 apps/web         SPA: React 19 + Vite; HUD em DOM, mapa em PixiJS
 apps/server      Fastify 5 + WebSocket próprio
@@ -24,7 +25,7 @@ packages/shared  protocolo (comandos e eventos) e schemas Zod do Conteúdo
 packages/vision  visão e névoa, código compartilhado entre cliente e servidor
 infra/           Terraform (GCP, tudo em `us-central1`)
 ```
-Também planejados na S0: `.github/` (workflows, CODEOWNERS, template de PR) e `docs/adr/` (ADRs).
+`.github/` tem CODEOWNERS e template de PR; os workflows de CI e deploy entram ao longo da S0.
 
 ## Princípios de produto (inegociáveis)
 - **Não truncar o jogo.** O sistema nunca impõe por mecânica o que é decisão de roleplay: se o grupo fica junto ou se separa, a ordem em que os jogadores agem, a rota, o que o mestre põe na cena. Nada de forçar caminho (exploração D10, sessão D8, mestre D4).
@@ -76,7 +77,7 @@ Pré-requisitos: **Node 26.15.0** (`.nvmrc`) e **pnpm 12.29.0** (`corepack enabl
 | `pnpm check` | `lint` + `typecheck` + `test` + `build`: **rodar antes de abrir PR** |
 | `pnpm db:up` · `pnpm db:down` | sobe e derruba o Postgres 17.12 do `docker-compose.yml` (só desenvolvimento) |
 
-Para um pacote só: `pnpm --filter @searud/server <script>`. Observado na S0-02, no Windows: com a saída redirecionada (sem terminal interativo, como nos agentes), o `pnpm dev` pode deixar o Vite parado; nesse caso, suba `pnpm --filter @searud/web dev` e `pnpm --filter @searud/server dev` em processos separados. Previstos, ainda não instalados: fast-check ("replay do log = mesmo estado") e Playwright só como teste de fumaça.
+Para um pacote só: `pnpm --filter @searud/server <script>`. Previstos, ainda não instalados: fast-check ("replay do log = mesmo estado") e Playwright só como teste de fumaça.
 
 ## Fluxo de trabalho
 - **Plano → spec em arquivo → agente executando.** Nenhum agente roda sem plano aprovado e spec escrita (fundação D18). Cada sprint vira `.specs/sprint-XX/` (spec e tarefas) antes de começar, e cada tarefa vira um PR revisável.
