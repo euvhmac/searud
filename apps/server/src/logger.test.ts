@@ -1,6 +1,6 @@
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
-import { createLogger, createLoggerOptions, sanitizeUrl } from './logger';
+import { createBootstrapLogger, createLogger, createLoggerOptions, sanitizeUrl } from './logger';
 
 type LogLine = Record<string, unknown>;
 
@@ -180,5 +180,18 @@ describe('redaction safety net', () => {
     expect(line.req.headers.host).toBe('h');
     expect(line.res.headers['content-type']).toBe('text/html');
     expect(lines[0]).not.toContain('secret');
+  });
+});
+
+describe('createBootstrapLogger', () => {
+  it('honours a valid LOG_LEVEL, whatever its letter case', () => {
+    expect(createBootstrapLogger({ LOG_LEVEL: 'debug' }).level).toBe('debug');
+    expect(createBootstrapLogger({ LOG_LEVEL: 'WARN' }).level).toBe('warn');
+  });
+
+  it('falls back to info when LOG_LEVEL is missing or not a level', () => {
+    expect(createBootstrapLogger({}).level).toBe('info');
+    expect(createBootstrapLogger({ LOG_LEVEL: '' }).level).toBe('info');
+    expect(createBootstrapLogger({ LOG_LEVEL: 'verbose' }).level).toBe('info');
   });
 });

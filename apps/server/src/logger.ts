@@ -1,6 +1,6 @@
 import type { DestinationStream, Logger, LoggerOptions } from 'pino';
 import { pino } from 'pino';
-import type { LogLevel } from './config';
+import { type Env, LOG_LEVELS, type LogLevel } from './config';
 import { maskEmail } from './whitelist/parse';
 
 // Structured logs for Cloud Logging (spec 2.2): one JSON object per line on stdout, with the
@@ -88,4 +88,13 @@ export function createLoggerOptions(logLevel: LogLevel): LoggerOptions {
 export function createLogger(logLevel: LogLevel, destination?: DestinationStream): AppLogger {
   const options = createLoggerOptions(logLevel);
   return destination === undefined ? pino(options) : pino(options, destination);
+}
+
+/**
+ * A logger for failures that happen before the configuration is valid (so there is no parsed
+ * LOG_LEVEL yet): honours LOG_LEVEL when it is a valid level, otherwise logs at `info`.
+ */
+export function createBootstrapLogger(env: Env): AppLogger {
+  const requested = env.LOG_LEVEL?.toLowerCase();
+  return createLogger(LOG_LEVELS.find((level) => level === requested) ?? 'info');
 }
