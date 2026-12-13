@@ -19,14 +19,16 @@ import { createLogger } from '../logger';
 /** The generated migrations (`apps/server/drizzle`). */
 export const MIGRATIONS_DIR = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
-/** True when `DATABASE_URL` is set. Without it the integration tests are skipped locally. */
+/** True when `DATABASE_URL` is set. */
 export const hasDatabase = Boolean(process.env.DATABASE_URL);
 
 /**
- * `describe` for tests that need Postgres. Skipped when `DATABASE_URL` is missing, except in CI,
- * where `database-guard.test.ts` fails instead: "skipped" must never turn into "green".
+ * `describe` for tests that need Postgres. Locally they are skipped when `DATABASE_URL` is
+ * missing. In CI they are never skipped: they run and fail ("DATABASE_URL is not set"), so a
+ * missing Postgres can't turn into a green build (spec 1.6). `database-guard.test.ts` states the
+ * same rule with a single clear message.
  */
-export const describeWithDatabase = describe.skipIf(!hasDatabase);
+export const describeWithDatabase = describe.skipIf(!hasDatabase && !process.env.CI);
 
 export interface TestDatabase {
   readonly database: Database;
