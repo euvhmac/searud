@@ -46,7 +46,7 @@ Conferir que subiu:
 
 ```bash
 curl http://localhost:5173/health     # {"status":"ok","version":"dev"}
-curl http://localhost:8080/ready      # {"status":"ready"}  (precisa do banco no ar)
+curl http://localhost:8080/readyz      # {"status":"ready"}  (precisa do banco no ar)
 ```
 
 ## 3. Entrar com Google no ambiente local
@@ -143,7 +143,7 @@ No Linux, acrescente `--add-host=host.docker.internal:host-gateway`. Em outro te
 
 ```bash
 curl http://localhost:8080/health          # {"status":"ok","version":"test"}
-curl http://localhost:8080/ready           # {"status":"ready"}
+curl http://localhost:8080/readyz           # {"status":"ready"}
 docker exec searud-test id                  # uid=1000(node): o processo não roda como root
 docker run --rm searud:local ls -la         # o /app: dist, drizzle, node_modules, public e os package/pnpm-*; sem .env, .git, infra, docs nem .specs
 ```
@@ -163,7 +163,7 @@ A saída termina em `"message":"migrations applied"` e o código de saída é 0.
 Três avisos:
 1. **A imagem define `NODE_ENV=production`, e em produção o servidor ignora a `DATABASE_URL`**: ele monta a conexão pelas partes `DB_*` (por isso o exemplo acima as usa, como o Cloud Run). Passando só a `DATABASE_URL`, o servidor para na subida com `missing variables: DB_HOST, DB_PORT, ...`. Se preferir a URL, acrescente `-e NODE_ENV=development` (aí os cookies perdem o `__Host-` e o `Secure` e o HSTS some: não é o modo de produção).
 2. **`docker run --env-file .env` é uma armadilha.** O `.env` sobrescreve o que a imagem já define: o `PUBLIC_DIR=` **vazio** faz o servidor deixar de servir o site (`/` devolve `404` em JSON), o `NODE_ENV=development` tira a imagem do modo de produção e o `APP_VERSION=dev` esconde o `GIT_SHA`. Além disso, o `DATABASE_URL` do `.env` aponta para `localhost`, que dentro do contêiner é o próprio contêiner, e o `--env-file` do Docker não entende aspas nem valores de várias linhas (`ALLOWED_EMAILS`). Use `-e`, como acima.
-3. **Logar** no contêiner em `http://localhost:8080` não funciona: o redirect do OAuth seria `http://localhost:8080/auth/callback`, que o cliente OAuth do projeto não tem (só a 5173), e em modo produção os cookies são `__Host-` com `Secure`, que exigem `https` (alguns navegadores, como o Safari, não abrem exceção para `localhost`). Este teste cobre `/health`, `/ready`, o site e o job de migração.
+3. **Logar** no contêiner em `http://localhost:8080` não funciona: o redirect do OAuth seria `http://localhost:8080/auth/callback`, que o cliente OAuth do projeto não tem (só a 5173), e em modo produção os cookies são `__Host-` com `Secure`, que exigem `https` (alguns navegadores, como o Safari, não abrem exceção para `localhost`). Este teste cobre `/health`, `/readyz`, o site e o job de migração.
 
 ## 7. Problemas comuns
 

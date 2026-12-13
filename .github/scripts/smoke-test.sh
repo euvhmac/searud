@@ -3,13 +3,14 @@
 # service, through its *.run.app URL, three things:
 #   1. GET /health answers the SHA of this deploy as `version`: the new revision, not the old one,
 #      is serving (it retries: the traffic can take a moment to move);
-#   2. GET /ready answers 200: the database is reachable through Direct VPC egress. This is what protects
+#   2. GET /readyz answers 200: the database is reachable through Direct VPC egress. This is what protects
 #      the first deploy, when the startup probe is still off (spec 4.2);
 #   3. GET <PUBLIC_URL>/health answers the same SHA. Only a WARNING when it does not: a problem of the
 #      domain mapping (certificate, propagation) must not turn a healthy deploy red.
-# Both /health and /ready are answered on any host (spec 2.7). Nothing here is secret.
-# Not /healthz or /readyz: the Google front end of Cloud Run reserves paths ending in `z` and answers
-# /healthz with its own 404, so the request never reaches the app.
+# Both /health and /readyz are answered on any host (spec 2.7). Nothing here is secret.
+# Not /healthz: the Google front end of Cloud Run reserves some paths ending in `z` and answers /healthz
+# with its own 404, so the request never reaches the app. /readyz does reach it (verified in production)
+# and is the path of the startup probe, so it stays (see apps/server/src/http/health.ts).
 #
 # Required environment: PROJECT_ID, REGION, SERVICE, GITHUB_SHA.
 # Optional environment: PUBLIC_URL (enables step 3) and the knobs of the loop:
@@ -39,9 +40,9 @@ health_version() {
   curl --silent --max-time "${max_time}" "$1/health" 2> /dev/null | jq -r '.version // empty' 2> /dev/null || true
 }
 
-# ready_status BASE_URL: the HTTP status of BASE_URL/ready (000 when it does not answer).
-ready_status() {
-  curl --silent --output /dev/null --write-out '%{http_code}' --max-time "${max_time}" "$1/ready" 2> /dev/null || true
+# readyz_status BASE_URL: the HTTP status of BASE_URL/readyz (000 when it does not answer).
+readyz_status() {
+  curl --silent --output /dev/null --write-out '%{http_code}' --max-time "${max_time}" "$1/readyz" 2> /dev/null || true
 }
 
 if ! url="$(gcloud run services describe "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" \
@@ -56,12 +57,12 @@ passed=0
 for ((attempt = 1; attempt <= attempts; attempt++)); do
   version="$(health_version "${url}")"
   if [ "${version}" = "${GITHUB_SHA}" ]; then
-    ready="$(ready_status "${url}")"
+    ready="$(readyz_status "${url}")"
     if [ "${ready}" = "200" ]; then
       passed=1
       break
     fi
-    echo "Attempt ${attempt}/${attempts}: /health reports ${GITHUB_SHA}, but /ready answered ${ready:-nothing}."
+    echo "Attempt ${attempt}/${attempts}: /health reports ${GITHUB_SHA}, but /readyz answered ${ready:-nothing}."
   else
     echo "Attempt ${attempt}/${attempts}: /health reports '${version:-nothing}', waiting for ${GITHUB_SHA}."
   fi
@@ -74,7 +75,7 @@ if [ "${passed}" != "1" ]; then
   if [ "${version}" != "${GITHUB_SHA}" ]; then
     echo "::error::${url}/health still reports '${version:-nothing}' after ${attempts} attempts; expected ${GITHUB_SHA}. The new revision is not serving. See docs/runbooks/deploy.md."
   else
-    echo "::error::${url} runs ${GITHUB_SHA}, but /ready answers ${ready:-nothing}: the service cannot reach the database (Direct VPC egress, the database VM or the password). See docs/runbooks/deploy.md."
+    echo "::error::${url} runs ${GITHUB_SHA}, but /readyz answers ${ready:-nothing}: the service cannot reach the database (Direct VPC egress, the database VM or the password). See docs/runbooks/deploy.md."
   fi
   exit 1
 fi

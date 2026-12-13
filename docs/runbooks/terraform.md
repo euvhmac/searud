@@ -192,7 +192,7 @@ Esta etapa cria, em `infra/cloud_run.tf`, `infra/wif.tf` e `infra/budget.tf`: o 
    grep -c '^google_oauth_client_id *= *"[^"]' infra/terraform.tfvars   # tem de imprimir 1
    ```
 3. A conta ativa é a que verificou o domínio (R03): `gcloud domains list-user-verified` precisa listar `vhmac.com`, e o `gcloud auth application-default login` tem de ter sido feito com essa mesma conta (seção 2.2).
-4. `enable_startup_probe = false` no `terraform.tfvars`. A imagem *hello* não tem `/ready`: com o probe ligado, a primeira revisão nunca ficaria pronta.
+4. `enable_startup_probe = false` no `terraform.tfvars`. A imagem *hello* não tem `/readyz`: com o probe ligado, a primeira revisão nunca ficaria pronta.
 5. O orçamento existente confere com o HCL (seção 4, passo 1).
 
 **O plano esperado**, com as etapas S0-06 a S0-08 já aplicadas:
@@ -272,7 +272,7 @@ Cada par mostra o código HTTP e o tempo até o primeiro byte, em segundos. Use 
 
 ### 3.2 S0-18: ligar o probe de inicialização
 
-Só depois do primeiro deploy com sucesso (a revisão já roda o app de verdade, que tem `/ready`): coloque `enable_startup_probe = true` no `terraform.tfvars` (ou apague a linha: o padrão é `true`), rode `terraform -chdir=infra plan` e confira que a **única** diferença é o `startup_probe` do serviço; então `apply`. Se o plano mostrar outras diferenças que só vêm de metadados do `gcloud` (rótulos, anotações de cliente), acrescente-as ao `ignore_changes` do serviço e/ou do job num PR pequeno e anote o motivo (spec 4.3). Nunca aplique uma diferença que você não entende.
+Só depois do primeiro deploy com sucesso (a revisão já roda o app de verdade, que tem `/readyz`): coloque `enable_startup_probe = true` no `terraform.tfvars` (ou apague a linha: o padrão é `true`), rode `terraform -chdir=infra plan` e confira que a **única** diferença é o `startup_probe` do serviço; então `apply`. Se o plano mostrar outras diferenças que só vêm de metadados do `gcloud` (rótulos, anotações de cliente), acrescente-as ao `ignore_changes` do serviço e/ou do job num PR pequeno e anote o motivo (spec 4.3). Nunca aplique uma diferença que você não entende.
 
 ## 4. Orçamento: `import` (S0-10)
 
@@ -364,7 +364,7 @@ Duas armadilhas:
 | `Cannot import non-existent remote object` (orçamento) | `budget_id` ou `billing_account_id` errado no `terraform.tfvars` | `gcloud billing budgets list --billing-account=<ID_DE_FATURAMENTO>` e conferir (seção 2.4) |
 | o plano mostra mudança dentro de `google_billing_budget.monthly` | o HCL não espelha o orçamento (nome, filtro ou regras) | seção 4; não aplicar |
 | `Instance cannot be destroyed` no pool ou no provider do WIF | uma mudança tentou apagar ou recriar o pool ou o provider (`prevent_destroy`, R10) | não forçar: seção 5 |
-| a primeira revisão do serviço não fica pronta | `enable_startup_probe = true` com a imagem *hello*, que não tem `/ready` | `enable_startup_probe = false` até o primeiro deploy (seção 3.1) |
+| a primeira revisão do serviço não fica pronta | `enable_startup_probe = true` com a imagem *hello*, que não tem `/readyz` | `enable_startup_probe = false` até o primeiro deploy (seção 3.1) |
 
 ## 8. Atualizar Terraform ou provedores
 

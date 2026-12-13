@@ -109,7 +109,7 @@ variable "google_oauth_client_id" {
 # --- Switches --------------------------------------------------------------------------------
 
 variable "enable_startup_probe" {
-  description = "Cloud Run startup probe on /ready (S0-10). Set false in terraform.tfvars only for the bootstrap, while the service still runs the placeholder image (it has no /ready); after the first deploy (S0-18) set true and apply again. The default is true (final state), so production never runs without a probe unless someone sets false explicitly."
+  description = "Cloud Run startup probe on /readyz (S0-10). Set false in terraform.tfvars only for the bootstrap, while the service still runs the placeholder image (it has no /readyz); after the first deploy (S0-18) set true and apply again. The default is true (final state), so production never runs without a probe unless someone sets false explicitly."
   type        = bool
   default     = true
 }

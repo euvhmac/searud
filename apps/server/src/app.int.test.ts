@@ -14,18 +14,18 @@ describeWithDatabase('the app with a real Postgres', () => {
     await testApp.close();
   });
 
-  it('GET /ready answers 200 when the database answers select 1', async () => {
-    const response = await request(testApp.app, { url: '/ready' });
+  it('GET /readyz answers 200 when the database answers select 1', async () => {
+    const response = await request(testApp.app, { url: '/readyz' });
 
     expect(response.statusCode).toBe(200);
     expect(response.headers['cache-control']).toBe('no-store');
     expect(ReadyResponseSchema.parse(response.json())).toEqual({ status: 'ready' });
   });
 
-  it('GET /ready answers 200 on any host, as the Cloud Run startup probe needs', async () => {
+  it('GET /readyz answers 200 on any host, as the Cloud Run startup probe needs', async () => {
     const response = await testApp.app.inject({
       method: 'GET',
-      url: '/ready',
+      url: '/readyz',
       headers: { host: '169.254.8.129:8080' },
     });
 

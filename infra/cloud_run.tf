@@ -13,7 +13,7 @@
 #   - google_oauth_client_id is set in terraform.tfvars (the precondition below fails fast if not);
 #   - the database VM (S0-08) is applied: the app is useless without it, although `apply` itself does
 #     not need it to be up.
-# The first `apply` runs with enable_startup_probe = false, because the placeholder has no /ready.
+# The first `apply` runs with enable_startup_probe = false, because the placeholder has no /readyz.
 # After the first deploy (S0-18) it is set to true and applied again.
 
 locals {
@@ -127,15 +127,14 @@ resource "google_cloud_run_v2_service" "searud" {
         startup_cpu_boost = true
       }
 
-      # A startup probe only, no liveness probe (DP-08). The path is /ready, not /readyz: Cloud Run
-      # reserves paths ending in `z`. /ready runs `select 1`, so it exercises the
+      # A startup probe only, no liveness probe (DP-08). /readyz runs `select 1`, so it exercises the
       # Direct VPC for real: a revision that cannot reach the database gets no traffic and the deploy
-      # fails with the old revision untouched. The placeholder has no /ready, hence the switch.
+      # fails with the old revision untouched. The placeholder has no /readyz, hence the switch.
       dynamic "startup_probe" {
         for_each = var.enable_startup_probe ? [1] : []
         content {
           http_get {
-            path = "/ready"
+            path = "/readyz"
             port = 8080
           }
           period_seconds    = 10

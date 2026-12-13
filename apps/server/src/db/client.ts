@@ -46,7 +46,7 @@ function toPoolConfig(config: DatabaseConfig): PoolConfig {
 
 /**
  * Builds the pool without connecting: the first query opens the first connection, so the process
- * starts (and `/health` answers) even while the database is down; `/ready` is what reports it.
+ * starts (and `/health` answers) even while the database is down; `/readyz` is what reports it.
  */
 export function createDatabase(config: DatabaseConfig, logger: AppLogger): Database {
   const pool = new Pool(toPoolConfig(config));
@@ -71,7 +71,7 @@ export interface Queryable {
 }
 
 /**
- * True when `select 1` answers within `timeoutMs` (connecting included). This is what `/ready`
+ * True when `select 1` answers within `timeoutMs` (connecting included). This is what `/readyz`
  * uses, so it must never throw and never hang.
  */
 export async function pingDatabase(queryable: Queryable, timeoutMs: number): Promise<boolean> {

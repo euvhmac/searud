@@ -139,7 +139,7 @@ describe('canonical host', () => {
     }
   });
 
-  it.each(['/health', '/ready', '/internal/live-sessions', '/internal/anything/else?x=1'])(
+  it.each(['/health', '/readyz', '/internal/live-sessions', '/internal/anything/else?x=1'])(
     'does not redirect %s on any host',
     async (url) => {
       const { app } = await startApp();
@@ -199,7 +199,7 @@ describe('canonical host', () => {
 
 describe('isHostExempt and pathOf', () => {
   it('exempts only the health checks and /internal', () => {
-    for (const path of ['/health', '/ready', '/internal', '/internal/live-sessions']) {
+    for (const path of ['/health', '/readyz', '/internal', '/internal/live-sessions']) {
       expect(isHostExempt(path), path).toBe(true);
     }
     for (const path of ['/', '/api/me', '/internalx', '/health/x', '/auth/login', '/ws']) {

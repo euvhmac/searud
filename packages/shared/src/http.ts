@@ -10,7 +10,7 @@ export const HealthResponseSchema = z.object({
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;
 
-/** `GET /ready`: the process can reach the database. Used as the Cloud Run startup probe. */
+/** `GET /readyz`: the process can reach the database. Used as the Cloud Run startup probe. */
 export const ReadyResponseSchema = z.object({
   status: z.literal('ready'),
 });

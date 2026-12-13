@@ -371,7 +371,7 @@ sudo systemctl stop searud-postgres      # desligamento limpo (até 60 s)
 gcloud compute instances reset searud-db --project rpg-mesa-prod --zone us-central1-a
 ```
 
-Depois confira a seção 2.3. O Cloud Run tolera a queda do banco: o `/ready` volta a 200 quando o Postgres sobe, e o pool de conexões reabre sozinho.
+Depois confira a seção 2.3. O Cloud Run tolera a queda do banco: o `/readyz` volta a 200 quando o Postgres sobe, e o pool de conexões reabre sozinho.
 
 ### 7.2 Mudar o cloud-init (scripts, unidades, parâmetros do Postgres)
 
@@ -417,7 +417,7 @@ unset NEW_PW
 ```
 
 4. Force uma instância nova do Cloud Run para ela ler a senha nova (o serviço e o job usam a versão `latest`, resolvida quando a instância sobe): um deploy qualquer (veja `docs/runbooks/deploy.md`, seção 9) ou esperar o serviço zerar as instâncias (`min = 0`; cerca de 15 min sem tráfego). O job (`searud-job`) pega a senha nova na próxima execução.
-5. Confira que o `/ready` do serviço volta a 200 depois do passo 4, e que o `psql` do túnel da seção 2.2 entra com a senha nova (`latest`).
+5. Confira que o `/readyz` do serviço volta a 200 depois do passo 4, e que o `psql` do túnel da seção 2.2 entra com a senha nova (`latest`).
 
 **Nunca destrua nem desabilite a versão 1** do segredo: ela é do Terraform. Ele a recriaria com uma senha aleatória nova, e `latest` passaria a diferir do banco. Nas rotações seguintes, destrua só as versões que você mesmo criou (a 2, depois a 3...), quando houver uma mais nova: cada versão ativa a mais que 6 na conta custa US$ 0,06/mês.
 

@@ -5,7 +5,7 @@ import type { ServerConfig } from '../config';
 // Security headers (helmet) and the canonical host redirect (spec 2.4 and 2.7).
 
 /** Paths answered on any host: the deploy and the smoke test reach the service by its run.app URL. */
-const HOST_EXEMPT_PATHS: ReadonlySet<string> = new Set(['/health', '/ready', '/internal']);
+const HOST_EXEMPT_PATHS: ReadonlySet<string> = new Set(['/health', '/readyz', '/internal']);
 const HOST_EXEMPT_PREFIX = '/internal/';
 
 export function pathOf(url: string): string {
