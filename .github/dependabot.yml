@@ -1,0 +1,43 @@
+# Dependabot version updates (spec 7.3, DP-35): weekly, with a 7-day cooldown on npm and GitHub Actions,
+# minor and patch bumps of npm grouped in one PR, and the majors of Node and Postgres left to a deliberate decision.
+# Dependabot does not update the Postgres image referenced in the cloud-init or in the Terraform files:
+# that bump is manual (ADR 0003).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: ["/", "/apps/*", "/packages/*"]
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Sao_Paulo }
+    open-pull-requests-limit: 5
+    cooldown: { default-days: 7 }
+    groups:
+      minor-and-patch: { update-types: [minor, patch] }
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"] # follows the Node engine, which is a deliberate decision
+    commit-message: { prefix: "chore(deps)" }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Sao_Paulo }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "chore(ci)" }
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Sao_Paulo }
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    commit-message: { prefix: "chore(docker)" }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Sao_Paulo }
+    ignore:
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"] # a Postgres major is a planned dump/restore (ADR 0003)
+    commit-message: { prefix: "chore(docker)" }
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: America/Sao_Paulo }
+    ignore:
+      - dependency-name: "hashicorp/google"
+        update-types: ["version-update:semver-major"]
+    commit-message: { prefix: "chore(infra)" }
