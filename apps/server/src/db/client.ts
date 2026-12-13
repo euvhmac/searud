@@ -1,10 +1,17 @@
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle, type NodePgDatabase, type NodePgQueryResultHKT } from 'drizzle-orm/node-postgres';
+import type { PgDatabase } from 'drizzle-orm/pg-core';
 import { Pool, type PoolConfig } from 'pg';
 import type { DatabaseConfig } from '../config';
 import type { AppLogger } from '../logger';
 import * as schema from './schema';
 
 export type Orm = NodePgDatabase<typeof schema>;
+
+/**
+ * What the Drizzle client and a transaction (`orm.transaction((tx) => ...)`) have in common.
+ * Functions that run queries take this, so the caller decides whether they join a transaction.
+ */
+export type Executor = PgDatabase<NodePgQueryResultHKT, typeof schema>;
 
 /** The connection pool and the Drizzle client built on top of it. */
 export interface Database {
