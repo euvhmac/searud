@@ -1,0 +1,100 @@
+# Gates of every pull request (spec 7.1; fundação D6). A red check blocks the merge, and the merge
+# to main publishes, so none of these steps may be skipped, softened or bypassed.
+#
+# The job name is the name of the required check in the repository rulesets (spec 7.7, task S0-11):
+# renaming `checks` or `terraform` means updating .github/rulesets/main-integrity.json too.
+# No `paths` filter on purpose: a required check that does not run stays pending forever.
+# Hard rules (spec 7.8): every action pinned by SHA, `permissions: {}` at the top and the minimum
+# per job, `persist-credentials: false`, no secrets, nothing from github.event.* inside `run:`.
+#
+# Shared file: each later task only adds its own block, where the comments below say so.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    services:
+      postgres:
+        # Same Postgres version as docker-compose.yml (and, from S0-08, as the database VM):
+        # change them together.
+        # If the runner gets "429 Too Many Requests" from Docker Hub, use the ECR Public mirror
+        # public.ecr.aws/docker/library/postgres:17.12-trixie and say so in the PR (spec 7.1).
+        image: postgres:17.12-trixie
+        env:
+          POSTGRES_USER: searud
+          POSTGRES_PASSWORD: searud # throw-away CI database, not a secret
+          POSTGRES_DB: searud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U searud -d searud"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      CI: "true"
+      DATABASE_URL: postgres://searud:searud@localhost:5432/searud
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: No sensitive data in tracked files
+        run: bash .github/scripts/check-no-sensitive.sh
+      - name: Leak guard self-test
+        run: bash .github/scripts/check-no-sensitive.test.sh
+      - name: ShellCheck (.github/scripts)
+        run: shellcheck .github/scripts/*.sh
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      # ---- Steps that later tasks add to this job, below "pnpm build" and in this order ----
+      # S0-12 adds the step "Generated files are committed" here (spec 7.1; it also covers
+      #   apps/web/src/routeTree.gen.ts, which comes from S0-15).
+      # S0-16 adds the step "Docker image builds" after it (spec 7.1, DP-41), once the Dockerfile exists.
+
+  terraform:
+    name: terraform
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      # No credentials and no state access: `init -backend=false`, and the CI never plans or applies.
+      - run: terraform -chdir=infra fmt -check -recursive -diff
+      - run: terraform -chdir=infra init -backend=false -input=false
+      - run: terraform -chdir=infra validate
+      - name: ShellCheck (infra)
+        run: |
+          # S0-08 adds here: shellcheck --shell=sh infra/cloud-init/scripts/*.sh
+          shellcheck infra/scripts/*.sh
