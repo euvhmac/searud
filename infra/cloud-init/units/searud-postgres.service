@@ -1,0 +1,23 @@
+# Postgres 17 in a container (spec 3.5). The layout follows the Container-Optimized OS documentation:
+# Wants/After gcr-online.target, HOME=/home/cloudservice (the only place docker-credential-gcr may
+# write its credentials) and docker-credential-gcr for the Artifact Registry host. REGISTRY_HOST and
+# the rest come from /etc/searud/env.
+# Restart=always with RestartSec=15 makes the service insist on its own if the first image pull
+# fails (for example, a 429 from Docker Hub behind the mirror).
+[Unit]
+Description=Searud PostgreSQL 17 (container)
+Requires=searud-data-disk.service
+After=searud-data-disk.service docker.service gcr-online.target network-online.target
+Wants=gcr-online.target network-online.target
+
+[Service]
+Environment="HOME=/home/cloudservice"
+EnvironmentFile=/etc/searud/env
+Restart=always
+RestartSec=15
+TimeoutStartSec=900
+ExecStartPre=/bin/mkdir -p /home/cloudservice
+ExecStartPre=/usr/bin/docker-credential-gcr configure-docker --registries=${REGISTRY_HOST}
+ExecStartPre=-/usr/bin/docker rm -f searud-postgres
+ExecStart=/etc/searud/start-postgres.sh
+ExecStop=/usr/bin/docker stop -t 60 searud-postgres

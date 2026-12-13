@@ -1,0 +1,13 @@
+# 07:00 UTC (04:00 in Brasilia), one hour before the disk snapshot of backups.tf (spec 3.7).
+# Persistent=true runs a missed backup as soon as the VM is back.
+[Unit]
+Description=Searud daily pg_dump timer
+
+[Timer]
+OnCalendar=*-*-* 07:00:00 UTC
+Persistent=true
+RandomizedDelaySec=300
+Unit=searud-pgdump.service
+
+[Install]
+WantedBy=timers.target
