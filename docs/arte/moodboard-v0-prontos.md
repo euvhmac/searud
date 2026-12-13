@@ -62,7 +62,7 @@ Flat dark background, centered, consistent lighting from the top-left, no text.
 Avoid: lava, fire, flames, glowing blades, neon, crystals, sparkles, particles, oversized or exaggerated fantasy shapes, cartoonish game-like look.
 ```
 
-## 7 · Interface (HUD) na pegada Diablo → `ui-hud-gemini.png`
+## 7 · Interface (HUD) na pegada Diablo → `ui-hud-gemini.png` (substituído pelo 7b)
 
 ```
 Game UI mockup for an original 2D dark fantasy tactical RPG, 16:9 screenshot of the in-session HUD over a dim hex map (the map is blurred, the UI is the focus).
@@ -74,7 +74,7 @@ No real game logos, no real text other than short placeholder words.
 
 ## 7b · Interface (HUD) v2, sobre battlemap top-down → `ui-hud-v2-gemini.png`
 
-Substitui o prompt 7, que ainda pede mapa hexagonal (revogado: exploração D24). **Anexe a imagem-mestre** (`docs/arte/moodboard/v1-cena-gemini.png`) junto com o prompt.
+Substitui o prompt 7, que ainda pede mapa hexagonal (revogado: exploração D24). Na I2, ele é o `docs/arte/prompts-i2/02-hud-sessao.md` (mesmo texto). **Anexe a imagem-mestre** (`docs/arte/moodboard/v1-cena-gemini.png`) junto com o prompt.
 
 ```
 Use the attached image ONLY as the style reference for the hand-painted rendering: heavy warm-black ink outlines of varied thickness, flat muted colors with hard-edged shading, worn and weathered materials, grim mood. Do NOT copy its scene, camera angle or hexagonal grid.

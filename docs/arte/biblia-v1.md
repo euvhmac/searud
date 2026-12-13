@@ -692,12 +692,12 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 ---
 
 ## 13. Pendências
-**Depende do prompt 4 (ícones v2)**
+**Depende do prompt 4 (ícones v2; na I2, `docs/arte/prompts-i2/01-icones-raridade.md`)**
 - Validar a escada de raridade (8.2), a orientação diagonal e a legibilidade a 64 px.
 - Confirmar o ícone **sem moldura** em produção (a moldura do prompt 4 é só teste).
 - Conferir se a arma "na mão" (peça) e o ícone ficam coerentes.
 
-**Depende do prompt 7 (HUD)**
+**Depende do prompt 7b (HUD; na I2, `docs/arte/prompts-i2/02-hud-sessao.md`)**
 - Validar a linguagem de materiais, o nível de brilho das runas e a fatiabilidade em 9 partes (seção 9).
 - Escolher as fontes (blackletter para título, serifa para estatística) na I2.
 - Decidir o uso de pergaminho e osso (produto D11: não confirmado).
@@ -721,7 +721,7 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 - Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket). Os termos de uso das imagens geradas, para o repo público, seguem em aberto na exploração.
 - Vegetação viva (a imagem-mestre não tem verde); "sem grade pintada" (5.2) depende de confirmar na S5.
 
-**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.
+**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7b; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.
 
 ---
 

@@ -4,11 +4,11 @@ Um prompt por arquivo. Para cada um:
 1. Abra uma **conversa nova** no Gemini.
 2. **Anexe a imagem-mestre** (`docs/arte/moodboard/v1-cena-gemini.png`).
 3. Cole o bloco de código do arquivo.
-4. Se gostar, salve a imagem em `docs/arte/i2/` com o nome indicado. Se não gostar, peça variações na mesma conversa ("make 3 more variations, same rules").
+4. Se gostar, salve a imagem em `docs/arte/i2/` com o nome indicado e me diga o modelo usado (Gemini ou ChatGPT) e a data: é a proveniência que acompanha a imagem no repo (exploração D28). Se não gostar, peça variações na mesma conversa ("make 3 more variations, same rules").
 
 Não precisa otimizar nem recortar: eu converto para WebP, tiro o fundo magenta, fatio em 9 partes e confiro cada imagem no checklist da bíblia (seção 12) antes de entrar no repo.
 
-**Ordem sugerida:** comece pelos dois de validação (01 e 02). Se o HUD (02) sair bom, ele vira a referência: nas peças de 05 a 14, anexe também a imagem do HUD para manter tudo igual.
+**Ordem sugerida:** comece pelos dois de validação (01 e 02). Se o HUD (02) sair bom, ele vira a referência: nas peças de 05 a 14, anexe também a imagem do HUD como segunda imagem e cole antes do prompt esta linha: `The SECOND attached image is the approved HUD of this game: match its iron, leather, rivets, runes and line weight exactly.`
 
 | # | Arquivo | Salve como |
 |---|---|---|
