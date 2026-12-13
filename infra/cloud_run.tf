@@ -18,7 +18,11 @@
 
 locals {
   placeholder_image = "us-docker.pkg.dev/cloudrun/container/hello"
-  public_url        = "https://${var.domain_name}"
+
+  # No trailing slash, and nothing else may be added: the app compares the audience (`aud`) of the
+  # deploy workflow's ID token with PUBLIC_URL character by character (spec 2.8), and the workflow
+  # sends the PUBLIC_URL variable of the GitHub Environment (output github_environment_variables).
+  public_url = "https://${var.domain_name}"
 
   # Postgres connection, in parts (spec 2.1: no URL, so nothing to escape in the password). User and
   # database are the ones the VM creates at its first boot (POSTGRES_USER and POSTGRES_DB, database_vm.tf).
@@ -94,12 +98,14 @@ resource "google_cloud_run_v2_service" "searud" {
     max_instance_request_concurrency = 80
 
     scaling {
-      min_instance_count = 0
+      min_instance_count = 0 # nothing runs while idle; never raise it (see the note above the resource)
       max_instance_count = 1
     }
 
-    # Direct VPC egress (spec 4.7): only private ranges (the database VM) go through the VPC; Google's
-    # OIDC and JWKS endpoints leave through the default route, so no NAT is needed.
+    # Direct VPC egress (spec 4.7): only private ranges (the database VM) go through the VPC. The public
+    # endpoints the app calls (Google's OIDC discovery and JWKS) leave through Cloud Run's own internet
+    # route, so no NAT is needed. Never switch this to ALL_TRAFFIC without a NAT: the app would lose the
+    # internet and login would break.
     vpc_access {
       egress = "PRIVATE_RANGES_ONLY"
       network_interfaces {

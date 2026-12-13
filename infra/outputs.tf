@@ -59,9 +59,11 @@ output "deploy_sa_email" {
 
 # Ready for S0-18: terraform output -json github_environment_variables, and then for each NAME
 #   gh variable set <NAME> --env production --body <value>
+# Copy PUBLIC_URL exactly as it is, with no trailing slash: it is the audience of the ID token the
+# deploy workflow presents to /internal/live-sessions, and the app compares it with its own PUBLIC_URL.
 # DEPLOY_ENABLED is a repository variable (S0-17 and S0-18), not part of this map.
 output "github_environment_variables" {
-  description = "Variables of the GitHub Environment `production` that the deploy workflow reads (spec 5.10)."
+  description = "Variables of the GitHub Environment `production` that the deploy workflow reads (spec 5.10). PUBLIC_URL has no trailing slash on purpose."
   value = {
     GCP_PROJECT_ID  = var.project_id
     GCP_REGION      = var.region
