@@ -19,7 +19,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 
 ### I1 · Nome e bíblia de arte
 - **Entregas:** ~~nome~~ (**Searud**, decidido; produto D21) · moodboard fechado (ícones realistas e HUD) · **bíblia de arte v1**: imagem-mestre, traço, paleta, iluminação, itens realistas/low fantasy, battlemap top-down, bonecos por classe, o que evitar, template de prompt com a imagem-mestre anexada
-- **Pronto quando:** você aprova a bíblia
+- **Pronto quando:** você aprova a bíblia (**feito em 2026-12-13**, exploração D27)
 - **De você:** rodar os prompts 4 e 7
 
 ### I2 · Marca e design system

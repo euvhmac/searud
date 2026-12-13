@@ -1,5 +1,5 @@
 # Bíblia de arte v1 · Searud
-Atualizada em: 2026-12-12 · status: **v1 para aprovação do dono** (sprint I1) · base da I2 (marca e design system) e de toda a trilha de arte
+Atualizada em: 2026-12-13 · status: **v1 aprovada pelo dono** (sprint I1; exploração D27) · base da I2 (marca e design system) e de toda a trilha de arte
 
 ## Para que serve
 Centenas de assets serão gerados **separadamente** por modelos de imagem (Gemini, ChatGPT e outros), disparados pelo dono do projeto (exploração D13, D15). Este guia existe para que todos pareçam ter saído da **mesma mão: a da imagem-mestre**, `docs/arte/moodboard/v1-cena-gemini.png`, aprovada pelo dono ("se a gente conseguir replicar essa imagem a nível de software, é sensacional, é exatamente o que eu pensei", exploração D23).
@@ -474,7 +474,7 @@ Gere nesta ordem e **aprove cada etapa antes da seguinte**. O boneco montado apr
 ---
 
 ## 9. Interface (HUD)
-> **[pendente]** até o **prompt 7** (HUD, `docs/arte/moodboard-v0-prontos.md`) ser rodado com a imagem-mestre anexada. A direção vem do produto D10 e D11; o resto é proposta a validar.
+> **[pendente]** até o **prompt 7b** (HUD sobre battlemap top-down, `docs/arte/moodboard-v0-prontos.md`) ser rodado com a imagem-mestre anexada. A direção vem do produto D10 e D11; o resto é proposta a validar.
 
 ### 9.1 Linguagem de materiais
 **[regra]** Pegada **"inferno forjado"** (M1; produto D11): esqueleto de RPG clássico (hotbar, tooltips, painel de personagem, inventário) com pele dark fantasy "demoníaca".
