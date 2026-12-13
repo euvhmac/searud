@@ -35,7 +35,8 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D21** · **Regra de custo do WebSocket:** o cliente fecha a conexão quando a aba fica 5 min em segundo plano e reconecta ao voltar · um socket aberto 24 h mantém o Cloud Run ligado (~US$ 45/mês) · firme
 - **D22** · **Licença MIT** no repo público · deixa claro o que vale para PRs dos amigos · firme
 - **D23** · **Spec da S0 aprovada como está** (`.specs/sprint-00/`, com as 41 decisões propostas DP-01 a DP-41); os agentes trabalham pelo `tarefas.md` e o que se mostrar excessivo é cortado na execução · firme
-- **D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme
+- **D24** · **Repositório git iniciado** em 2026-12-13, branch `main`, com remoto `euvhmac/searud` no GitHub, **privado** até a revisão pré-público (R17 da S0) · firme
+- **D25** · **Revisão independente antes do PR:** o agente executor só faz push da branch; um agente revisor (Opus) revisa a branch contra a tarefa e a spec; só então o PR é aberto. Cada agente usa nomes de arquivo exclusivos (o scratchpad é compartilhado) · pedido do dono em 2026-12-13 · firme
 
 ## Em aberto
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?

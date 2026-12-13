@@ -1,6 +1,7 @@
 # Local tool artifacts
 .playwright-mcp/
 .claude/settings.local.json
+.claude/worktrees/
 
 # Secrets and local config
 .env
