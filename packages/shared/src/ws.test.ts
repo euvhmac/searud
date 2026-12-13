@@ -5,9 +5,7 @@ describe('WsDiagnosticMessageSchema', () => {
   it('accepts hello with a version', () => {
     const result = WsDiagnosticMessageSchema.safeParse({ type: 'hello', version: 'dev' });
     expect(result.success).toBe(true);
-    if (result.success && result.data.type === 'hello') {
-      expect(result.data.version).toBe('dev');
-    }
+    expect(result.data).toEqual({ type: 'hello', version: 'dev' });
   });
 
   it.each(['ping', 'pong'])('accepts %s', (type) => {
