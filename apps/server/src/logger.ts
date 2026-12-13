@@ -1,7 +1,7 @@
 import type { DestinationStream, Logger, LoggerOptions } from 'pino';
 import { pino } from 'pino';
 import { type Env, LOG_LEVELS, type LogLevel } from './config';
-import { maskEmail } from './whitelist/parse';
+import { maskEmail, maskEmailsInText } from './whitelist/parse';
 
 // Structured logs for Cloud Logging (spec 2.2): one JSON object per line on stdout, with the
 // Cloud Logging `severity` and the text under `message`.
@@ -40,13 +40,100 @@ interface ResponseLike {
   readonly statusCode?: number;
 }
 
-/** `/auth/callback` carries the OAuth `code` and `state` in its query string: never log it. */
+/** True for `/auth` and everything under it, however the path is spelled (case, `%61`, `//`). */
+function isAuthPath(path: string): boolean {
+  let decoded = path;
+  try {
+    decoded = decodeURIComponent(path);
+  } catch {
+    // A malformed escape: judge the text as it came.
+  }
+  const normalized = decoded.toLowerCase().replace(/^\/+/, '/');
+  return normalized === '/auth' || normalized.startsWith('/auth/');
+}
+
+/**
+ * The URL as it is logged. `/auth/callback` carries the OAuth `code` and `state` in its query
+ * string, so the query of every `/auth` route is dropped (a new route there cannot leak it by
+ * accident), and so is the query of anything that is not an origin-form target.
+ */
 export function sanitizeUrl(url: string | undefined): string | undefined {
   if (url === undefined) return undefined;
   const queryStart = url.indexOf('?');
   if (queryStart === -1) return url;
   const path = url.slice(0, queryStart);
-  return path === '/auth/callback' ? path : url;
+  return isAuthPath(path) || !path.startsWith('/') ? path : url;
+}
+
+// What an error may not show (spec 2.2: an e-mail only appears masked). A failing Drizzle query
+// puts its values in the message, in the stack and in `params`, and the Postgres error under
+// `cause` adds a `detail` such as `Key (email)=(...) already exists`.
+const OMITTED = '[omitted]';
+const MAX_ERROR_DEPTH = 8;
+
+/** The text Drizzle prints after `params:` for each error of the `cause` chain that has `params`. */
+function printedParams(error: unknown): string[] {
+  const printed: string[] = [];
+  const seen = new Set<unknown>();
+  for (let current = error; typeof current === 'object' && current !== null; ) {
+    if (seen.has(current)) break;
+    seen.add(current);
+    const { params, cause } = current as { params?: unknown; cause?: unknown };
+    if (Array.isArray(params)) printed.push(String(params));
+    current = cause;
+  }
+  return printed;
+}
+
+function scrub(value: unknown, depth: number, onPath: WeakSet<object>): unknown {
+  if (typeof value === 'string') return maskEmailsInText(value);
+  if (typeof value !== 'object' || value === null) return value;
+  if (onPath.has(value)) return '[Circular]';
+  if (depth >= MAX_ERROR_DEPTH) return '[Truncated]';
+
+  onPath.add(value);
+  try {
+    if (Array.isArray(value)) return value.map((item) => scrub(item, depth + 1, onPath));
+    // Dates, URLs, buffers and the like are left to the JSON encoder.
+    if (Object.prototype.toString.call(value) !== '[object Object]') return value;
+
+    const clean: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(value)) {
+      if (key !== 'params') clean[key] = scrub(child, depth + 1, onPath);
+    }
+    return clean;
+  } finally {
+    onPath.delete(value);
+  }
+}
+
+/** Replaces the `params: ...` text of a failed query in the message and in the stack. */
+function hidePrintedParams(serialized: unknown, printed: readonly string[]): unknown {
+  if (printed.length === 0 || typeof serialized !== 'object' || serialized === null) {
+    return serialized;
+  }
+  const copy: Record<string, unknown> = { ...serialized };
+  for (const field of ['message', 'stack']) {
+    const text = copy[field];
+    if (typeof text === 'string') {
+      copy[field] = printed.reduce(
+        (result, params) => result.replaceAll(`\nparams: ${params}`, `\nparams: ${OMITTED}`),
+        text,
+      );
+    }
+  }
+  return copy;
+}
+
+/**
+ * The `err` serializer: pino's own (type, message, stack with its causes, extra properties), then
+ *   - the values of a failed query are cut out (`params`, and the `params: ...` line that Drizzle
+ *     puts in `message` and `stack`), and
+ *   - every e-mail left in any text of the error is masked.
+ */
+export function serializeError(error: unknown): unknown {
+  const serialized = pino.stdSerializers.err(error as Error);
+  return scrub(hidePrintedParams(serialized, printedParams(error)), 0, new WeakSet());
 }
 
 function serializeRequest(request: RequestLike) {
@@ -77,7 +164,7 @@ export function createLoggerOptions(logLevel: LogLevel): LoggerOptions {
     serializers: {
       req: serializeRequest,
       res: serializeResponse,
-      err: pino.stdSerializers.err,
+      err: serializeError,
       // An e-mail is only ever written masked, even if a caller forgets to mask it.
       email: (value: unknown) => (typeof value === 'string' ? maskEmail(value) : value),
     },

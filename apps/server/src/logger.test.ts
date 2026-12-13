@@ -1,3 +1,5 @@
+import { DrizzleQueryError } from 'drizzle-orm';
+import { DatabaseError } from 'pg';
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
 import { createBootstrapLogger, createLogger, createLoggerOptions, sanitizeUrl } from './logger';
@@ -136,12 +138,142 @@ describe('request and response serializers', () => {
 });
 
 describe('sanitizeUrl', () => {
-  it('drops the query only for /auth/callback', () => {
+  it('drops the query of every /auth route', () => {
     expect(sanitizeUrl('/auth/callback?code=1&state=2')).toBe('/auth/callback');
     expect(sanitizeUrl('/auth/callback')).toBe('/auth/callback');
+    expect(sanitizeUrl('/auth/login?next=/')).toBe('/auth/login');
+    expect(sanitizeUrl('/auth/logout?x=1')).toBe('/auth/logout');
+    expect(sanitizeUrl('/auth/anything/else?x=1')).toBe('/auth/anything/else');
+    expect(sanitizeUrl('/auth?x=1')).toBe('/auth');
+  });
+
+  it('drops it however the path is spelled', () => {
+    for (const url of [
+      '/AUTH/callback?code=secret',
+      '/%61uth/callback?code=secret',
+      '/auth%2Fcallback?code=secret',
+      '//auth/callback?code=secret',
+      '/auth/callback/?code=secret',
+      '/auth/%E0%A4%A?code=secret', // a malformed escape must not make it throw
+    ]) {
+      expect(sanitizeUrl(url), url).not.toContain('secret');
+    }
+  });
+
+  it('drops the query of a target that is not an origin-form path', () => {
+    expect(sanitizeUrl('http://searud.example.com/auth/callback?code=secret')).toBe(
+      'http://searud.example.com/auth/callback',
+    );
+  });
+
+  it('keeps the query of every other route', () => {
     expect(sanitizeUrl('/?auth_error=not_allowed')).toBe('/?auth_error=not_allowed');
-    expect(sanitizeUrl('/auth/login?next=/')).toBe('/auth/login?next=/');
+    expect(sanitizeUrl('/api/me?x=1')).toBe('/api/me?x=1');
+    expect(sanitizeUrl('/authors?id=1')).toBe('/authors?id=1');
+    expect(sanitizeUrl('/healthz')).toBe('/healthz');
     expect(sanitizeUrl(undefined)).toBeUndefined();
+  });
+});
+
+describe('error serializer', () => {
+  /** What the app logs when a login query fails: a Drizzle error around a Postgres one. */
+  function failedLoginQuery(email: string): Error {
+    const cause = new DatabaseError(
+      'duplicate key value violates unique constraint "users_google_sub_unique"',
+      100,
+      'error',
+    );
+    cause.code = '23505';
+    cause.detail = `Key (email)=(${email}) already exists.`;
+    return new DrizzleQueryError(
+      'insert into "users" ("id", "google_sub", "email", "name") values (default, $1, $2, $3)',
+      ['1234567890', email, 'Joao da Silva'],
+      cause,
+    );
+  }
+
+  it('keeps no e-mail, name or sub of a failed query, anywhere in the log line', () => {
+    const { logger, lines } = captureLogger();
+
+    logger.error({ err: failedLoginQuery('joao.silva@example.com') }, 'request failed');
+
+    const line = lines.join('');
+    expect(line).not.toContain('joao.silva');
+    expect(line).not.toContain('Joao da Silva');
+    expect(line).not.toContain('1234567890');
+  });
+
+  it('drops params and hides the params line, but keeps the query and the reason', () => {
+    const { logger, parsed } = captureLogger();
+
+    logger.error({ err: failedLoginQuery('joao.silva@example.com') }, 'request failed');
+
+    const err = parsed()[0]?.err as Record<string, unknown>;
+    expect(err).not.toHaveProperty('params');
+    expect(err.type).toBe('DrizzleQueryError');
+    expect(err.query).toBe(
+      'insert into "users" ("id", "google_sub", "email", "name") values (default, $1, $2, $3)',
+    );
+    expect(String(err.message)).toContain('Failed query: insert into "users"');
+    expect(String(err.message)).toContain('params: [omitted]');
+    expect(String(err.message)).toContain('duplicate key value violates unique constraint');
+    expect(String(err.stack)).toContain('params: [omitted]');
+  });
+
+  it('masks an e-mail that survives in a text of the error', () => {
+    const { logger, lines, parsed } = captureLogger();
+    const error = Object.assign(new Error('could not notify joao.silva@example.com'), {
+      detail: 'Key (email)=(joao.silva@example.com) already exists.',
+      nested: { deeper: ['also joao.silva@example.com'] },
+    });
+
+    logger.error({ err: error }, 'request failed');
+
+    expect(lines.join('')).not.toContain('joao.silva');
+    const err = parsed()[0]?.err as Record<string, unknown>;
+    expect(err.message).toBe('could not notify jo***@ex***.com');
+    expect(err.detail).toBe('Key (email)=(jo***@ex***.com) already exists.');
+    expect(err.nested).toEqual({ deeper: ['also jo***@ex***.com'] });
+  });
+
+  it('masks the e-mail of an error that is only a cause', () => {
+    const { logger, lines } = captureLogger();
+    const outer = new Error('login failed', {
+      cause: new Error('no such user joao.silva@example.com'),
+    });
+
+    logger.error({ err: outer }, 'request failed');
+
+    expect(lines.join('')).not.toContain('joao.silva');
+    expect(lines.join('')).toContain('no such user jo***@ex***.com');
+  });
+
+  it('survives circular references and very deep objects', () => {
+    const { logger, lines } = captureLogger();
+    const circular: Record<string, unknown> = { note: 'dev@example.com' };
+    circular.self = circular;
+    let deep: Record<string, unknown> = { leaf: 'dev@example.com' };
+    for (let level = 0; level < 20; level += 1) deep = { child: deep };
+    const error = Object.assign(new Error('odd'), { circular, deep });
+
+    logger.error({ err: error }, 'request failed');
+
+    expect(lines).toHaveLength(1);
+    expect(lines.join('')).not.toContain('dev@example.com');
+    expect(lines.join('')).toContain('[Circular]');
+  });
+
+  it('leaves what is not an error alone, and what is plain text readable', () => {
+    const { logger, parsed } = captureLogger();
+
+    logger.error({ err: 'just a string' }, 'a string was thrown');
+    logger.error({ err: undefined }, 'nothing was thrown');
+    logger.error({ err: new Error('plain failure at /app/dist/main.mjs') }, 'request failed');
+
+    const [thrownString, nothing, plain] = parsed();
+    expect(thrownString?.err).toBe('just a string');
+    expect(nothing).not.toHaveProperty('err');
+    expect(plain?.err).toMatchObject({ message: 'plain failure at /app/dist/main.mjs' });
   });
 });
 
