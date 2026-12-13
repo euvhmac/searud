@@ -122,3 +122,55 @@ body {
   border-color: var(--accent);
   background: var(--accent);
 }
+
+/* Small, quiet text at the foot of a screen, such as the link to the privacy policy. */
+.fine-print {
+  margin: 1.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+.fine-print a {
+  color: inherit;
+}
+
+.fine-print a:hover {
+  color: var(--title);
+}
+
+/* A page of text (the privacy policy): the shell widens so lines stay readable. */
+.shell:has(.legal) {
+  width: min(40rem, calc(100% - 2rem));
+}
+
+.legal-title {
+  margin: 0 0 0.25rem;
+  color: var(--title);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.legal h3 {
+  margin: 1.75rem 0 0.5rem;
+  color: var(--title);
+  font-size: 1.05rem;
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 0.75rem;
+}
+
+.legal ul {
+  padding-left: 1.25rem;
+}
+
+.legal code {
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
+.legal .button {
+  margin-top: 1rem;
+}

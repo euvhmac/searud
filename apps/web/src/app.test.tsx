@@ -61,6 +61,15 @@ describe('login screen (no session)', () => {
     expect(requests).toEqual(['GET /api/me']);
   });
 
+  it('links discreetly to the privacy policy', async () => {
+    stubServer({ 'GET /api/me': noSession });
+
+    renderApp();
+
+    const link = await screen.findByRole('link', { name: 'Política de privacidade' });
+    expect(link.getAttribute('href')).toBe('/privacidade');
+  });
+
   it.each(AuthErrorCodeSchema.options)('explains ?auth_error=%s', async (code) => {
     stubServer({ 'GET /api/me': noSession });
 
@@ -88,6 +97,51 @@ describe('login screen (no session)', () => {
 
     await screen.findByRole('link', { name: 'Entrar com Google' });
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('privacy policy (public page)', () => {
+  it('renders without a session, with no request to the server and no socket', async () => {
+    const sockets = stubWebSocket();
+    const requests = stubServer({});
+
+    renderApp('/privacidade');
+
+    expect(
+      (await screen.findByRole('heading', { level: 2, name: 'Política de privacidade' })).tagName,
+    ).toBe('H2');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Searud');
+    expect(screen.getByText(/projeto pessoal, sem fins comerciais/)).toBeTruthy();
+    expect(screen.getByText('13 de dezembro de 2026').getAttribute('datetime')).toBe('2026-12-13');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sair' })).toBeNull();
+    expect(requests).toEqual([]);
+    expect(sockets).toHaveLength(0);
+  });
+
+  it('says which Google data it keeps, and for what', async () => {
+    stubServer({});
+
+    renderApp('/privacidade');
+
+    await screen.findByRole('heading', { name: 'Login com Google' });
+    for (const scope of ['openid', 'email', 'profile']) {
+      expect(screen.getByText(scope).tagName).toBe('CODE');
+    }
+    expect(screen.getByText(/cookie de sessão/)).toBeTruthy();
+    expect(screen.getByText(/não são vendidos nem compartilhados/)).toBeTruthy();
+    expect(screen.getByText(/guardadas por 30 dias/)).toBeTruthy();
+  });
+
+  it('is reachable from the login screen and links back to it', async () => {
+    stubServer({ 'GET /api/me': noSession });
+    renderApp();
+
+    fireEvent.click(await screen.findByRole('link', { name: 'Política de privacidade' }));
+
+    await screen.findByRole('heading', { level: 2, name: 'Política de privacidade' });
+    fireEvent.click(screen.getByRole('link', { name: 'Voltar ao início' }));
+    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeTruthy();
   });
 });
 

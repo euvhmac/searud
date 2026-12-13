@@ -89,7 +89,13 @@ describe('SPA fallback', () => {
   it('returns index.html with 200 for an HTML navigation to an unknown path (deep links)', async () => {
     const { app } = await startApp();
 
-    for (const url of ['/campaigns/42', '/mesa', '/some/deep/route?tab=maps', '/apix']) {
+    for (const url of [
+      '/privacidade',
+      '/campaigns/42',
+      '/mesa',
+      '/some/deep/route?tab=maps',
+      '/apix',
+    ]) {
       const response = await request(app, { url, headers: { accept: HTML_ACCEPT } });
 
       expect(response.statusCode, url).toBe(200);
