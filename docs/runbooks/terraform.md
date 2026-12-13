@@ -2,7 +2,7 @@
 
 Como operar o Terraform do Searud: preparar o ambiente, criar o bucket de estado, preencher o `terraform.tfvars`, aplicar em etapas e o que fazer quando algo dá errado. Quem opera é **o dono**. Agentes escrevem o código, mas não rodam `apply`, `import` nem `gcloud` que cria, altera ou apaga (regra 4 de `.specs/sprint-00/tarefas.md`).
 
-Fonte: `.specs/sprint-00/spec.md`, seções 5 e 6, riscos R02, R03, R10 e R11 e Apêndice C.
+Fonte: `.specs/sprint-00/spec.md`, seções 4, 5 e 6, riscos R01 a R03, R10, R11 e R18 e Apêndice C.
 
 **Regras que valem sempre**
 - Um módulo só (`infra/`), sem workspaces nem ambientes. O estado fica no bucket `rpg-mesa-prod-tfstate`, com `prefix = "terraform/state"`.
@@ -162,7 +162,7 @@ Ao terminar, anote na descrição do PR seguinte (ou num comentário) o que fez 
 | S0-07 | VPC, Artifact Registry, segredos e service accounts | repetir as checagens de política da organização (R02) |
 | S0-08 | VM do Postgres, discos e backups | pré-checagem do espelho do Artifact Registry (spec 3.4); o `docs/runbooks/database.md` nasce nessa tarefa |
 | S0-09 (manual, sem Terraform) | cliente OAuth e dois segredos | o Client ID entra em `google_oauth_client_id` no `terraform.tfvars` |
-| S0-10 | Cloud Run, domínio, WIF e orçamento | S0-09 pronta e **`apply` da S0-08 já feito**; começar com `enable_startup_probe = false` |
+| S0-10 | serviço e job do Cloud Run, mapeamento do domínio, WIF, SA de deploy e importação do orçamento | S0-09 pronta (versão dos dois segredos e Client ID no `terraform.tfvars`) e **`apply` da S0-08 já feito**; começar com `enable_startup_probe = false`; roteiro na seção 3.1 |
 
 Cada etapa segue o mesmo roteiro, sempre a partir da `main` atualizada:
 
@@ -178,26 +178,149 @@ Ao ler o plano: só podem aparecer os recursos da tarefa. Nada a destruir ou rec
 
 Fechamento da sprint (S0-19): `terraform plan` local em "No changes" (aceite A10).
 
-## 4. Orçamento: `import` (a completar na S0-10)
+### 3.1 S0-10: Cloud Run, domínio, WIF e orçamento
 
-O alerta de R$ 150/mês (50%, 90%, 100% e previsão de 100%) já existe: foi criado por `gcloud` quando o projeto nasceu (fundação D14). O Terraform o **adota por `import`** (spec 5.9), sem recriar.
+Esta etapa cria, em `infra/cloud_run.tf`, `infra/wif.tf` e `infra/budget.tf`: o serviço `searud` e o job `searud-job` do Cloud Run (os dois com a imagem *hello* do Google; o app de verdade só chega no primeiro deploy, S0-18), o mapeamento de `searud.vhmac.com` para o serviço, o pool e o provider do WIF com os vínculos da SA `searud-deploy` e a **importação** do orçamento que já existe.
 
-Pronto desde a S0-06: as variáveis `budget_id` e `budget_display_name` (seção 2.4) e a saída `project_number`.
+**Antes de aplicar**
 
-**Esta seção será completada na S0-10**, que escreve o `budget.tf` e fecha os detalhes. O roteiro previsto:
-1. ler o orçamento existente (somente leitura): `gcloud billing budgets describe <BUDGET_ID> --billing-account=<ID_DE_FATURAMENTO>`;
-2. passar os campos (filtro de projeto, período, tratamento de créditos, regras de notificação) para que o HCL **espelhe** o que existe;
-3. o `terraform plan` precisa mostrar `google_billing_budget.monthly` como `will be imported`, **sem nenhum atributo a mudar**; se houver diferença, não aplicar sem entender de onde ela vem;
-4. depois do primeiro `apply` bem-sucedido, o bloco `import` e a variável `budget_id` saem do código (S0-19).
+1. A S0-08 está aplicada e `terraform -chdir=infra plan` mostra "No changes".
+2. A S0-09 terminou: os dois segredos que dependem de você têm versão ativa e o Client ID está no `terraform.tfvars`. Sem a versão, o Cloud Run recusa criar a revisão; sem o Client ID, o `plan` para com a mensagem `google_oauth_client_id is empty`.
+   ```bash
+   gcloud secrets versions list searud-oauth-client-secret --project rpg-mesa-prod --filter='state=ENABLED'
+   gcloud secrets versions list searud-allowed-emails --project rpg-mesa-prod --filter='state=ENABLED'
+   grep -c '^google_oauth_client_id *= *"[^"]' infra/terraform.tfvars   # tem de imprimir 1
+   ```
+3. A conta ativa é a que verificou o domínio (R03): `gcloud domains list-user-verified` precisa listar `vhmac.com`, e o `gcloud auth application-default login` tem de ter sido feito com essa mesma conta (seção 2.2).
+4. `enable_startup_probe = false` no `terraform.tfvars`. A imagem *hello* não tem `/readyz`: com o probe ligado, a primeira revisão nunca ficaria pronta.
+5. O orçamento existente confere com o HCL (seção 4, passo 1).
+
+**O plano esperado**, com as etapas S0-06 a S0-08 já aplicadas:
+
+```text
+Plan: 1 to import, 11 to add, 0 to change, 0 to destroy.
+```
+
+- **importar:** `google_billing_budget.monthly`, sem nenhum atributo a mudar;
+- **criar:** `google_cloud_run_v2_service.searud`, `google_cloud_run_v2_job.searud`, `google_cloud_run_domain_mapping.searud`, `google_iam_workload_identity_pool.github`, `google_iam_workload_identity_pool_provider.github`, `google_service_account_iam_member.deploy_wif`, `google_service_account_iam_member.deploy_act_as["run"]` e `["job"]`, `google_artifact_registry_repository_iam_member.deploy_writer`, `google_cloud_run_v2_service_iam_member.deploy_developer` e `google_cloud_run_v2_job_iam_member.deploy_developer`;
+- **saídas novas:** `cloud_run_url`, `domain_mapping_dns_records`, `app_image_repo`, `wif_provider`, `deploy_sa_email` e `github_environment_variables`.
+
+Confira no serviço: `min_instance_count = 0`, `max_instance_count = 1`, `timeout = "3600s"`, `session_affinity = true`, `invoker_iam_disabled = true`, `egress = "PRIVATE_RANGES_ONLY"`, **nenhum** `startup_probe` e `DB_HOST = "10.20.0.10"`. Os segredos aparecem só pelo nome (`searud-...`), com `version = "latest"`: o valor, nunca. Qualquer coisa a mudar, destruir ou recriar: pare.
+
+**Aplicar**
+
+```bash
+git switch main && git pull
+terraform -chdir=infra init
+terraform -chdir=infra plan
+terraform -chdir=infra apply
+terraform -chdir=infra plan     # tem de dizer "No changes"
+```
+
+O `apply` **demora**: o mapeamento de domínio só termina quando o Google emite o certificado (normalmente uns 15 minutos; o Terraform espera até 30). Se ele acabar com erro de tempo esgotado nesse recurso, o mapeamento existe e o certificado continua sendo emitido, mas o Terraform o marcou como *tainted* e o próximo `apply` o **recriaria**. Nesse caso:
+
+```bash
+terraform -chdir=infra untaint google_cloud_run_domain_mapping.searud
+terraform -chdir=infra plan     # tem de dizer "No changes"
+```
+
+Depois é esperar o certificado (pode levar até 24 horas).
+
+**Conferir**
+
+```bash
+terraform -chdir=infra output cloud_run_url
+curl -sS -o /dev/null -w '%{http_code}\n' "$(terraform -chdir=infra output -raw cloud_run_url)/"   # 200: a página hello, sem login
+terraform -chdir=infra output domain_mapping_dns_records   # o Google espera o CNAME searud -> ghs.googlehosted.com.
+nslookup -type=CNAME searud.vhmac.com                      # o CNAME que já existe no DNS tem de ser esse
+curl -sSI https://searud.vhmac.com/ | head -n 1            # HTTP 200, com certificado válido
+```
+
+Enquanto o certificado não sai, o `curl` para o domínio falha na negociação TLS: é esperado. Depois confira o orçamento (seção 4) e o WIF com a SA de deploy (seção 5). Os valores que a S0-18 vai pôr no GitHub saem de:
+
+```bash
+terraform -chdir=infra output -json github_environment_variables
+```
+
+Eles não são segredos, mas incluem o número do projeto: **não** os cole no repositório nem na descrição de um PR.
+
+**Medir a latência (R01)**
+
+```bash
+RUN_URL="$(terraform -chdir=infra output -raw cloud_run_url)"
+for i in 1 2 3 4 5 6; do
+  echo "dominio=$(curl -s -o /dev/null -w '%{time_starttransfer}' https://searud.vhmac.com/)  run.app=$(curl -s -o /dev/null -w '%{time_starttransfer}' "${RUN_URL}/")"
+done
+```
+
+A primeira linha inclui a partida a frio (`min = 0`): ignore-a. Anote a ordem de grandeza dos dois tempos e **decida**: aceitar o domain mapping (fundação D16) ou ir ao plano B do R01 (`run.app` como URL canônica ou balanceador global; fundação D20). O WebSocket pelo domínio não dá para testar agora, porque a imagem *hello* não fala WebSocket: quem prova é o indicador "Conectado" da S0-18 e o aceite A8 (≥ 10 min).
+
+**Registro:** anote na descrição do PR seguinte (ou num comentário) o resultado do `plan`, os tempos e a decisão sobre o R01, **sem IDs nem segredos**.
+
+### 3.2 S0-18: ligar o probe de inicialização
+
+Só depois do primeiro deploy com sucesso (a revisão já roda o app de verdade, que tem `/readyz`): coloque `enable_startup_probe = true` no `terraform.tfvars` (ou apague a linha: o padrão é `true`), rode `terraform -chdir=infra plan` e confira que a **única** diferença é o `startup_probe` do serviço; então `apply`. Se o plano mostrar outras diferenças que só vêm de metadados do `gcloud` (rótulos, anotações de cliente), acrescente-as ao `ignore_changes` do serviço e/ou do job num PR pequeno e anote o motivo (spec 4.3). Nunca aplique uma diferença que você não entende.
+
+## 4. Orçamento: `import` (S0-10)
+
+O alerta de R$ 150/mês (50%, 90%, 100% e previsão de 100%) já existe: foi criado por `gcloud` quando o projeto nasceu (fundação D14). O Terraform o **adota por `import`** (spec 5.9), sem recriar: o bloco `import` e o recurso `google_billing_budget.monthly` estão em `infra/budget.tf`. As variáveis `budget_id` e `budget_display_name` vêm da S0-06 (seção 2.4); o `budget_id` real fica só no seu `terraform.tfvars`.
+
+**Passo a passo**
+
+1. **Conferir que o HCL espelha o orçamento.** Leia o existente (somente leitura), com os valores do seu `terraform.tfvars`:
+   ```bash
+   gcloud billing budgets describe <BUDGET_ID> --billing-account=<ID_DE_FATURAMENTO>
+   ```
+
+   | Campo do `describe` | O que o HCL declara |
+   |---|---|
+   | `amount.specifiedAmount` | `currencyCode: BRL`, `units: "150"` (variável `budget_amount_brl`) |
+   | `budgetFilter.projects` | só este projeto: `projects/<número do projeto>` (`terraform output project_number`) |
+   | `budgetFilter.calendarPeriod` | `MONTH` |
+   | `budgetFilter.creditTypesTreatment` | `INCLUDE_ALL_CREDITS` |
+   | `thresholdRules`, **nesta ordem** | `0.5`, `0.9`, `1.0` (gasto atual) e `1.0` com `FORECASTED_SPEND` |
+   | `notificationsRule` | vazio (`{}`): sem `all_updates_rule`; os e-mails vão aos administradores de faturamento, como hoje |
+   | `displayName` | exatamente o `budget_display_name` do `terraform.tfvars` |
+
+   Se algum campo for diferente (alguém mexeu no orçamento pelo console), **não** altere o orçamento para caber no HCL: corrija o `infra/budget.tf` num PR pequeno para espelhar o que existe, ou decida conscientemente mudar o orçamento.
+2. **`terraform plan`:** precisa mostrar `google_billing_budget.monthly` como `will be imported` e **nenhum atributo a mudar** (nenhuma linha com `~` dentro dele). Se houver diferença, não aplique sem entender de onde ela vem; o mais comum é o `budget_display_name` do `terraform.tfvars` não ser idêntico ao `displayName`.
+3. **`apply`**, junto com o resto da S0-10 (seção 3.1). Depois, `terraform plan` em "No changes".
+4. **Limpeza (S0-19):** depois do primeiro `apply` bem-sucedido, o bloco `import` e a variável `budget_id` saem do código e o `plan` segue em "No changes". Até lá o bloco fica onde está.
 
 O orçamento só **avisa**, não corta o faturamento (R18): quem reage ao alerta é o dono.
 
-## 5. WIF: os IDs não são reaproveitáveis (R10)
+## 5. WIF: o que a S0-10 cria e os IDs que não se reaproveitam (R10)
 
-A S0-10 cria o pool `searud-github` e o provider `github-actions` (Workload Identity Federation: o jeito de o GitHub Actions entrar no GCP sem chave). Duas armadilhas:
+A S0-10 cria, em `infra/wif.tf`, o pool `searud-github` e o provider `github-actions` (Workload Identity Federation: o jeito de o GitHub Actions entrar no GCP sem chave) e os vínculos da SA `searud-deploy`. O provider só troca por credencial o token do GitHub que vem **deste repositório** (nome e ID numérico), da branch `main` e do Environment `production`. A SA `searud-deploy` **não tem papel de projeto**; só tem:
 
-1. **IDs de pool e de provider não podem ser reaproveitados por cerca de 30 dias depois de apagados.** Um pool ou provider apagado fica em *soft-delete*, e nesse prazo nenhum pool novo pode usar o mesmo ID. Por isso: **nunca `terraform destroy`**, nunca renomear esses IDs no código e nenhum teste de "apagar e recriar" com eles. Se apagar por engano, dá para restaurar dentro do prazo (`gcloud iam workload-identity-pools undelete` e o equivalente para providers); recriar com o mesmo ID, não.
-2. **A condição do provider amarra o repositório pelo nome e pelo ID numérico** (`github_repository_id`), além de `refs/heads/main` e do Environment `production`. Se o repositório for **renomeado, transferido ou apagado e recriado com o mesmo nome** (o ID muda), o GitHub Actions deixa de autenticar e o deploy para. A correção é atualizar `github_owner`, `github_repo` e/ou `github_repository_id` no `terraform.tfvars` e rodar o `apply`. O provider costuma ser atualizado no lugar; se o plano mostrar `must be replaced`, pare e peça ajuda antes de aplicar (o ID do provider ficaria preso).
+| Papel | Em quê | Para quê |
+|---|---|---|
+| `roles/iam.workloadIdentityUser` | na própria SA `searud-deploy`, para o pool filtrado por este repositório | o GitHub assumir a SA e pedir o ID token da trava de sessão ao vivo |
+| `roles/artifactregistry.writer` | repositório `searud` | enviar a imagem |
+| `roles/run.developer` | serviço `searud` e job `searud-job` | `services update`, `jobs update`, `jobs execute --args --wait` e `describe` (não muda quem pode invocar) |
+| `roles/iam.serviceAccountUser` | SAs `searud-run` e `searud-job` | as revisões e execuções rodam como elas |
+
+Não existe vínculo de `allUsers` com `roles/run.invoker`: o acesso público vem de `invoker_iam_disabled = true` (spec 4.5) e a proteção é o login do app.
+
+Conferir depois do `apply` (somente leitura; o último comando mostra a condição que o provider aplica):
+
+```bash
+P=rpg-mesa-prod
+gcloud iam service-accounts get-iam-policy "searud-deploy@${P}.iam.gserviceaccount.com" --project "${P}"   # workloadIdentityUser só para o principalSet do pool
+gcloud iam service-accounts get-iam-policy "searud-run@${P}.iam.gserviceaccount.com" --project "${P}"      # serviceAccountUser para a SA de deploy
+gcloud iam service-accounts get-iam-policy "searud-job@${P}.iam.gserviceaccount.com" --project "${P}"      # idem
+gcloud run services get-iam-policy searud --region us-central1 --project "${P}"                            # run.developer da SA de deploy
+gcloud run jobs get-iam-policy searud-job --region us-central1 --project "${P}"                            # idem
+gcloud artifacts repositories get-iam-policy searud --location us-central1 --project "${P}"                # artifactregistry.writer da SA de deploy
+gcloud projects get-iam-policy "${P}" --flatten='bindings[].members' --filter='bindings.members:searud-deploy@' --format='value(bindings.role)'   # vazio: nenhum papel de projeto
+gcloud iam service-accounts keys list --iam-account="searud-deploy@${P}.iam.gserviceaccount.com" --managed-by=user --project "${P}"            # Listed 0 items.
+gcloud iam workload-identity-pools providers describe github-actions --workload-identity-pool=searud-github --location=global --project "${P}" --format='value(attributeCondition)'
+```
+
+Duas armadilhas:
+
+1. **IDs de pool e de provider não podem ser reaproveitados por cerca de 30 dias depois de apagados.** Um pool ou provider apagado fica em *soft-delete*, e nesse prazo nenhum pool novo pode usar o mesmo ID. Por isso: **nunca `terraform destroy`**, nunca renomear esses IDs no código e nenhum teste de "apagar e recriar" com eles. O `wif.tf` tem `prevent_destroy` nos dois, então um plano que tente apagá-los ou recriá-los falha com `Instance cannot be destroyed`: não force, pare e peça ajuda. Se algum for apagado por engano, dá para restaurar dentro do prazo (`gcloud iam workload-identity-pools undelete` e o equivalente para providers); recriar com o mesmo ID, não.
+2. **A condição do provider amarra o repositório pelo nome e pelo ID numérico** (`github_repository_id`), além de `refs/heads/main` e do Environment `production`. Se o repositório for **renomeado, transferido ou apagado e recriado com o mesmo nome** (o ID muda), o GitHub Actions deixa de autenticar e o deploy para. A correção é atualizar `github_owner`, `github_repo` e/ou `github_repository_id` no `terraform.tfvars` e rodar o `apply`: o provider é atualizado no lugar. Se o plano insistir em apagar ou recriar o provider (o `prevent_destroy` o barra), pare e peça ajuda antes de mexer no código: o ID do provider ficaria preso.
 
 ## 6. Estado remoto
 
@@ -219,6 +342,16 @@ A S0-10 cria o pool `searud-github` e o provider `github-actions` (Workload Iden
 | `Invalid value for variable` | formato errado no `terraform.tfvars` | ler a mensagem e conferir a tabela da seção 2.4 |
 | `$'\r': command not found` ao rodar um `.sh` | o arquivo ficou com fim de linha do Windows (CRLF) | o `.gitattributes` força LF: restaure o arquivo com `git checkout -- infra/scripts/bootstrap-state.sh` |
 | `terraform init` reclama do checksum de um provedor | o `.terraform.lock.hcl` não tem o hash da sua plataforma | seção 8 |
+| `google_oauth_client_id is empty` (mensagem do `plan`) | a S0-09 não terminou, ou o Client ID não está no `terraform.tfvars` | preencher o Client ID (seção 2.4) |
+| `Secret ... versions/latest was not found` ou `Permission denied on secret` ao criar o serviço ou o job | falta a versão de `searud-oauth-client-secret` ou de `searud-allowed-emails` (S0-09), ou o vínculo de leitura ainda não propagou | gravar a versão (S0-09); se foi o vínculo, esperar um minuto e repetir |
+| mapeamento de domínio: `Caller is not authorized to administer the domain` | a conta do `apply` não é a que verificou `vhmac.com` (R03) | seção 1 e `gcloud domains list-user-verified`; trocar de conta e repetir |
+| mapeamento de domínio: erro de tempo esgotado | o certificado ainda não saiu | `terraform untaint google_cloud_run_domain_mapping.searud` (seção 3.1) |
+| erro citando `requireInvokerIam` ao criar o serviço | a política da organização `run.managed.requireInvokerIam` está imposta (R02) | parar: não há saída dentro da spec e a decisão volta ao dono |
+| `Identity Pool does not exist` ou `Service account ... does not exist` logo depois de criar | o IAM leva um tempo para propagar | esperar um minuto e repetir o `apply` |
+| `Cannot import non-existent remote object` (orçamento) | `budget_id` ou `billing_account_id` errado no `terraform.tfvars` | `gcloud billing budgets list --billing-account=<ID_DE_FATURAMENTO>` e conferir (seção 2.4) |
+| o plano mostra mudança dentro de `google_billing_budget.monthly` | o HCL não espelha o orçamento (nome, filtro ou regras) | seção 4; não aplicar |
+| `Instance cannot be destroyed` no pool ou no provider do WIF | uma mudança tentou apagar ou recriar o pool ou o provider (`prevent_destroy`, R10) | não forçar: seção 5 |
+| a primeira revisão do serviço não fica pronta | `enable_startup_probe = true` com a imagem *hello*, que não tem `/readyz` | `enable_startup_probe = false` até o primeiro deploy (seção 3.1) |
 
 ## 8. Atualizar Terraform ou provedores
 
