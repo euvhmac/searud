@@ -55,7 +55,7 @@ Como ler o resultado:
 | `compute.skipDefaultNetworkCreation` | se **não** imposta, ativar o Compute cria a rede `default` | Ver seção 2.6. |
 | `compute.requireOsLogin`, `compute.vmExternalIpAccess` | tanto faz | Nada a fazer: a VM do banco não terá IP externo e o acesso a ela é por IAP com OS Login. |
 | `storage.uniformBucketLevelAccess` | imposta | O script de bootstrap já cria o bucket com acesso uniforme. |
-| VMs e discos | a faixa gratuita é de 30 GB de disco padrão por conta de faturamento; a VM parada `chatbot-db` usa 10 GB; o Searud usa até 20 GB | Rode também nos outros projetos da mesma conta de faturamento, se houver. |
+| VMs e discos | a faixa gratuita é de 30 GB de disco padrão por conta de faturamento; uma VM parada de outro projeto do dono usa 10 GB; o Searud usa até 20 GB | Rode também nos outros projetos da mesma conta de faturamento, se houver. |
 
 ### 2.2 Autenticar
 

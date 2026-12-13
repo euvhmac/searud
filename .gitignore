@@ -24,6 +24,12 @@ override.tf.json
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
+.vite/
+*.log
+
+# Local scratch files that may hold real e-mails (e.g. whitelist sync)
+*.local.txt
 
 # OS / editors
 .DS_Store
