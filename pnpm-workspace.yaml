@@ -8,3 +8,7 @@ strictDepBuilds: true      # fail on unreviewed postinstall scripts (ERR_PNPM_IG
 blockExoticSubdeps: true   # no git/tarball transitive deps
 allowBuilds:
   esbuild: true            # only package allowed to run a build script; add others with a PR comment
+overrides:
+  # GHSA-67mh-4wv8-2f99: drizzle-kit pulls esbuild 0.18.20 through @esbuild-kit/core-utils.
+  # Dev-only, never in the image; pinned to the version drizzle-kit already uses directly.
+  '@esbuild-kit/core-utils>esbuild': 0.25.12
