@@ -1,0 +1,23 @@
+# Build context of the Docker image (spec 1.8 and 8.7). The Dockerfile copies everything that is
+# left here, so this file keeps out what the image never needs and what must never reach a
+# build: git history, secrets, local files, the host's node_modules and build output.
+# Unlike .gitignore, a pattern without a leading "**/" only matches at the root of the context.
+
+# Repository metadata, documentation and tooling
+.git
+.github
+.specs
+.claude
+.playwright-mcp
+docs
+infra
+**/*.md
+
+# Dependencies and build output (the image installs and builds its own)
+**/node_modules
+**/dist
+**/coverage
+
+# Secrets and local files (the example is not needed either)
+**/.env*
+**/*.local.txt
