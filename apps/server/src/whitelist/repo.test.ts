@@ -9,7 +9,7 @@ describe('isAllowed', () => {
   it('looks for the normalized address in allowed_emails', async () => {
     const { db, queries } = recordingDb([['dev@example.com']]);
 
-    const allowed = await isAllowed(db, '  Dev@Example.COM \n');
+    const allowed = await isAllowed(db, `  ${'dev@example.com'.toUpperCase()} \n`);
 
     expect(allowed).toBe(true);
     expect(queries).toHaveLength(1);

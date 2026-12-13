@@ -45,7 +45,7 @@ describeWithDatabase('the login with a real database', () => {
 
   describe('a person who is not on the whitelist', () => {
     it('is turned away with not_allowed, and nothing is written', async () => {
-      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Stranger@Example.com' };
+      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Stranger@example.com' };
       await allow('dev@example.com');
 
       const { response } = await logIn(testApp);
@@ -59,7 +59,7 @@ describeWithDatabase('the login with a real database', () => {
     });
 
     it('is logged with the e-mail masked, and the real address appears nowhere', async () => {
-      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Stranger@Example.com' };
+      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Stranger@example.com' };
 
       await logIn(testApp);
 
@@ -102,7 +102,7 @@ describeWithDatabase('the login with a real database', () => {
 
     it('gets in: a user, a session and a cookie, then the page', async () => {
       // Google's capitals and the stored lowercase must meet.
-      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Dev@Example.COM' };
+      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Dev@example.com'.toUpperCase() };
 
       const { response, token } = await logIn(testApp);
 

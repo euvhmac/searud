@@ -41,7 +41,7 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-// The format the whitelist accepts (spec 2.5): something@something.something, no spaces.
+// The format the whitelist accepts (spec 2.5): a name, one at sign and a domain with a dot, no spaces.
 const EMAIL_FORMAT = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 export function isValidEmailFormat(email: string): boolean {

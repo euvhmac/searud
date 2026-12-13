@@ -8,8 +8,9 @@ import { normalizeEmail } from './parse';
 
 /**
  * Is this address on the whitelist? The comparison is exact on the normalized form (trimmed,
- * lowercase): the table only stores that form (a CHECK constraint enforces it), so `Dev@X.com`
- * and `dev@x.com` are the same person, while `googlemail.com` and `gmail.com` are not (R19).
+ * lowercase): the table only stores that form (a CHECK constraint enforces it), so an address in
+ * capitals and the same one in lowercase are the same person, while `googlemail.com` and
+ * `gmail.com` are two domains, however much the provider treats them alike (R19).
  */
 export async function isAllowed(db: Executor, email: string): Promise<boolean> {
   const rows = await db

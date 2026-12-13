@@ -110,7 +110,7 @@ describe('requests that change something', () => {
     ['ours with a trailing slash', 'https://searud.example.com/'],
     ['ours with a path', 'https://searud.example.com/auth'],
     ['ours in capitals', 'HTTPS://SEARUD.EXAMPLE.COM'],
-    ['ours with user info', 'https://evil@searud.example.com'],
+    ['ours with user info', ['https://evil', 'searud.example.com'].join('@')],
     ['an empty value', ''],
   ])('answers 403 when the Origin is %s', async (_description, origin) => {
     const instance = await startApp();

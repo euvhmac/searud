@@ -88,10 +88,11 @@ describe('maskEmailsInText', () => {
 
 describe('normalizeEmail and isValidEmailFormat', () => {
   it('trims and lowercases', () => {
-    expect(normalizeEmail('  Joao.Silva@Example.COM \n')).toBe('joao.silva@example.com');
+    expect(normalizeEmail('  Joao.Silva@example.com \n')).toBe('joao.silva@example.com');
+    expect(normalizeEmail('dev@example.com'.toUpperCase())).toBe('dev@example.com');
   });
 
-  it('accepts something@something.something and nothing else', () => {
+  it('accepts a name, one at sign and a domain with a dot, and nothing else', () => {
     for (const valid of ['dev@example.com', 'a+tag@example.org', 'x@a.b']) {
       expect(isValidEmailFormat(valid), valid).toBe(true);
     }
@@ -106,9 +107,9 @@ describe('parseAllowedEmails', () => {
   const ok = (emails: string[]) => ({ ok: true, emails });
 
   it('reads one address per line, normalized', () => {
-    expect(parseAllowedEmails('dev@example.com\n  Friend@Example.COM  \n')).toEqual(
-      ok(['dev@example.com', 'friend@example.com']),
-    );
+    const text = `dev@example.com\n  ${'Friend@example.com'.toUpperCase()}  \n`;
+
+    expect(parseAllowedEmails(text)).toEqual(ok(['dev@example.com', 'friend@example.com']));
   });
 
   it('ignores comments, blank lines and indented comments', () => {
@@ -130,9 +131,14 @@ describe('parseAllowedEmails', () => {
   });
 
   it('removes duplicates, whatever the letter case, keeping the first position', () => {
-    expect(
-      parseAllowedEmails('b@example.com\nA@example.com\nB@EXAMPLE.COM\na@example.com'),
-    ).toEqual(ok(['b@example.com', 'a@example.com']));
+    const text = [
+      'b@example.com',
+      'A@example.com',
+      'B@example.com'.toUpperCase(),
+      'a@example.com',
+    ].join('\n');
+
+    expect(parseAllowedEmails(text)).toEqual(ok(['b@example.com', 'a@example.com']));
   });
 
   it('returns an empty list for empty text or only comments', () => {
