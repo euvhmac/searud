@@ -62,8 +62,21 @@ O repo é **público**: tudo o que entra nele, inclusive `.specs/` e `docs/`, é
 - **Conventional Commits em inglês**, por exemplo `feat(rules): add bleeding effect primitive`.
 - O idioma das chaves do JSON de Conteúdo e dos nomes das primitivas do motor (em `stack.md` aparecem em português, como `modificar_atributo`) **ainda não foi decidido**: nasce com a ADR e os schemas da S3. Até lá, identificadores de código em inglês.
 
-## Comandos (a definir na S0)
-Ainda não há build, teste nem lint, e não se inventam scripts. Ferramentas previstas: pnpm, TypeScript estrito, Biome (lint e formato), Vitest, fast-check ("replay do log = mesmo estado") e Playwright só como teste de fumaça.
+## Comandos
+Pré-requisitos: **Node 26.15.0** (`.nvmrc`) e **pnpm 12.29.0** (`corepack enable` ou `npm install -g pnpm@12.29.0`; o campo `packageManager` fixa a versão). O Docker só é preciso para o Postgres local. Os scripts rodam no Windows (Git Bash) e no Linux, então **sem bash-ismos** no `package.json`; não se inventam scripts além destes.
+
+| Comando | O que faz |
+|---|---|
+| `pnpm install` | instala as dependências (versões exatas). Em clone novo e no CI: `pnpm install --frozen-lockfile` |
+| `pnpm dev` | sobe o Vite (`localhost:5173`) e o servidor (`8080`) em paralelo; o servidor lê o `.env` da raiz (`cp .env.example .env`) |
+| `pnpm build` | gera `apps/web/dist` e `apps/server/dist` |
+| `pnpm test` | roda todos os projetos do Vitest; `pnpm test:watch` fica em modo contínuo |
+| `pnpm lint` · `pnpm lint:fix` | Biome: checa (ou corrige) o **código**; não mexe em Markdown, YAML, HTML nem SQL |
+| `pnpm typecheck` | `tsc --noEmit` em cada pacote (TypeScript estrito) |
+| `pnpm check` | `lint` + `typecheck` + `test` + `build`: **rodar antes de abrir PR** |
+| `pnpm db:up` · `pnpm db:down` | sobe e derruba o Postgres 17.12 do `docker-compose.yml` (só desenvolvimento) |
+
+Para um pacote só: `pnpm --filter @searud/server <script>`. Observado na S0-02, no Windows: com a saída redirecionada (sem terminal interativo, como nos agentes), o `pnpm dev` pode deixar o Vite parado; nesse caso, suba `pnpm --filter @searud/web dev` e `pnpm --filter @searud/server dev` em processos separados. Previstos, ainda não instalados: fast-check ("replay do log = mesmo estado") e Playwright só como teste de fumaça.
 
 ## Fluxo de trabalho
 - **Plano → spec em arquivo → agente executando.** Nenhum agente roda sem plano aprovado e spec escrita (fundação D18). Cada sprint vira `.specs/sprint-XX/` (spec e tarefas) antes de começar, e cada tarefa vira um PR revisável.
