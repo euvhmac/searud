@@ -13,6 +13,12 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+*.tfvars.json
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
 
 # Node
 node_modules/
