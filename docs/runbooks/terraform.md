@@ -205,7 +205,18 @@ Plan: 1 to import, 11 to add, 0 to change, 0 to destroy.
 - **criar:** `google_cloud_run_v2_service.searud`, `google_cloud_run_v2_job.searud`, `google_cloud_run_domain_mapping.searud`, `google_iam_workload_identity_pool.github`, `google_iam_workload_identity_pool_provider.github`, `google_service_account_iam_member.deploy_wif`, `google_service_account_iam_member.deploy_act_as["run"]` e `["job"]`, `google_artifact_registry_repository_iam_member.deploy_writer`, `google_cloud_run_v2_service_iam_member.deploy_developer` e `google_cloud_run_v2_job_iam_member.deploy_developer`;
 - **saídas novas:** `cloud_run_url`, `domain_mapping_dns_records`, `app_image_repo`, `wif_provider`, `deploy_sa_email` e `github_environment_variables`.
 
-Confira no serviço: `min_instance_count = 0`, `max_instance_count = 1`, `timeout = "3600s"`, `session_affinity = true`, `invoker_iam_disabled = true`, `egress = "PRIVATE_RANGES_ONLY"`, **nenhum** `startup_probe` e `DB_HOST = "10.20.0.10"`. Os segredos aparecem só pelo nome (`searud-...`), com `version = "latest"`: o valor, nunca. Qualquer coisa a mudar, destruir ou recriar: pare.
+O plano do orçamento mostra o ID de faturamento, o ID do orçamento e o número do projeto (na linha `import` e em `billing_account` e `budget_filter`). Ao colar o plano num PR, troque-os por `<ID_DE_FATURAMENTO>`, `<BUDGET_ID>` e `<NÚMERO_DO_PROJETO>`.
+
+Confira no serviço:
+- escala: `min_instance_count = 0` (nada roda sem tráfego: nunca suba esse número) e `max_instance_count = 1`;
+- `timeout = "3600s"`, `session_affinity = true`, `invoker_iam_disabled = true` e **nenhum** `startup_probe`;
+- rede: `egress = "PRIVATE_RANGES_ONLY"` (só o tráfego para IP privado, o banco, entra na VPC; o Google e a internet saem direto, sem NAT) e `DB_HOST = "10.20.0.10"`;
+- variáveis do app: `PUBLIC_URL = "https://searud.vhmac.com"` (**sem barra no fim**: o app compara esse valor, caractere a caractere, com o público-alvo do token do deploy) e `DEPLOY_SA_EMAIL = "searud-deploy@rpg-mesa-prod.iam.gserviceaccount.com"` (sem ele, o `/internal/live-sessions` responde 503 e o gate trava todo deploy);
+- segredos: aparecem só pelo nome (`searud-...`), com `version = "latest"`: o valor, nunca.
+
+No job: `max_retries = 0`, `command = ["node", "dist/job.mjs"]`, `args = ["migrate"]` e o segredo `searud-allowed-emails` ligado a `ALLOWED_EMAILS` (é o que o `whitelist sync` lê, ver `docs/runbooks/whitelist.md`).
+
+Qualquer coisa a mudar, destruir ou recriar: pare.
 
 **Aplicar**
 
@@ -249,11 +260,13 @@ Eles não são segredos, mas incluem o número do projeto: **não** os cole no r
 ```bash
 RUN_URL="$(terraform -chdir=infra output -raw cloud_run_url)"
 for i in 1 2 3 4 5 6; do
-  echo "dominio=$(curl -s -o /dev/null -w '%{time_starttransfer}' https://searud.vhmac.com/)  run.app=$(curl -s -o /dev/null -w '%{time_starttransfer}' "${RUN_URL}/")"
+  D="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' https://searud.vhmac.com/healthz)"
+  R="$(curl -s -o /dev/null -w '%{http_code} %{time_starttransfer}' "${RUN_URL}/healthz")"
+  echo "dominio: ${D}   run.app: ${R}"
 done
 ```
 
-A primeira linha inclui a partida a frio (`min = 0`): ignore-a. Anote a ordem de grandeza dos dois tempos e **decida**: aceitar o domain mapping (fundação D16) ou ir ao plano B do R01 (`run.app` como URL canônica ou balanceador global; fundação D20). O WebSocket pelo domínio não dá para testar agora, porque a imagem *hello* não fala WebSocket: quem prova é o indicador "Conectado" da S0-18 e o aceite A8 (≥ 10 min).
+Cada par mostra o código HTTP e o tempo até o primeiro byte, em segundos. Use `/healthz` e não `/`: o app de verdade responde nele em qualquer host (a URL `run.app` devolve um redirecionamento 308 para o domínio em todos os outros caminhos, e isso falsearia a medida). Com a imagem *hello* ele dá 404, o que não atrapalha: só o tempo importa. A primeira linha inclui a partida a frio (o serviço escala a zero): ignore-a. Anote a ordem de grandeza dos dois tempos e **decida**: aceitar o domain mapping (fundação D16) ou ir ao plano B do R01 (`run.app` como URL canônica ou balanceador global; fundação D20). O WebSocket pelo domínio não dá para testar agora, porque a imagem *hello* não fala WebSocket: quem prova é o indicador "Conectado" da S0-18 e o aceite A8 (≥ 10 min).
 
 **Registro:** anote na descrição do PR seguinte (ou num comentário) o resultado do `plan`, os tempos e a decisão sobre o R01, **sem IDs nem segredos**.
 
