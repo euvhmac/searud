@@ -7,7 +7,7 @@
 [Unit]
 Description=Searud PostgreSQL 17 (container)
 Requires=searud-data-disk.service
-After=searud-data-disk.service gcr-online.target network-online.target
+After=searud-data-disk.service docker.service gcr-online.target network-online.target
 Wants=gcr-online.target network-online.target
 
 [Service]
@@ -16,6 +16,7 @@ EnvironmentFile=/etc/searud/env
 Restart=always
 RestartSec=15
 TimeoutStartSec=900
+ExecStartPre=/bin/mkdir -p /home/cloudservice
 ExecStartPre=/usr/bin/docker-credential-gcr configure-docker --registries=${REGISTRY_HOST}
 ExecStartPre=-/usr/bin/docker rm -f searud-postgres
 ExecStart=/etc/searud/start-postgres.sh
