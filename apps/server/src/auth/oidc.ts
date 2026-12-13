@@ -4,8 +4,11 @@ import { z } from 'zod';
 // Login with Google by OpenID Connect, authorization code flow with PKCE (spec 2.4).
 // `openid-client` v6 (functional API) does the protocol: it builds the authorization URL, trades
 // the code for tokens, and checks `state`, `nonce`, the PKCE verifier and the claims of the ID
-// token (issuer, audience, expiry). Everything else sits behind the `OidcClient` interface, so
-// the routes and their tests never touch the network: tests inject a fake, `main.ts` the real one.
+// token (issuer, audience, expiry). It does not check the signature of the ID token, and it need
+// not: the token comes straight from Google's token endpoint over TLS, which OpenID Connect Core
+// 3.1.3.7 accepts in place of the signature. Everything else sits behind the `OidcClient`
+// interface, so the routes and their tests never touch the network: tests inject a fake,
+// `main.ts` the real one.
 
 /** Google's issuer. Discovery reads the endpoints from `<issuer>/.well-known/openid-configuration`. */
 export const GOOGLE_ISSUER = 'https://accounts.google.com';
