@@ -19,7 +19,7 @@ Dispara em `push` na `main` e por `workflow_dispatch` (manual). Só roda **um de
 
 | # | Passo | O que faz | Se falhar |
 |---|---|---|---|
-| 1 | `guard` | só roda com `DEPLOY_ENABLED=true`; descarta a execução **obsoleta** (a `main` já andou) | seção 3 |
+| 1 | `guard` | só roda com `DEPLOY_ENABLED=true`; descarta a execução **obsoleta** (a `main` já andou). O job `deploy` repete a conferência no primeiro passo (`Is this run still the tip of main?`), porque *Re-run failed jobs* não roda o `guard` de novo | seção 3 |
 | 2 | Check the configuration | confere as cinco variáveis e que `PUBLIC_URL` é `https://host`, sem barra no fim | seção 2 |
 | 3 | Build image | `docker build` com `GIT_SHA` = SHA do commit; a tag é o SHA, nunca `latest` | seção 8 (o mesmo build já roda em todo PR) |
 | 4 | Authenticate | WIF: o GitHub prova quem é, o Google devolve credenciais da SA `searud-deploy` e um **ID token** (audiência = `PUBLIC_URL`) | seção 8 |
@@ -80,7 +80,7 @@ gh variable get DEPLOY_ENABLED
 
 - Desligado, cada merge cria uma execução em que o `guard` aparece como **pulado**: nada é construído nem publicado. Os merges feitos durante a pausa **não** são publicados depois por si sós: ao religar, rode `gh workflow run deploy.yml` (publica a ponta da `main`).
 - Antes de uma noite de jogo, desligue-o se alguém for mexer na `main`. (A trava também protege, mas a chave é a forma de "congelar".)
-- **Execução obsoleta:** reexecutar uma execução antiga, quando a `main` já andou, termina com o aviso `main is now at …; this run … is superseded` e **não publica**. É de propósito: não existe "voltar" por reexecução. Para publicar a versão atual, dispare uma execução nova.
+- **Execução obsoleta:** reexecutar uma execução antiga, quando a `main` já andou, termina com o aviso `main is now at …; this run … is superseded` e **não publica**. É de propósito: não existe "voltar" por reexecução. Para publicar a versão atual, dispare uma execução nova. Com *Re-run failed jobs* (ou reexecutando só o job `deploy`), o `guard` não roda de novo; quem barra é o primeiro passo do `deploy`, que termina **em vermelho** com a mesma mensagem, antes de construir ou publicar qualquer coisa.
 - **Execução fora da `main`** (por exemplo `gh workflow run deploy.yml --ref <outra-branch>`): o `guard` deixa passar e o job `deploy` é **recusado** pela política do Environment (seção 7.4).
 - Disparar à mão: `gh workflow run deploy.yml` (ou *Actions → Deploy → Run workflow*). Acompanhar: `gh run list --workflow deploy.yml --limit 5` e `gh run view <id> --log-failed`.
 - Reexecutar uma execução que falhou: *Re-run all jobs* na página dela, ou `gh run rerun <id>`.

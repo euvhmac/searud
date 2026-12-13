@@ -86,6 +86,26 @@ jobs:
       IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/searud/app:${{ github.sha }}
       SKIP_LIVE_CHECK: ${{ inputs.skip_live_check || 'false' }}
     steps:
+      # The `guard` again, inside this job: "Re-run failed jobs" (or re-running this job alone) does not
+      # run `guard` again and reuses its old `stale=false`, so without this step a re-run of an old run
+      # would put an old version in production after main has moved on. Here it fails instead.
+      - name: Is this run still the tip of main?
+        shell: bash
+        run: |
+          if [ "${GITHUB_REF}" != "refs/heads/main" ]; then
+            echo "::error::This run is on ${GITHUB_REF}, not on main: it never deploys."
+            exit 1
+          fi
+          latest="$(git ls-remote --heads "https://github.com/${GITHUB_REPOSITORY}.git" main | cut -f1)"
+          if [ -z "${latest}" ]; then
+            echo "::error::Could not read the tip of main. Run the workflow again."
+            exit 1
+          fi
+          if [ "${latest}" != "${GITHUB_SHA}" ]; then
+            echo "::error::main is now at ${latest}; this run (${GITHUB_SHA}) is superseded and will not deploy. Start a new run instead (gh workflow run deploy.yml)."
+            exit 1
+          fi
+
       # Fails in a second, with a clear message, instead of deep inside the auth step or as a 401 of the lock.
       - name: Check the configuration
         env:
