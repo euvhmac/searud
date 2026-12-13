@@ -10,6 +10,11 @@ set -eu
 . /etc/searud/env
 
 DATA=/mnt/disks/data/postgres
+
+# Never start on a data directory that is not on the data disk: an unmounted /mnt/disks/data (stateless
+# on COS) would look like a first start and create a new, throwaway cluster on the boot disk or in memory.
+mountpoint -q /mnt/disks/data || { echo "/mnt/disks/data is not mounted: not starting" >&2; exit 1; }
+
 set -- run --rm --name searud-postgres --shm-size=128m -p 5432:5432 \
   --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \
   -e POSTGRES_USER="$POSTGRES_USER" -e POSTGRES_DB="$POSTGRES_DB" \
