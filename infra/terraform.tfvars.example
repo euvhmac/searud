@@ -19,6 +19,7 @@ budget_display_name = "same display name that `gcloud billing budgets describe` 
 github_repository_id = "000000000"
 
 # OAuth client ID (not a secret). Empty until task S0-09 creates the client in the console.
+# The Cloud Run service (S0-10) refuses to plan while it is empty.
 google_oauth_client_id = ""
 
 # Bootstrap: keep false until the first deploy (S0-18), then set true and apply again.
