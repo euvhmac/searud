@@ -42,7 +42,7 @@ resource "google_artifact_registry_repository" "app" {
   depends_on = [google_project_service.enabled]
 }
 
-# Image the VM runs (S0-08): <region>-docker.pkg.dev/<project>/dockerhub/<path>/postgres:17.12-trixie.
+# Image the VM runs (S0-08): <region>-docker.pkg.dev/<project>/dockerhub/<path>:17.12-trixie.
 # Risk R05: the <path> of an official image inside the mirror (`library/postgres` or `postgres`) is
 # not documented, so the owner checks it before the VM is applied (spec 3.4) and records the answer
 # in var.postgres_image. The mirror pulls anonymously (100 pulls per 6 h per IP, and Google IPs are
