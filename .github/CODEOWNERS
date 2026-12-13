@@ -1,0 +1,6 @@
+# Everything needs the owner while the project has a single maintainer.
+*              @euvhmac
+# Kept explicit so they stay protected if the line above is ever relaxed.
+/.github/      @euvhmac
+/infra/        @euvhmac
+/Dockerfile    @euvhmac
