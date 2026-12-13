@@ -1,0 +1,10 @@
+packages:
+  - apps/*
+  - packages/*
+
+saveExact: true            # exact versions in package.json (DP-20)
+minimumReleaseAge: 4320    # minutes: refuse versions published < 3 days ago (supply chain)
+strictDepBuilds: true      # fail on unreviewed postinstall scripts (ERR_PNPM_IGNORED_BUILDS)
+blockExoticSubdeps: true   # no git/tarball transitive deps
+allowBuilds:
+  esbuild: true            # only package allowed to run a build script; add others with a PR comment
