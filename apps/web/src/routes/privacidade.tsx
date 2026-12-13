@@ -32,11 +32,12 @@ function PrivacyPage() {
         <li>o identificador da sua conta Google;</li>
         <li>o seu e-mail;</li>
         <li>o seu nome de exibição, como aparece no Google;</li>
-        <li>a data do seu último acesso.</li>
+        <li>a data do seu cadastro e as datas dos seus acessos.</li>
       </ul>
       <p>
-        O navegador também guarda um cookie de sessão, que mantém você conectado por até 30 dias. Ao
-        sair, a sessão é encerrada. O Searud não vê nem guarda a sua senha do Google.
+        O navegador também guarda um cookie de sessão, que mantém você conectado por até 30 dias, e,
+        só durante o login, um cookie temporário de até 10 minutos que protege a ida e volta ao
+        Google. Ao sair, a sessão é encerrada. O Searud não vê nem guarda a sua senha do Google.
       </p>
       <p>
         Quem tem o e-mail fora da lista de convidados não chega a ser cadastrado: o acesso é
@@ -53,9 +54,11 @@ function PrivacyPage() {
       <h3>Onde ficam os dados</h3>
       <p>
         O Searud roda no Google Cloud, em servidores nos Estados Unidos (região{' '}
-        <code>us-central1</code>). O servidor também mantém registros técnicos de funcionamento,
-        como o endereço IP de quem acessa, com os e-mails mascarados. As cópias de segurança do
-        banco de dados são guardadas por 30 dias.
+        <code>us-central1</code>). O servidor também mantém registros técnicos de funcionamento no
+        Google Cloud Logging, como o endereço IP de quem acessa, com os e-mails mascarados. As
+        cópias de segurança do banco de dados são apagadas automaticamente: as cópias diárias do
+        disco depois de 7 dias e as do banco depois de 30 dias, mais até 7 dias na lixeira do Google
+        Cloud. Por isso, um cadastro excluído ainda pode constar nelas durante esse período.
       </p>
 
       <h3>Excluir os seus dados</h3>

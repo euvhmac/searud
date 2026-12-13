@@ -130,7 +130,8 @@ describe('privacy policy (public page)', () => {
     }
     expect(screen.getByText(/cookie de sessão/)).toBeTruthy();
     expect(screen.getByText(/não são vendidos nem compartilhados/)).toBeTruthy();
-    expect(screen.getByText(/guardadas por 30 dias/)).toBeTruthy();
+    expect(screen.getByText(/cookie temporário de até 10 minutos/)).toBeTruthy();
+    expect(screen.getByText(/as do banco depois de 30 dias/)).toBeTruthy();
   });
 
   it('is reachable from the login screen and links back to it', async () => {
