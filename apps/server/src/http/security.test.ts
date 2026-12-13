@@ -129,9 +129,13 @@ describe('canonical host', () => {
     const { app } = await startApp();
 
     for (const host of [TEST_HOST, TEST_HOST.toUpperCase()]) {
-      const response = await app.inject({ method: 'GET', url: '/api/me', headers: { host } });
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/nothing-here',
+        headers: { host },
+      });
 
-      expect(response.statusCode).toBe(404); // no such route yet, but not a redirect
+      expect(response.statusCode).toBe(404); // no such route, but not a redirect
     }
   });
 

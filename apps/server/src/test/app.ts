@@ -4,13 +4,16 @@ import { type Env, loadServerConfig, type ServerConfig } from '../config';
 import { createDatabase, type Database } from '../db/client';
 import { createLogger } from '../logger';
 import { closedPort } from './db';
+import { FakeOidc, TestClock } from './fakes';
 
-// Helpers to build the app in tests: no network, and a database that is down unless the test
-// hands in a real one (see `test/db.ts`).
+// Helpers to build the app in tests: no network (Google is a fake, see `test/fakes.ts`), and a
+// database that is down unless the test hands in a real one (see `test/db.ts`).
 
 export const TEST_PUBLIC_URL = 'https://searud.example.com';
 export const TEST_HOST = 'searud.example.com';
 export const TEST_VERSION = 'test-version';
+/** The key that signs the flow cookie. Public here, so tests can sign cookies of their own. */
+export const TEST_COOKIE_SECRET = 'test-cookie-secret-0123456789abcdef-0123456789';
 
 const BASE_ENV: Env = {
   NODE_ENV: 'test',
@@ -22,7 +25,7 @@ const BASE_ENV: Env = {
   DATABASE_URL: 'postgres://searud:searud@127.0.0.1:1/searud',
   GOOGLE_CLIENT_ID: 'test-client-id',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
-  COOKIE_SECRET: 'test-cookie-secret-0123456789abcdef-0123456789',
+  COOKIE_SECRET: TEST_COOKIE_SECRET,
   LOG_LEVEL: 'info',
 };
 
@@ -40,6 +43,10 @@ export function testConfig(
 export interface TestApp {
   readonly app: FastifyInstance;
   readonly database: Database;
+  /** The Google the app talks to: tell it who logs in, or make it fail. */
+  readonly oidc: FakeOidc;
+  /** The app's clock; move it to expire sessions. */
+  readonly clock: TestClock;
   /** Everything the app logged, one JSON string per line. */
   readonly logLines: string[];
   /** Same, parsed. */
@@ -69,9 +76,13 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       createLogger('silent'),
     );
 
+  const config = testConfig(options.env);
+  const oidc = new FakeOidc(`${config.publicUrl}/auth/callback`);
+  const clock = new TestClock();
+
   let app: FastifyInstance;
   try {
-    app = await buildApp({ config: testConfig(options.env), database, logger });
+    app = await buildApp({ config, database, logger, oidc, now: clock.now });
   } catch (error) {
     if (ownsDatabase) await database.close();
     throw error;
@@ -80,6 +91,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   return {
     app,
     database,
+    oidc,
+    clock,
     logLines,
     logs: () => logLines.map((line) => JSON.parse(line) as Record<string, unknown>),
     close: async () => {

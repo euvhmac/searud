@@ -1,6 +1,6 @@
 import { ApiErrorSchema } from '@searud/shared';
 import { afterEach, describe, expect, it } from 'vitest';
-import { createTestApp, request, type TestApp } from '../test/app';
+import { createTestApp, request, TEST_PUBLIC_URL, type TestApp } from '../test/app';
 import { errorCodeForStatus } from './errors';
 
 let testApp: TestApp | undefined;
@@ -59,7 +59,8 @@ describe('error answers', () => {
     const response = await request(app, {
       method: 'POST',
       url: '/echo',
-      headers: { 'content-type': 'application/json' },
+      // A POST from our own page: without this Origin the CSRF check would answer first.
+      headers: { 'content-type': 'application/json', origin: TEST_PUBLIC_URL },
       payload: '{"broken":',
     });
 
@@ -75,7 +76,7 @@ describe('error answers', () => {
     const response = await request(app, {
       method: 'POST',
       url: '/echo',
-      headers: { 'content-type': 'application/x-weird' },
+      headers: { 'content-type': 'application/x-weird', origin: TEST_PUBLIC_URL },
       payload: 'x',
     });
 
