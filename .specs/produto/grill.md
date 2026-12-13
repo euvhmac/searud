@@ -1,5 +1,5 @@
 # Grill: produto (visão, pitch, diferencial)
-Atualizado em: 2026-12-12
+Atualizado em: 2026-12-13
 
 ## Contexto
 O que o produto é e por que é diferente. Surgiu depois que o primeiro protótipo (2026-12-12) ficou "cru" e desalinhado: o usuário quer bem mais que um tabletop.
@@ -45,6 +45,7 @@ O que o produto é e por que é diferente. Surgiu depois que o primeiro protóti
 - **D20** · **Roadmap revisado** (P45; atualiza a D18): identidade → fundação → telas iniciais → **motor de regras** (ficha em dados, fórmulas que leem a ficha, efeitos automáticos com origem no log) → sessão ao vivo e lado do jogador → combate → ferramentas do mestre · firme
 
 - **D21** · **O nome do projeto é Searud** (P31). Endereço: **searud.vhmac.com** (subdomínio do domínio do usuário, DNS na Hostinger, apontando para o Cloud Run) · firme
+- **D22** · **A I2 espera a arte gerada** (2026-12-13): a pele da interface (molduras, painéis, botões, slots, barras) vem das imagens que o dono gera com a imagem-mestre anexada, fatiadas em 9 partes, e não de uma pele desenhada em CSS ou SVG. Fica mais fiel à imagem-mestre, e a I2 só começa quando o lote de arte dela passar no checklist da bíblia · decisão do dono · firme
 
 ## Em aberto
 - ~~Questão estratégica~~ · resolvida pela D19. Histórico: o usuário suspeita que os amigos mestres querem "algo mais parecido com o Foundry". Se for isso, por que não usar o Foundry (que já tem tabelas roláveis, grid quadrado, luz e visão, e um sistema de SotDL da comunidade)? Caminhos: (a) usar o Foundry e construir módulos; (b) construir o nosso com o núcleo de mesa no nível do Foundry + diferenciais; (c) híbrido. Próximo passo proposto: perguntar aos mestres o que eles usam hoje e o que falta ou incomoda. **Atualização:** os áudios do amigo mestre (mestre F3–F5) apontam para (b): ele cita funcionalidades "que nenhum outro tem" e diz que o Foundry faz macros "de forma pior". O diferencial seria **regras executáveis fáceis de escrever + automação que alivia o mestre + jogador guiado**. A confirmar com o usuário

@@ -1,5 +1,5 @@
 # Bíblia de arte v1 · Searud
-Atualizada em: 2026-12-12 · status: **v1 para aprovação do dono** (sprint I1) · base da I2 (marca e design system) e de toda a trilha de arte
+Atualizada em: 2026-12-13 · status: **v1 aprovada pelo dono** (sprint I1; exploração D27) · base da I2 (marca e design system) e de toda a trilha de arte
 
 ## Para que serve
 Centenas de assets serão gerados **separadamente** por modelos de imagem (Gemini, ChatGPT e outros), disparados pelo dono do projeto (exploração D13, D15). Este guia existe para que todos pareçam ter saído da **mesma mão: a da imagem-mestre**, `docs/arte/moodboard/v1-cena-gemini.png`, aprovada pelo dono ("se a gente conseguir replicar essa imagem a nível de software, é sensacional, é exatamente o que eu pensei", exploração D23).
@@ -474,7 +474,7 @@ Gere nesta ordem e **aprove cada etapa antes da seguinte**. O boneco montado apr
 ---
 
 ## 9. Interface (HUD)
-> **[pendente]** até o **prompt 7** (HUD, `docs/arte/moodboard-v0-prontos.md`) ser rodado com a imagem-mestre anexada. A direção vem do produto D10 e D11; o resto é proposta a validar.
+> **[pendente]** até o **prompt 7b** (HUD sobre battlemap top-down, `docs/arte/moodboard-v0-prontos.md`) ser rodado com a imagem-mestre anexada. A direção vem do produto D10 e D11; o resto é proposta a validar.
 
 ### 9.1 Linguagem de materiais
 **[regra]** Pegada **"inferno forjado"** (M1; produto D11): esqueleto de RPG clássico (hotbar, tooltips, painel de personagem, inventário) com pele dark fantasy "demoníaca".
@@ -692,12 +692,12 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 ---
 
 ## 13. Pendências
-**Depende do prompt 4 (ícones v2)**
+**Depende do prompt 4 (ícones v2; na I2, `docs/arte/prompts-i2/01-icones-raridade.md`)**
 - Validar a escada de raridade (8.2), a orientação diagonal e a legibilidade a 64 px.
 - Confirmar o ícone **sem moldura** em produção (a moldura do prompt 4 é só teste).
 - Conferir se a arma "na mão" (peça) e o ícone ficam coerentes.
 
-**Depende do prompt 7 (HUD)**
+**Depende do prompt 7b (HUD; na I2, `docs/arte/prompts-i2/02-hud-sessao.md`)**
 - Validar a linguagem de materiais, o nível de brilho das runas e a fatiabilidade em 9 partes (seção 9).
 - Escolher as fontes (blackletter para título, serifa para estatística) na I2.
 - Decidir o uso de pergaminho e osso (produto D11: não confirmado).
@@ -721,7 +721,7 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 - Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket). Os termos de uso das imagens geradas, para o repo público, seguem em aberto na exploração.
 - Vegetação viva (a imagem-mestre não tem verde); "sem grade pintada" (5.2) depende de confirmar na S5.
 
-**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.
+**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7b; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.
 
 ---
 

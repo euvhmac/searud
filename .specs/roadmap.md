@@ -19,13 +19,14 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 
 ### I1 · Nome e bíblia de arte
 - **Entregas:** ~~nome~~ (**Searud**, decidido; produto D21) · moodboard fechado (ícones realistas e HUD) · **bíblia de arte v1**: imagem-mestre, traço, paleta, iluminação, itens realistas/low fantasy, battlemap top-down, bonecos por classe, o que evitar, template de prompt com a imagem-mestre anexada
-- **Pronto quando:** você aprova a bíblia
-- **De você:** rodar os prompts 4 e 7
+- **Pronto quando:** você aprova a bíblia (**feito em 2026-12-13**, exploração D27)
+- **De você:** rodar os prompts 4 e 7b (passaram para a I2: `docs/arte/prompts-i2/`, 01 e 02)
 
 ### I2 · Marca e design system
 - **Entregas:** logo (conceito + prompts), paleta, tipografia, voz e tom · **tokens** (cores, fontes, espaçamentos, sombras, raridade) · componentes base: botão, moldura, painel, tooltip de item, slot com raridade, barra/orbe de vida, notificação, modal, campo de formulário · página navegável do design system · **protótipo da tela inicial**
 - **Pronto quando:** a página do design system e o protótipo da tela inicial estão aprovados
-- **Depende de:** I1
+- **Depende de:** I1 e o lote de arte da I2 aprovado no checklist da bíblia (produto D22)
+- **De você:** gerar as imagens de `docs/arte/prompts-i2/`
 
 ---
 

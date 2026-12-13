@@ -1,5 +1,5 @@
 # Grill: exploração (mapa, hexes, locais, assets, animação)
-Atualizado em: 2026-12-12
+Atualizado em: 2026-12-13
 
 ## Contexto
 Como os jogadores exploram o mundo que o mestre montou. A referência é Baldur's Gate (forma do sistema), com uma pegada de hexes "meio Civilization". O combate vem em seguida, em um registro próprio.
@@ -62,8 +62,11 @@ O usuário trouxe https://github.com/YudiG12/lofi-lobby (outra proposta: uma cid
 - **D25** · **Revisão da D7/D8 por feedback de mestre** (ver `.specs/mestre/grill.md`, F1): portas e interiores **não precisam ser configurados um a um**. Qualquer porta pode gerar um interior na hora, e o conteúdo vem de uma **tabela de encontro** (por tipo de lugar, região ou sessão), não de uma porcentagem presa à porta. Configurar uma porta específica continua possível, mas é exceção. **O que aparece dentro é decisão do mestre** (mestre D6): o sistema sugere a partir da tabela e o mestre aplica, rola de novo ou ignora · firme
 
 - **D26** · **O mapa é uma imagem** (mestre D17): battlemap enviado pelo mestre + grid calibrado + régua + névoa + bonecos. **Estacionados** (não descartados): mapa montado por peças, HD-2D (D20), interiores procedurais (D8, D22, D25), editor de casas. Encontros por localidade (mestre D8) continuam valendo: a localidade passa a ser uma área marcada sobre a imagem · firme
+- **D27** · **Bíblia de arte v1 aprovada** (2026-12-13; fecha a I1): `docs/arte/biblia-v1.md` vale como base de toda a arte. O que está marcado como `[proposta]` ou `[pendente]` vira regra quando o lote de validação (seção 13) passar no checklist · decisão do dono · firme
+- **D28** · **As imagens geradas pelo dono ficam no repo público** (2026-12-13): logo, molduras, texturas e fundos são criações do projeto, versionadas com o código, otimizadas (WebP) e com proveniência registrada (prompt, modelo, data). Assets de terceiros continuam fora do repo (produto D17) As saídas brutas ficam em `docs/arte/i2/` (ignorada pelo git); as otimizadas vão para a pasta que a spec da I2 definir. **Antes do primeiro commit de imagem**, conferir os termos de uso do Gemini e do ChatGPT para imagens geradas (ver Em aberto) · decisão do dono · firme
 
 ## Em aberto
+- **Termos de uso das imagens geradas** (Gemini, ChatGPT) para o repo público: verificar antes do primeiro commit de imagem (D28; fundação D27, item c).
 - Como os personagens aparecem no mapa top-down: token redondo com retrato, figura vista de cima ou "miniatura de papel" (o boneco de corpo inteiro da imagem-mestre de pé sobre o mapa)?
 - Diagonais no grid quadrado: custam 1 casa ou alternam 1-2? (ajuste das Regras)
 - Telhados: somem quando alguém entra no prédio (interior visível só para quem está dentro)?
@@ -71,9 +74,7 @@ O usuário trouxe https://github.com/YudiG12/lofi-lobby (outra proposta: uma cid
 - Prova de replicação: recortar a cena em assets (chão, casa, capela, guerreiro, demônio) gerados no mesmo estilo e montar em HD-2D com luz do motor, para comparar lado a lado com a imagem-mestre
 - O mestre pode pré-gerar, espiar e editar um interior antes dos jogadores entrarem? (fica para a fase do mestre)
 - Remoção automática do fundo do PNG enviado (biblioteca a verificar: licença e peso)
-- Variação favorita do moodboard v0 (tinta gótica / óleo sujo / mistura) → vira a bíblia de arte
 - Proposta dos dois níveis de animação (catálogo por recorte × PNG do mestre como "miniatura viva") + tratamento de token: confirmar
-- Licença das imagens geradas (termos do Google/OpenAI) para o repo público: verificar
 - Loot procedural (chance de baú, itens por raridade) no mesmo esquema dos mobs?
 - **Conformidade de estado por jogador** (deixar para depois, mas não esquecer): cada jogador só recebe atualizações do mapa onde está; ao entrar em outro mapa, carrega o estado atual dele (os bonecos já estão lá e aparecem quando a névoa do personagem chegar perto). Fluido, sem atraso, tudo atualizado para todos
 

@@ -62,7 +62,7 @@ Flat dark background, centered, consistent lighting from the top-left, no text.
 Avoid: lava, fire, flames, glowing blades, neon, crystals, sparkles, particles, oversized or exaggerated fantasy shapes, cartoonish game-like look.
 ```
 
-## 7 · Interface (HUD) na pegada Diablo → `ui-hud-gemini.png`
+## 7 · Interface (HUD) na pegada Diablo → `ui-hud-gemini.png` (substituído pelo 7b)
 
 ```
 Game UI mockup for an original 2D dark fantasy tactical RPG, 16:9 screenshot of the in-session HUD over a dim hex map (the map is blurred, the UI is the focus).
@@ -71,3 +71,7 @@ UI material: blackened forged iron frames with rivets and claw-like corners, cra
 Typography: sharp blackletter-inspired display font for titles, clean readable serif for stats. Readability first: text must be legible, strong contrast on dark panels.
 No real game logos, no real text other than short placeholder words.
 ```
+
+## 7b · Interface (HUD) v2, sobre battlemap top-down
+
+Substitui o prompt 7, que ainda pede mapa hexagonal (revogado: exploração D24). O texto vive num lugar só: `docs/arte/prompts-i2/02-hud-sessao.md`. O mesmo vale para o prompt 4, que segue valendo aqui como registro, mas deve ser rodado pelo `docs/arte/prompts-i2/01-icones-raridade.md`.
