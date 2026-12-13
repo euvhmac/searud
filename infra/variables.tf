@@ -27,6 +27,14 @@ variable "domain_name" {
   description = "Public host name mapped to the Cloud Run service (S0-10)."
   type        = string
   default     = "searud.vhmac.com"
+
+  # PUBLIC_URL is built from it as https://<domain_name>. The app compares that value, character by
+  # character, with the audience of the deploy workflow's ID token and with the Host header: a scheme,
+  # a port, a path or a trailing slash here would lock every deploy out of /internal/live-sessions.
+  validation {
+    condition     = can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", var.domain_name))
+    error_message = "domain_name must be a bare, lowercase host name such as searud.example.com: no scheme, port, path or trailing slash."
+  }
 }
 
 # --- GitHub (Workload Identity Federation condition, S0-10) ----------------------------------
