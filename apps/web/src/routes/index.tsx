@@ -1,5 +1,5 @@
 import type { AuthErrorCode } from '@searud/shared';
-import { createFileRoute, useRouter } from '@tanstack/react-router';
+import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ConnectionIndicator } from '../components/ConnectionIndicator';
 import { fetchMe, logout, type User } from '../lib/api';
@@ -36,6 +36,9 @@ function LoginScreen({ authError }: { authError: AuthErrorCode | undefined }) {
       <a className="button" href="/auth/login">
         Entrar com Google
       </a>
+      <p className="fine-print">
+        <Link to="/privacidade">Política de privacidade</Link>
+      </p>
     </>
   );
 }
