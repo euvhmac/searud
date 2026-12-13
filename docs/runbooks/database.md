@@ -405,8 +405,10 @@ Quando: suspeita de vazamento, ou rotina. Faça fora de uma sessão de jogo: dep
 ```bash
 # 1) gerar a senha (só letras e dígitos: sem escapes em lugar nenhum); fica só nesta variável
 NEW_PW="$(openssl rand -base64 48 | tr -dc 'A-Za-z0-9' | head -c 32)"
-# 2) aplicar no banco: a senha viaja pelo túnel SSH, nunca na linha de comando da VM
-printf "ALTER ROLE searud PASSWORD '%s';\n" "${NEW_PW}" | \
+# 2) aplicar no banco: a senha viaja pelo túnel SSH, nunca na linha de comando da VM. O `SET` desliga,
+#    só nesta conexão, o log de comandos lentos (`log_min_duration_statement`): sem ele, um ALTER ROLE
+#    lento iria com a senha para o log do contêiner e, dali, para o Cloud Logging
+printf "SET log_min_duration_statement = -1;\nALTER ROLE searud PASSWORD '%s';\n" "${NEW_PW}" | \
   gcloud compute ssh searud-db --project rpg-mesa-prod --zone us-central1-a --tunnel-through-iap \
   --command 'sudo docker exec -i searud-postgres psql -U searud -d searud'
 # 3) nova versão do segredo (o Cloud Run lê `latest`)
