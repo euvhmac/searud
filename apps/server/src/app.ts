@@ -1,3 +1,4 @@
+import websocket from '@fastify/websocket';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { JWTVerifyGetKey } from 'jose';
 import type { OidcClient } from './auth/oidc';
@@ -14,6 +15,7 @@ import {
   registerLiveSessionsRoute,
 } from './internal/live-sessions';
 import type { AppLogger } from './logger';
+import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
 
 /**
  * Everything the app needs from the outside, injected so tests can build it without a network:
@@ -44,13 +46,16 @@ export interface AppDeps {
 /**
  * Builds the Fastify app without listening. Order matters:
  *   1. error handler and security (headers, canonical host) before any route;
- *   2. S0-14 registers `@fastify/websocket` here, BEFORE the routes (spec 2.2);
+ *   2. `@fastify/websocket`, BEFORE the routes (spec 2.2): it wraps the handler of every route
+ *      registered after it;
  *   3. API routes: health, then the login (cookies, CSRF check, /auth/*, /api/me), then the
- *      deploy lock (/internal/live-sessions);
+ *      deploy lock (/internal/live-sessions), then the diagnostic channel (/ws), which needs the
+ *      cookies of the login;
  *   4. the SPA and the not-found handler last.
  */
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config, database, oidc } = deps;
+  const now = deps.now ?? (() => new Date());
   // Typed as Fastify's own logger interface, so the app is a plain `FastifyInstance` everywhere.
   const loggerInstance: FastifyBaseLogger = deps.logger;
   // One trusted hop, the Google front end of Cloud Run: `request.ip` is the client address it
@@ -60,14 +65,22 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerErrorHandling(app);
   await registerSecurity(app, config);
+  await app.register(websocket, { options: { maxPayload: WS_MAX_PAYLOAD_BYTES } });
 
   registerHealthRoutes(app, { appVersion: config.appVersion, pool: database.pool });
-  await registerAuth(app, { config, database, oidc, now: deps.now ?? (() => new Date()) });
+  await registerAuth(app, { config, database, oidc, now });
   registerLiveSessionsRoute(app, {
     publicUrl: config.publicUrl,
     deploySaEmail: config.deploySaEmail,
     jwks: deps.jwks,
     liveSessions: deps.liveSessions ?? noLiveSessions,
+  });
+  registerDiagnosticChannel(app, {
+    publicUrl: config.publicUrl,
+    isProduction: config.isProduction,
+    appVersion: config.appVersion,
+    database,
+    now,
   });
 
   await registerSpa(app, config.publicDir);
