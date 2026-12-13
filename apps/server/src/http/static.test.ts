@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ApiErrorSchema } from '@searud/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { createTestApp, request, type TestApp } from '../test/app';
+import { createTestApp, request, TEST_PUBLIC_URL, type TestApp } from '../test/app';
 import { isReservedPath } from './static';
 
 const INDEX_HTML = '<!doctype html><title>Searud test SPA</title><div id="root"></div>';
@@ -130,7 +130,8 @@ describe('SPA fallback', () => {
       const response = await request(app, {
         method,
         url: '/campaigns/42',
-        headers: { accept: HTML_ACCEPT },
+        // Sent by our own page, so that it is the 404 and not the CSRF check that answers.
+        headers: { accept: HTML_ACCEPT, origin: TEST_PUBLIC_URL },
       });
 
       expect(response.statusCode, method).toBe(404);
@@ -140,10 +141,11 @@ describe('SPA fallback', () => {
 
   it.each([
     '/api',
-    '/api/me',
+    '/api/nothing-here',
     '/api/anything/deeper',
-    '/auth/login',
-    '/auth/callback?code=x',
+    '/auth',
+    '/auth/nothing-here',
+    '/auth/login/extra?code=x',
     '/internal/live-sessions',
     '/ws',
     '/ws/extra',

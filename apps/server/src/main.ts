@@ -1,4 +1,5 @@
 import { buildApp } from './app';
+import { createGoogleOidcClient } from './auth/oidc';
 import { ConfigError, loadServerConfig, type ServerConfig } from './config';
 import { createDatabase } from './db/client';
 import { createBootstrapLogger, createLogger } from './logger';
@@ -25,7 +26,13 @@ async function main(): Promise<void> {
   const logger = createLogger(config.logLevel);
   const database = createDatabase(config.database, logger);
   try {
-    const app = await buildApp({ config, database, logger });
+    // Makes no request yet: Google's discovery document is read at the first login.
+    const oidc = createGoogleOidcClient({
+      clientId: config.google.clientId,
+      clientSecret: config.google.clientSecret,
+      redirectUri: `${config.publicUrl}/auth/callback`,
+    });
+    const app = await buildApp({ config, database, logger, oidc });
     installShutdownHandlers({ app, database, logger });
     // 0.0.0.0, not localhost: inside Cloud Run the container is reached from outside.
     await app.listen({ host: '0.0.0.0', port: config.port });

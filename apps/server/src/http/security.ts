@@ -36,6 +36,20 @@ export function buildContentSecurityPolicy(publicUrl: string): Record<string, st
   };
 }
 
+/** How many proxies stand between the client and the app: the Google front end of Cloud Run. */
+export const TRUSTED_PROXY_HOPS = 1;
+
+/**
+ * Fastify's `trustProxy` for spec 2.4 ("`trustProxy: 1`, one hop"). Fastify 5.12 does not accept
+ * a number: its types refuse it and at run time it fails closed (trusts nobody), which would make
+ * `request.ip` the address of Google's front end for every user, and with it one shared bucket in
+ * the rate limit of /auth/*. The same rule as a function: hop 0 is the TCP peer (the front end),
+ * and the first address that is not trusted, the last entry the front end appended to
+ * `X-Forwarded-For`, becomes `request.ip`. Entries the client wrote itself sit further left and
+ * are ignored. Only valid because Cloud Run is reachable through that front end alone.
+ */
+export const trustFrontEnd = (_address: string, hop: number): boolean => hop < TRUSTED_PROXY_HOPS;
+
 type SecurityConfig = Pick<ServerConfig, 'publicUrl' | 'isProduction'>;
 
 export async function registerSecurity(

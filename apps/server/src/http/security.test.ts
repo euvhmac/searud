@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createTestApp, request, TEST_HOST, type TestApp } from '../test/app';
-import { buildContentSecurityPolicy, isHostExempt, pathOf } from './security';
+import { buildContentSecurityPolicy, isHostExempt, pathOf, trustFrontEnd } from './security';
 
 let testApp: TestApp | undefined;
 afterEach(async () => {
@@ -129,9 +129,13 @@ describe('canonical host', () => {
     const { app } = await startApp();
 
     for (const host of [TEST_HOST, TEST_HOST.toUpperCase()]) {
-      const response = await app.inject({ method: 'GET', url: '/api/me', headers: { host } });
+      const response = await app.inject({
+        method: 'GET',
+        url: '/api/nothing-here',
+        headers: { host },
+      });
 
-      expect(response.statusCode).toBe(404); // no such route yet, but not a redirect
+      expect(response.statusCode).toBe(404); // no such route, but not a redirect
     }
   });
 
@@ -207,5 +211,41 @@ describe('isHostExempt and pathOf', () => {
     expect(pathOf('/a/b?c=d')).toBe('/a/b');
     expect(pathOf('/a/b')).toBe('/a/b');
     expect(pathOf('/?x')).toBe('/');
+  });
+});
+
+describe('the client address (one trusted proxy)', () => {
+  /** What `request.ip` is for a request that arrives with these `X-Forwarded-For` values. */
+  async function clientIp(
+    forwarded: string | undefined,
+    socketAddress = '10.1.2.3',
+  ): Promise<string> {
+    const { app } = await startApp();
+    app.get('/whoami', async (req) => ({ ip: req.ip }));
+    const response = await request(app, {
+      url: '/whoami',
+      remoteAddress: socketAddress,
+      headers: forwarded === undefined ? {} : { 'x-forwarded-for': forwarded },
+    });
+    return (response.json() as { ip: string }).ip;
+  }
+
+  it('trusts exactly one hop: the front end that appends the client address', () => {
+    expect(trustFrontEnd('10.1.2.3', 0)).toBe(true);
+    expect(trustFrontEnd('203.0.113.7', 1)).toBe(false);
+    expect(trustFrontEnd('203.0.113.7', 2)).toBe(false);
+  });
+
+  it('is the address of the connection when there is no X-Forwarded-For', async () => {
+    expect(await clientIp(undefined)).toBe('10.1.2.3');
+  });
+
+  it('is the address the front end appended to X-Forwarded-For', async () => {
+    expect(await clientIp('203.0.113.7')).toBe('203.0.113.7');
+    expect(await clientIp('2001:db8::7')).toBe('2001:db8::7');
+  });
+
+  it('ignores the entries the client wrote itself, which sit to the left', async () => {
+    expect(await clientIp('1.1.1.1, 2.2.2.2, 203.0.113.7')).toBe('203.0.113.7');
   });
 });
