@@ -37,9 +37,13 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D23** · **Spec da S0 aprovada como está** (`.specs/sprint-00/`, com as 41 decisões propostas DP-01 a DP-41); os agentes trabalham pelo `tarefas.md` e o que se mostrar excessivo é cortado na execução · firme
 - ~~**D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme~~ (revogada pela D26)
 - **D25** · **Revisão independente antes do PR:** o agente executor só faz push da branch e deixa a descrição do PR num arquivo da própria worktree; um agente revisor (Opus) revisa a branch contra a tarefa e a spec e pode corrigir defeitos claros; depois disso a sessão principal (Claude) abre o PR. Com a autorização do dono ("vai seguindo sem parar", 2026-12-13), a sessão principal também faz o merge por squash dos PRs revisados e roda os `apply` previstos na spec, mostrando o `plan` antes. Cada agente usa nomes de arquivo exclusivos (o scratchpad é compartilhado) · pedido do dono · firme
-- **D26** · **Remoto `euvhmac/searud` no GitHub, privado por enquanto** (revoga a D24). A D4 (repositório público) continua valendo: o repo vira público depois da revisão pré-público (R17 da S0: licença, pesquisa, imagens geradas, e-mail dos commits). Desde 2026-12-13 os commits usam o e-mail `noreply` do GitHub; os anteriores ainda têm o e-mail pessoal · firme
+- ~~**D26** · **Remoto `euvhmac/searud` no GitHub, privado por enquanto** (revoga a D24). A D4 (repositório público) continua valendo: o repo vira público depois da revisão pré-público (R17 da S0: licença, pesquisa, imagens geradas, e-mail dos commits). Desde 2026-12-13 os commits usam o e-mail `noreply` do GitHub; os anteriores ainda têm o e-mail pessoal · firme~~ (revogada pela D27)
+- **D27** · **Repositório `euvhmac/searud` público desde 2026-12-13** (revoga a D26; cumpre a D4). Com o repo privado no plano gratuito, CodeQL, dependency review e rulesets não funcionavam. Revisão pré-público (R17) feita nos itens (a), (b) e (d): licença MIT, pesquisa sem trecho de livro, nome da org fora dos logs. O item (c), termos de uso das imagens geradas, segue em aberto. Secret scanning, push protection e alertas do Dependabot ligados. Os commits das branches usam o e-mail `noreply` do GitHub; os squash merges na `main` passam a usar o mesmo e-mail a partir do PR #10 (ver Em aberto) · decisão do dono · firme
+- **D28** · **Modo automático na S0** (detalha a D25): o dono deixou a sessão principal seguir sozinha (2026-12-13): merge dos PRs revisados e os `apply` previstos na spec, sempre com o `plan` conferido antes e registrado no log. Passos que exigem a conta do dono (console do Google, e-mails reais, aceites legais) continuam com ele · pedido do dono · firme
 
 ## Em aberto
+- **E-mail nos commits da `main`:** o commit inicial e os squash merges dos PRs #1 a #9 levam o e-mail pessoal da conta, visível no repo público. Os próximos merges usam `--author-email` com o `noreply`. Para não depender disso, ativar em GitHub → Settings → Emails as opções "Keep my email addresses private" e "Block command line pushes that expose my email". Os commits já publicados só saem reescrevendo o histórico da `main` com force-push. Decisão do dono.
+- **Rede `default` do projeto `rpg-mesa-prod`:** criada pelo Google ao ativar o Compute (S0-06), com firewall aberto (SSH, RDP, ICMP de qualquer origem). Nada a usa; o Searud usa a VPC `searud`. Recomendação: apagar. Decisão do dono.
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?
 
 ## Estacionamento (ideias para depois)
@@ -50,3 +54,9 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 
 ## Fora de escopo
 - Conteúdo dos livros de SotDL no repositório (ancestralidades, magias etc.) · sem licença aberta; o repo é público, então só as mecânicas entram no código e o conteúdo fica no banco, cadastrado pelo grupo
+
+## Registro de execução (passos manuais da S0)
+- **2026-12-13 · S0-06:** bucket de estado `rpg-mesa-prod-tfstate` criado pelo script de bootstrap; `plan` com as 17 APIs; `apply` concluído; `plan` seguinte em "No changes". Rede `default` criada pelo Google (ver Em aberto).
+- **2026-12-13 · S0-07:** `plan` com 27 recursos (sem NAT, IP externo ou chave de SA); `apply` concluído; `plan` seguinte em "No changes". Senhas fora do state (`secret_data_wo`); versões: 1 em `db-password` e `cookie-secret`, nenhuma em `oauth-client-secret` e `allowed-emails`; nenhuma chave nas 4 SAs.
+- **2026-12-13 · S0-15:** o PR #7 entrou na `main` antes de o CI (S0-03, PR #8) existir, então não passou pelo job `checks`. O `checks` do #8 rodou antes do merge do #7; o primeiro a cobrir o código do #7 foi o do PR #9, verde.
+- **2026-12-13 · S0-12:** o `checks` do PR #9 rodou pela primeira vez os 15 testes de integração contra Postgres 17.12 real (26 de 26 arquivos, nenhum pulado).
