@@ -18,9 +18,10 @@ function PrivacyPage() {
 
       <h3>O que é o Searud</h3>
       <p>
-        O Searud é um projeto pessoal, sem fins comerciais, feito para um grupo fechado de amigos
-        jogar RPG de mesa pela internet. Só entra quem está numa lista de convidados, mantida por
-        quem administra o grupo.
+        O Searud é um projeto pessoal, sem fins comerciais, feito para um grupo de amigos jogar RPG
+        de mesa pela internet. O acesso é restrito por quem administra a instância: pode ser
+        limitado a uma lista de convidados ou, por um período, liberado a qualquer conta Google com
+        e-mail verificado.
       </p>
 
       <h3>Login com Google</h3>
@@ -40,8 +41,11 @@ function PrivacyPage() {
         Google. Ao sair, a sessão é encerrada. O Searud não vê nem guarda a sua senha do Google.
       </p>
       <p>
-        Quem tem o e-mail fora da lista de convidados não chega a ser cadastrado: o acesso é
-        recusado antes de o cadastro ser criado.
+        Quem entra tem um cadastro criado com esses dados. Quando o acesso está limitado a uma lista
+        de convidados, quem tem o e-mail fora da lista não chega a ser cadastrado: o acesso é
+        recusado antes de o cadastro ser criado. Quando o acesso está liberado, qualquer pessoa que
+        faça login com uma conta Google de e-mail verificado passa a ter cadastro. Em qualquer dos
+        casos, um e-mail que o Google não verificou é recusado e não gera cadastro.
       </p>
 
       <h3>Para que os dados servem</h3>
@@ -63,9 +67,8 @@ function PrivacyPage() {
 
       <h3>Excluir os seus dados</h3>
       <p>
-        Para pedir a exclusão do seu cadastro, fale com quem administra o seu grupo no Searud. Pelo
-        Google, você também pode retirar o acesso do app a qualquer momento, nas configurações da
-        sua conta.
+        Para pedir a exclusão do seu cadastro, fale com quem administra o Searud. Pelo Google, você
+        também pode retirar o acesso do app a qualquer momento, nas configurações da sua conta.
       </p>
 
       <p>
