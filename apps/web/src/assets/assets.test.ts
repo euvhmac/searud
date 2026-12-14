@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readIcoFrames } from '../lib/ico';
 import provenance from './provenance.json';
 
 // Budget of the optimized images (I2 spec, 2.3). Keep in sync with tools/art/build_ui_assets.py.
@@ -120,6 +121,63 @@ describe('the optimized images', () => {
       expect(entry?.processing?.resize?.width, file).toBe(width);
       expect(entry?.processing?.resize?.height, file).toBe(height);
     }
+  });
+});
+
+// Keep in sync with BUDGET_BYTES_ICON in tools/art/build_ui_assets.py. These files are served from
+// the root of the site with `no-cache`, not hashed, so they stay small.
+const MAX_BYTES_ICON: Record<string, number> = {
+  'favicon.ico': 16 * KB,
+  'apple-touch-icon.png': 64 * KB,
+};
+const publicImages = import.meta.glob<string>('../../public/*', {
+  eager: true,
+  query: '?inline',
+  import: 'default',
+});
+
+describe('the browser icons in public/ (I2 spec, 8)', () => {
+  const icons = entries.filter(isPublic).map((entry) => ({
+    entry,
+    name: entry.file.replace('../../public/', ''),
+  }));
+  const bytesOf = (name: string) => {
+    const dataUrl = publicImages[`../../public/${name}`];
+    return dataUrl === undefined ? undefined : decode(dataUrl);
+  };
+
+  it('has an entry for each file of public/ and a file for each entry', () => {
+    const onDisk = Object.keys(publicImages)
+      .map((path) => path.replace('../../public/', ''))
+      .sort();
+
+    expect(icons.map(({ name }) => name).sort()).toEqual(onDisk);
+    expect(onDisk).toEqual(['apple-touch-icon.png', 'favicon.ico']);
+  });
+
+  it('keeps each icon under its weight', () => {
+    for (const { name } of icons) {
+      expect(bytesOf(name)?.length, name).toBeLessThanOrEqual(MAX_BYTES_ICON[name] ?? 0);
+    }
+  });
+
+  it('writes the favicon as an ICO with one PNG frame of 16, 32 and 48 px', () => {
+    const dataUrl = publicImages['../../public/favicon.ico'];
+
+    expect(dataUrl).toBeDefined();
+    expect(readIcoFrames(dataUrl ?? '').map((frame) => frame.size)).toEqual([16, 32, 48]);
+  });
+
+  it('writes the apple touch icon as a 180 px PNG, as the provenance says', () => {
+    const bytes = bytesOf('apple-touch-icon.png') ?? new Uint8Array();
+    const view = new DataView(bytes.buffer);
+    const signature = String.fromCharCode(...bytes.slice(1, 4));
+    const resize = entries.find((entry) => entry.file === '../../public/apple-touch-icon.png')
+      ?.processing?.resize;
+
+    expect(signature).toBe('PNG');
+    expect([view.getUint32(16), view.getUint32(20)]).toEqual([180, 180]);
+    expect(resize).toEqual({ width: 180, height: 180 });
   });
 });
 

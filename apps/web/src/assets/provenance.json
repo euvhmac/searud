@@ -627,6 +627,76 @@
       },
       "slice": null,
       "notes": "Fundo da tela inicial, em 1920 × 1080. Qualidade 82: com 75 o grão do céu ficava liso demais. A separação em camadas (parallax) fica para a S1."
+    },
+    {
+      "file": "../../public/favicon.ico",
+      "kind": "public",
+      "source": "logo-emblema-2.png",
+      "sourceSha256": "73ec13ad0120dfdcf14fbb80eca971fa535b58627ef555d1bc57aa75e539f1fe",
+      "prompt": "docs/arte/prompts-i2/03-logo-emblema.md",
+      "promptNotes": "prompt do arquivo, sem alteração; variação escolhida entre as geradas na mesma conversa",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "icon": {
+          "format": "ico",
+          "frames": [
+            {
+              "size": 16,
+              "shape": "core",
+              "box": [431, 350, 1619, 1725],
+              "curve": { "pivot": 0.22, "strength": 18, "saturation": 1.5 }
+            },
+            {
+              "size": 32,
+              "shape": "core",
+              "box": [431, 350, 1619, 1725],
+              "curve": { "pivot": 0.22, "strength": 18, "saturation": 1.5 }
+            },
+            {
+              "size": 48,
+              "shape": "emblem",
+              "curve": { "pivot": 0.25, "strength": 10, "saturation": 1.2 }
+            }
+          ]
+        },
+        "resize": { "width": 48, "height": 48 }
+      },
+      "slice": null,
+      "notes": "Três quadros, cada um feito a partir do bruto (nenhum é reduzido de outro). 16 e 32 px: recorte apertado no hexágono do d20 (`shape` core, sem o anel de ferro de detalhes finos; `box` em px do bruto, com o contorno de tinta) sobre uma máscara hexagonal, mais curva de níveis (S sobre a luminância e saturação 1,5), para os traços de tinta afundarem e a pedra subir. 48 px: o emblema inteiro, com a curva suave. Fundo transparente, para a aba clara e a escura. Conferido ampliado: o hexágono e a runa em brasa se leem em 16 px."
+    },
+    {
+      "file": "../../public/apple-touch-icon.png",
+      "kind": "public",
+      "source": "logo-emblema-2.png",
+      "sourceSha256": "73ec13ad0120dfdcf14fbb80eca971fa535b58627ef555d1bc57aa75e539f1fe",
+      "prompt": "docs/arte/prompts-i2/03-logo-emblema.md",
+      "promptNotes": "prompt do arquivo, sem alteração; variação escolhida entre as geradas na mesma conversa",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "icon": {
+          "format": "png",
+          "frames": [
+            {
+              "size": 180,
+              "shape": "emblem",
+              "margin": 18,
+              "background": "#0e0a08",
+              "curve": { "pivot": 0.25, "strength": 10, "saturation": 1.2 }
+            }
+          ]
+        },
+        "resize": { "width": 180, "height": 180 }
+      },
+      "slice": null,
+      "notes": "180 px sobre `--color-ink` (#0e0a08), margem de 18 px: o iOS preenche a transparência com preto, e o fundo explícito evita surpresa. É o emblema inteiro, com a mesma curva suave do quadro de 48 px do favicon.ico."
     }
   ]
 }

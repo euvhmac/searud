@@ -32,8 +32,8 @@ python -I tools/art/build_ui_assets.py
 | Opção | O que faz |
 |---|---|
 | `--source-dir DIR` | pasta dos brutos (padrão `docs/arte/i2`) |
-| `--only ARQUIVO` | processa só a entrada com esse `file` (por exemplo `ui/frame.webp`); repetível |
-| `--preview DIR` | grava PNGs para olhar o resultado: mosaico 3×3 do couro, cada peça 9-slice montada em três tamanhos sobre fundo escuro e claro, folhas de ícones e de marca. **Fora do repositório** (o script recusa uma pasta dentro dele) |
+| `--only ARQUIVO` | processa só a entrada com esse `file` (por exemplo `ui/frame.webp` ou `../../public/favicon.ico`); repetível |
+| `--preview DIR` | grava PNGs para olhar o resultado: mosaico 3×3 do couro, cada peça 9-slice montada em três tamanhos sobre fundo escuro e claro, folhas de ícones e de marca, e os quadros do favicon sobre a aba escura e a clara. **Fora do repositório** (o script recusa uma pasta dentro dele) |
 
 O script confere o SHA-256 de cada bruto contra o `provenance.json`, escreve os `.webp` ao lado dele e **escreve de volta** o que mediu: o tamanho final (`processing.resize.width` e `height`), o `slice` das peças 9-slice e a faixa de título. Sai com código 1 se um bruto não bate com o hash, se falta um campo ou se estoura o orçamento.
 
@@ -115,3 +115,25 @@ O bruto é deslocado em meia largura e meia altura e misturado (`tile.blend`) pa
 | `assets.test.ts` acusa arquivo sem entrada | `.webp` novo sem entrada em `provenance.json` (ou entrada sem arquivo) |
 | prévia com borda clara ou escura | revisar `crop` e `trim` da entrada; `defringe` já está ligado |
 | rebite cortado na emenda | `cut` fora de fase: refazer a medição do período (seção 7) |
+| favicon ilegível em 16 px | ajustar `box` e `curve` do quadro (seção 10); se não resolver, gerar uma versão simplificada do emblema (seção 10) |
+
+## 10. Ícones do navegador (`public/`)
+
+O `favicon.ico` e o `apple-touch-icon.png` saem do emblema hexagonal (`logo-emblema-2.png`) pelo **mesmo script e o mesmo `provenance.json`** (spec I2, seção 8). São os únicos arquivos de imagem em `apps/web/public/`: o navegador pede esses nomes fixos, então não levam hash e o servidor os entrega com `no-cache` (por isso o orçamento deles é menor: 16 KB e 64 KB).
+
+A entrada tem `file` começando por `../../public/` (relativo a `src/assets/`), `kind: "public"` e, em `processing`, o bloco `icon`:
+
+| Campo | O que é |
+|---|---|
+| `format` | `ico` (vários quadros) ou `png` (um quadro, sem transparência) |
+| `frames[].size` | lado do quadro, em px |
+| `frames[].shape` | `core`: recorte apertado no hexágono do d20, sem o anel de ferro de detalhes finos (usa `box`); `emblem`: o emblema inteiro |
+| `frames[].box` | só no `core`: `[x0, y0, x1, y1]` no bruto, incluindo o contorno de tinta; vira uma máscara hexagonal (o hexágono de ponta para cima encosta nos quatro lados da caixa) |
+| `frames[].margin` | respiro em volta, em px do quadro (padrão 0) |
+| `frames[].curve` | curva de níveis: um S sobre a luminância (`pivot` é o brilho que fica no meio, `strength` a inclinação) mais `saturation`; os traços de tinta afundam, a pedra sobe e a runa esquenta |
+| `frames[].background` | cor sólida sob o emblema (o `apple-touch-icon` usa `#0e0a08`, `--color-ink`) |
+
+- **Cada quadro do ICO sai do bruto**, não de uma redução de outro: o Pillow só reduz sozinho se faltar um tamanho. Hoje: 16 e 32 px são `core` com a curva forte; 48 px é `emblem` com a curva suave; fundo transparente, para a aba clara e a escura.
+- **Conferir:** `--only ../../public/favicon.ico --preview <pasta fora do repo>` grava `favicon.png` com cada quadro em tamanho real e ampliado sobre a aba escura e a clara. A página `/design-system` (seção Marca) mostra os mesmos quadros lidos do `.ico` e ampliados a 800%. O hexágono e a runa em brasa precisam se ler em 16 px.
+- **Se 16 px ficar ilegível:** primeiro ajuste `box`, `curve` e `margin` do quadro. Se não resolver, escrever um prompt de "versão simplificada do emblema para favicon" (Template 5 da bíblia, em inglês, sem citar jogos pelo nome); o dono gera, e a imagem nova entra como uma entrada nova de `source`.
+- **Teste:** o `assets.test.ts` confere as duas entradas pelo nome, o peso, os quadros de 16, 32 e 48 px do ICO e o PNG de 180 px; o `index-html.test.ts` confere os dois `link` e o `theme-color` do `index.html`.
