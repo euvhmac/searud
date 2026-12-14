@@ -1,0 +1,64 @@
+/*
+ * Styles of the demos of Tooltip, ItemSlot and Modal, and of the rarity samples. A file of its own,
+ * imported by those demos, so the stylesheet of the page stays as the earlier tasks left it.
+ */
+
+/* The tooltip as a box in the stage: the three sizes. `min` collapses it to its declared minimum. */
+.ds-stage .ui-tooltip.ds-size-min {
+  block-size: 0;
+}
+
+/* Sizes of use of the slot (56 to 64 px); `min` lets the minimum of the component (53 px) rule. */
+.ds-stage .ui-item-slot.ds-slot-56 {
+  --ui-slot-size: 56px;
+}
+
+.ds-stage .ui-item-slot.ds-slot-64 {
+  --ui-slot-size: 64px;
+}
+
+.ds-stage .ui-item-slot.ds-slot-min {
+  --ui-slot-size: 0px;
+}
+
+/* The six rarities, each with a slot and a tooltip. */
+.ds-rarity-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.ds-rarity-sample {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+}
+
+.ds-rarity-sample .ds-stage {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.ds-rarity-sample figcaption {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.ds-rarity-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.ds-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
