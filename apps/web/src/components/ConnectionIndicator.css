@@ -1,0 +1,37 @@
+/*
+ * The indicator of the connection (I2 spec, 7.3), a line of text with a small rune before it: a
+ * hollow diamond while it waits and a lit one, in the color of the ember, once it is connected.
+ */
+.connection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.connection__dot {
+  flex: none;
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border: 1px solid var(--text-muted);
+  rotate: 45deg;
+}
+
+.connection[data-status="connected"] .connection__dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: var(--glow-active);
+}
+
+/* While it tries again the rune breathes (base.css stops it under reduced motion). */
+.connection[data-status="connecting"] .connection__dot,
+.connection[data-status="reconnecting"] .connection__dot {
+  animation: connection-wait 1.6s var(--ease-in-out) infinite;
+}
+
+@keyframes connection-wait {
+  50% {
+    opacity: 0.35;
+  }
+}

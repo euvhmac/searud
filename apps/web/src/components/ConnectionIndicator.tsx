@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type ConnectionStatus, diagnosticSocketUrl, startConnection } from '../lib/ws';
+import './ConnectionIndicator.css';
 
 const STATUS_LABELS: Record<ConnectionStatus, string> = {
   connecting: 'Conectando…',
@@ -8,6 +9,16 @@ const STATUS_LABELS: Record<ConnectionStatus, string> = {
   // Only the moment between a hidden tab giving up its socket and the tab coming back.
   paused: 'Em pausa',
 };
+
+/** What the indicator looks like for a status. It knows nothing of the connection itself. */
+export function ConnectionBadge({ status }: { status: ConnectionStatus }) {
+  return (
+    <output className="connection" data-status={status}>
+      <span className="connection__dot" aria-hidden="true" />
+      {STATUS_LABELS[status]}
+    </output>
+  );
+}
 
 /**
  * Whether the diagnostic WebSocket is up (spec 2.12). The connection lives and dies with this
@@ -24,10 +35,5 @@ export function ConnectionIndicator() {
     return () => connection.stop();
   }, []);
 
-  return (
-    <output className="connection" data-status={status}>
-      <span className="connection-dot" aria-hidden="true" />
-      {STATUS_LABELS[status]}
-    </output>
-  );
+  return <ConnectionBadge status={status} />;
 }

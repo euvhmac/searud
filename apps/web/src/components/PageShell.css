@@ -1,0 +1,34 @@
+/*
+ * The frame of the pages of text and of the router's own screens (I2 spec, 7.4). The page color
+ * comes from the body; the wordmark (160 px at the least, spec 4.7) sits above a Frame.
+ */
+.page-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  inline-size: min(28rem, calc(100% - var(--space-8)));
+  margin: 0 auto;
+  padding: var(--space-8) 0 var(--space-16);
+}
+
+.page-shell[data-wide] {
+  inline-size: min(40rem, calc(100% - var(--space-8)));
+}
+
+.page-shell__title {
+  margin: 0;
+  line-height: 0;
+}
+
+.page-shell__wordmark {
+  display: block;
+  inline-size: 12rem;
+  max-inline-size: 100%;
+  block-size: auto;
+  user-select: none;
+}
+
+.page-shell__frame {
+  inline-size: 100%;
+}

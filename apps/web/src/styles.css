@@ -1,7 +1,9 @@
 /*
- * Entry of the global styles. The tokens, the fonts and the base come from styles/. The classes
- * below are the provisional screen of the S0 (spec 2.12, DP-28), now written with the semantic
- * tokens; I2-08 replaces them with the design system components and removes what is left unused.
+ * Entry of the global styles. The tokens, the fonts and the base come from styles/. What is left
+ * below is shared by more than one screen: muted text, the line of fine print, the fallback of a
+ * route and the pages of running text. The classes of the provisional screen of the S0 (the shell,
+ * the buttons, the notice, the connection dot) are gone: the design system components and
+ * components/title/ replaced them (I2 spec, 7.4).
  */
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
@@ -9,97 +11,10 @@
 
 body {
   min-height: 100vh;
-  /* Padding, not a margin on .shell: that margin would collapse and make the page scroll. */
-  padding-top: 12vh;
-}
-
-.shell {
-  width: min(26rem, calc(100% - 2rem));
-  margin: 0 auto;
-  padding: var(--space-8);
-  background: var(--surface-panel);
-  border: 1px solid var(--surface-raised);
-}
-
-.title {
-  margin: 0 0 var(--space-6);
-  color: var(--text-title);
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 400;
-  font-synthesis-weight: none;
-  letter-spacing: 0.04em;
-}
-
-.greeting {
-  margin: 0;
-  font-size: var(--text-lg);
 }
 
 .muted {
   color: var(--text-muted);
-}
-
-.notice {
-  margin: 0 0 var(--space-6);
-  padding: var(--space-3) var(--space-4);
-  background: var(--surface-raised);
-  border-left: 3px solid var(--accent-danger);
-}
-
-.button {
-  display: inline-block;
-  padding: 0.7rem 1.4rem;
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-  background: var(--accent);
-  color: var(--surface-page);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.button:hover {
-  border-color: var(--text-title);
-  background: var(--text-title);
-}
-
-.button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.button-quiet {
-  background: transparent;
-  color: var(--text-body);
-  border-color: var(--text-muted);
-}
-
-.button-quiet:hover {
-  background: var(--surface-raised);
-  border-color: var(--text-body);
-}
-
-.connection {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: var(--space-4) 0 var(--space-6);
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.connection-dot {
-  width: 0.6rem;
-  height: 0.6rem;
-  border: 1px solid var(--text-muted);
-  border-radius: 50%;
-}
-
-.connection[data-status="connected"] .connection-dot {
-  border-color: var(--accent);
-  background: var(--accent);
 }
 
 /* Small, quiet text at the foot of a screen, such as the link to the privacy policy. */
@@ -117,20 +32,19 @@ body {
   color: var(--text-title);
 }
 
-/* A page of text (the privacy policy): the shell widens so lines stay readable. */
-.shell:has(.legal) {
-  width: min(40rem, calc(100% - 2rem));
+/* What the router shows when something goes wrong (error, not found), inside the PageShell. */
+.route-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
 }
 
-.legal-title {
-  margin: 0 0 var(--space-1);
-  color: var(--text-title);
-  font-family: var(--font-display);
-  font-size: var(--text-xl);
-  font-weight: 400;
-  font-synthesis-weight: none;
+.route-fallback > p {
+  margin: 0;
 }
 
+/* A page of running text (the privacy policy), set inside the PageShell. */
 .legal h3 {
   margin: 1.75rem 0 var(--space-2);
   color: var(--text-title);
@@ -151,6 +65,7 @@ body {
   font-size: 0.9em;
 }
 
-.legal .button {
+/* The button that leads back to the title screen, below the text. */
+.legal .ui-button {
   margin-top: var(--space-4);
 }

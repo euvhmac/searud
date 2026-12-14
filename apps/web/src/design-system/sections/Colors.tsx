@@ -19,6 +19,7 @@ const SEMANTIC_USE: Record<string, string> = {
   '--glow-ember': 'brilho de runa e de estado ativo',
   '--fill-life': 'preenchimento de vida',
   '--fill-resource': 'segundo recurso (verde doentio)',
+  '--scene-fog': 'névoa da cena da tela inicial (camada da cena, nunca texto)',
 };
 
 /** The bible bans these two for text (3.3). */
