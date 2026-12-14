@@ -51,14 +51,30 @@ describeWithDatabase('migrations', () => {
         );
         expect(tables.rows.map((row) => row.table_name)).toEqual([
           'allowed_emails',
+          'campaign_invite_links',
+          'campaign_invites',
+          'campaign_members',
+          'campaigns',
+          'game_sessions',
           'sessions',
+          'user_preferences',
           'users',
         ]);
         const indexes = await database.pool.query<{ indexname: string }>(
           `select indexname from pg_indexes where schemaname = 'public'`,
         );
         expect(indexes.rows.map((row) => row.indexname)).toEqual(
-          expect.arrayContaining(['sessions_user_id_idx', 'sessions_expires_at_idx']),
+          expect.arrayContaining([
+            'sessions_user_id_idx',
+            'sessions_expires_at_idx',
+            'campaign_members_user_status_idx',
+            'campaign_invites_pending_unique',
+            'campaign_invites_email_status_idx',
+            'campaign_invite_links_campaign_revoked_idx',
+            'campaign_invite_links_one_active_idx',
+            'game_sessions_campaign_number_unique',
+            'game_sessions_one_prepared_idx',
+          ]),
         );
       },
       { migrate: false },
@@ -69,12 +85,12 @@ describeWithDatabase('migrations', () => {
     await withTestDatabase(
       async ({ database }) => {
         await runMigrations(database, MIGRATIONS_DIR);
-        expect(await appliedMigrations(database)).toBe(1);
+        expect(await appliedMigrations(database)).toBe(2);
 
         await runMigrations(database, MIGRATIONS_DIR);
         await runMigrations(database, MIGRATIONS_DIR);
 
-        expect(await appliedMigrations(database)).toBe(1);
+        expect(await appliedMigrations(database)).toBe(2);
       },
       { migrate: false },
     );
@@ -166,6 +182,117 @@ describeWithDatabase('migrations', () => {
       await pool.query('delete from users where id = $1', [userId]);
       const remaining = await pool.query(`select id from sessions where id = 'hash-1'`);
       expect(remaining.rowCount).toBe(0);
+    });
+
+    it('enforces S1 check constraints and partial unique indexes', async () => {
+      const { pool } = testDb().database;
+      const gm = await pool.query<{ id: string }>(
+        `insert into users (google_sub, email) values ('sub-s1-gm', 'gm@example.com') returning id`,
+      );
+      const gmId = gm.rows[0]?.id;
+
+      // user_preferences checks
+      await expect(
+        pool.query(`insert into user_preferences (user_id, master_volume) values ($1, 101)`, [
+          gmId,
+        ]),
+      ).rejects.toMatchObject({ code: '23514' });
+      await expect(
+        pool.query(
+          `insert into user_preferences (user_id, graphics_quality) values ($1, 'ultra')`,
+          [gmId],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      // campaigns checks
+      await expect(
+        pool.query(`insert into campaigns (name, ruleset, gm_user_id) values ('X', 'sotdl', $1)`, [
+          gmId,
+        ]),
+      ).rejects.toMatchObject({ code: '23514' });
+      await expect(
+        pool.query(
+          `insert into campaigns (name, ruleset, gm_user_id) values ('Valid Name', 'other', $1)`,
+          [gmId],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      const campaign = await pool.query<{ id: string }>(
+        `insert into campaigns (name, ruleset, gm_user_id)
+         values ('Iron Vale', 'sotdl', $1) returning id`,
+        [gmId],
+      );
+      const campaignId = campaign.rows[0]?.id;
+
+      // campaign_invites partial unique on pending + lowercase check
+      await expect(
+        pool.query(
+          `insert into campaign_invites (campaign_id, invited_by_user_id, email)
+           values ($1, $2, 'Upper@example.com')`,
+          [campaignId, gmId],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+      await pool.query(
+        `insert into campaign_invites (campaign_id, invited_by_user_id, email)
+         values ($1, $2, 'friend@example.com')`,
+        [campaignId, gmId],
+      );
+      await expect(
+        pool.query(
+          `insert into campaign_invites (campaign_id, invited_by_user_id, email)
+           values ($1, $2, 'friend@example.com')`,
+          [campaignId, gmId],
+        ),
+      ).rejects.toMatchObject({ code: '23505' });
+      await pool.query(`update campaign_invites set status = 'revoked' where campaign_id = $1`, [
+        campaignId,
+      ]);
+      await pool.query(
+        `insert into campaign_invites (campaign_id, invited_by_user_id, email)
+         values ($1, $2, 'friend@example.com')`,
+        [campaignId, gmId],
+      );
+
+      // campaign_invite_links partial unique on active (revoked_at is null)
+      await pool.query(
+        `insert into campaign_invite_links (campaign_id, created_by_user_id, code)
+         values ($1, $2, 'AbCdEfGh01234567890123')`,
+        [campaignId, gmId],
+      );
+      await expect(
+        pool.query(
+          `insert into campaign_invite_links (campaign_id, created_by_user_id, code)
+           values ($1, $2, 'ZyXwVuTs98765432109876')`,
+          [campaignId, gmId],
+        ),
+      ).rejects.toMatchObject({ code: '23505' });
+      await pool.query(
+        `update campaign_invite_links set revoked_at = now() where campaign_id = $1`,
+        [campaignId],
+      );
+      await pool.query(
+        `insert into campaign_invite_links (campaign_id, created_by_user_id, code)
+         values ($1, $2, 'ZyXwVuTs98765432109876')`,
+        [campaignId, gmId],
+      );
+
+      // game_sessions partial unique on prepared + number >= 1
+      await expect(
+        pool.query(`insert into game_sessions (campaign_id, number) values ($1, 0)`, [campaignId]),
+      ).rejects.toMatchObject({ code: '23514' });
+      await pool.query(`insert into game_sessions (campaign_id, number) values ($1, 1)`, [
+        campaignId,
+      ]);
+      await expect(
+        pool.query(`insert into game_sessions (campaign_id, number) values ($1, 2)`, [campaignId]),
+      ).rejects.toMatchObject({ code: '23505' });
+      await pool.query(
+        `update game_sessions set status = 'completed' where campaign_id = $1 and number = 1`,
+        [campaignId],
+      );
+      await pool.query(`insert into game_sessions (campaign_id, number) values ($1, 2)`, [
+        campaignId,
+      ]);
     });
   });
 });

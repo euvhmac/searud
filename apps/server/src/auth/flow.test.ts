@@ -139,6 +139,29 @@ describe('a person who is on the whitelist logs in', () => {
     }
   });
 
+  it('redirects to the validated returnTo invite path after login', async () => {
+    const { app } = await startApp();
+    const returnTo = '/convite/AbCdEfGh01234567_-Xy';
+
+    const { response } = await logIn(app, DEV_COOKIES, { returnTo });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe(returnTo);
+    expect(setCookieOf(response, DEV_COOKIES.session)).toBeDefined();
+  });
+
+  it('falls back to / when returnTo on /auth/login was unsafe', async () => {
+    const { app } = await startApp();
+
+    const { response } = await logIn(app, DEV_COOKIES, {
+      returnTo: 'https://evil.example.com/phish',
+    });
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('/');
+    expect(setCookieOf(response, DEV_COOKIES.session)).toBeDefined();
+  });
+
   it('still gets in when the cleanup of expired sessions fails', async () => {
     const { app, queries } = await startApp({
       failOn: 'delete from "sessions" where "sessions"."expires_at"',

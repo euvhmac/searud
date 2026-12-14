@@ -16,6 +16,18 @@ export const GOOGLE_ISSUER = 'https://accounts.google.com';
 /** `openid` gives the ID token; `email` the address and `email_verified`; `profile` the name. */
 export const OIDC_SCOPE = 'openid email profile';
 
+/** Allowed post-login redirect paths (S1 DP-02, R06): shareable invite links only. */
+export const SAFE_RETURN_TO_PATTERN = /^\/convite\/[A-Za-z0-9_-]{16,64}$/;
+
+/**
+ * Validates a post-login `returnTo` path. Accepts only `/convite/<code>` with a 16..64-character
+ * URL-safe code; anything else becomes `undefined` so the callback falls back to `/`.
+ */
+export function sanitizeReturnTo(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  return SAFE_RETURN_TO_PATTERN.test(value) ? value : undefined;
+}
+
 /**
  * The secrets of ONE login attempt. They travel in the signed flow cookie from /auth/login to
  * /auth/callback, so the server keeps no state between the two requests.
@@ -27,6 +39,8 @@ export interface OidcPending {
   readonly nonce: string;
   /** The PKCE secret; Google only saw its SHA-256 until the token request. */
   readonly codeVerifier: string;
+  /** Optional validated path to redirect to after login (only `/convite/<code>`). */
+  readonly returnTo?: string;
 }
 
 export interface OidcLoginRedirect {
@@ -60,6 +74,7 @@ const pendingSchema = z.object({
   state: z.string().min(1),
   nonce: z.string().min(1),
   codeVerifier: z.string().min(1),
+  returnTo: z.string().regex(SAFE_RETURN_TO_PATTERN).optional(),
 });
 
 /** The text that goes (signed) into the flow cookie. */

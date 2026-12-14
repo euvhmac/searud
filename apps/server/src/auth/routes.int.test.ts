@@ -280,6 +280,26 @@ describeWithDatabase('the login with a real database', () => {
       expect((await me(third.sessionCookie)).statusCode).toBe(200);
     });
 
+    it('redirects back to a valid /convite/<code> returnTo after logging in', async () => {
+      const returnTo = '/convite/AbCdEfGh01234567_-Xy';
+
+      const { response } = await logIn(testApp, DEV_COOKIES, { returnTo });
+
+      expect(response.statusCode).toBe(302);
+      expect(response.headers.location).toBe(returnTo);
+      expect(setCookieOf(response, DEV_COOKIES.session)).toBeDefined();
+    });
+
+    it('ignores an unsafe returnTo and redirects to /', async () => {
+      const { response } = await logIn(testApp, DEV_COOKIES, {
+        returnTo: 'https://evil.example.com/convite/AbCdEfGh01234567_-Xy',
+      });
+
+      expect(response.statusCode).toBe(302);
+      expect(response.headers.location).toBe('/');
+      expect(setCookieOf(response, DEV_COOKIES.session)).toBeDefined();
+    });
+
     it('keeps the other sessions when a new one starts', async () => {
       await logIn(testApp);
       testApp.clock.advance(DAY_MS);

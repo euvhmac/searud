@@ -13,6 +13,18 @@ import {
 } from './test/db';
 import { listAllowedEmails } from './whitelist/repo';
 
+const EXPECTED_TABLES = [
+  'allowed_emails',
+  'campaign_invite_links',
+  'campaign_invites',
+  'campaign_members',
+  'campaigns',
+  'game_sessions',
+  'sessions',
+  'user_preferences',
+  'users',
+];
+
 async function tableNames(testDb: TestDatabase): Promise<string[]> {
   const result = await testDb.database.pool.query<{ table_name: string }>(
     `select table_name from information_schema.tables
@@ -34,10 +46,10 @@ describeWithDatabase('job migrate', () => {
         expect(await tableNames(testDb)).toEqual([]);
 
         expect(await runJob(['migrate'], env)).toBe(EXIT_OK);
-        expect(await tableNames(testDb)).toEqual(['allowed_emails', 'sessions', 'users']);
+        expect(await tableNames(testDb)).toEqual(EXPECTED_TABLES);
 
         expect(await runJob(['migrate'], env)).toBe(EXIT_OK);
-        expect(await tableNames(testDb)).toEqual(['allowed_emails', 'sessions', 'users']);
+        expect(await tableNames(testDb)).toEqual(EXPECTED_TABLES);
       },
       { migrate: false },
     );
@@ -59,7 +71,7 @@ describeWithDatabase('job migrate', () => {
         };
 
         expect(await runJob(['migrate'], env)).toBe(EXIT_OK);
-        expect(await tableNames(testDb)).toEqual(['allowed_emails', 'sessions', 'users']);
+        expect(await tableNames(testDb)).toEqual(EXPECTED_TABLES);
       },
       { migrate: false },
     );

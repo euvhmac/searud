@@ -1,8 +1,9 @@
+import rateLimit from '@fastify/rate-limit';
 import websocket from '@fastify/websocket';
 import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { JWTVerifyGetKey } from 'jose';
 import type { OidcClient } from './auth/oidc';
-import { registerAuth } from './auth/routes';
+import { registerAuth, registerMeRoute } from './auth/routes';
 import type { ServerConfig } from './config';
 import type { Database } from './db/client';
 import { registerErrorHandling } from './http/errors';
@@ -15,7 +16,11 @@ import {
   registerLiveSessionsRoute,
 } from './internal/live-sessions';
 import type { AppLogger } from './logger';
+import { registerPreferencesRoutes } from './preferences/routes';
 import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
+
+/** Requests per minute per IP on `/api/*`. In memory: one instance (max-instances = 1). */
+export const API_RATE_LIMIT_MAX = 120;
 
 /**
  * Everything the app needs from the outside, injected so tests can build it without a network:
@@ -48,9 +53,9 @@ export interface AppDeps {
  *   1. error handler and security (headers, canonical host) before any route;
  *   2. `@fastify/websocket`, BEFORE the routes (spec 2.2): it wraps the handler of every route
  *      registered after it;
- *   3. API routes: health, then the login (cookies, CSRF check, /auth/*, /api/me), then the
- *      deploy lock (/internal/live-sessions), then the diagnostic channel (/ws), which needs the
- *      cookies of the login;
+ *   3. API routes: health, then the login (cookies, CSRF check, /auth/*), then the rate-limited
+ *      /api/* scope (/api/me, /api/preferences...), then the deploy lock (/internal/live-sessions),
+ *      then the diagnostic channel (/ws), which needs the cookies of the login;
  *   4. the SPA and the not-found handler last.
  */
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -69,6 +74,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerHealthRoutes(app, { appVersion: config.appVersion, pool: database.pool });
   await registerAuth(app, { config, database, oidc, now });
+  // Its own scope, so the API rate limit covers every route under /api and nothing else.
+  await app.register(
+    async (scope) => {
+      await scope.register(rateLimit, { max: API_RATE_LIMIT_MAX, timeWindow: '1 minute' });
+      const guardDeps = { isProduction: config.isProduction, database, now };
+      registerMeRoute(scope, guardDeps);
+      registerPreferencesRoutes(scope, guardDeps);
+    },
+    { prefix: '/api' },
+  );
   registerLiveSessionsRoute(app, {
     publicUrl: config.publicUrl,
     deploySaEmail: config.deploySaEmail,

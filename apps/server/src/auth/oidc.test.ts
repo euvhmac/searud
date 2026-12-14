@@ -2,7 +2,13 @@ import { createHash } from 'node:crypto';
 import { generateKeyPair, SignJWT } from 'jose';
 import * as client from 'openid-client';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createGoogleOidcClient, decodePending, encodePending, type OidcPending } from './oidc';
+import {
+  createGoogleOidcClient,
+  decodePending,
+  encodePending,
+  type OidcPending,
+  sanitizeReturnTo,
+} from './oidc';
 
 // The real OIDC client, against a Google that lives in this file: the provider configuration is
 // built by hand and its token endpoint is a function (`customFetch`), so nothing leaves the
@@ -407,11 +413,77 @@ describe('the pending login in the flow cookie', () => {
     }
   });
 
+  it('round-trips with a valid returnTo', () => {
+    const withReturnTo: OidcPending = {
+      ...pending,
+      returnTo: '/convite/AbCdEfGh01234567_-',
+    };
+
+    expect(decodePending(encodePending(withReturnTo))).toEqual(withReturnTo);
+  });
+
+  it('rejects a pending payload carrying an unsafe returnTo', () => {
+    const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+    for (const returnTo of [
+      '',
+      '/',
+      '/campanhas',
+      '/convite/too-short',
+      '/convite/../../secret-path-12345',
+      'https://evil.example.com/convite/AbCdEfGh01234567',
+      '//evil.example.com/convite/AbCdEfGh01234567',
+      '/convite/AbCdEfGh01234567?next=https://evil.example.com',
+      '/convite/AbCdEfGh01234567#frag',
+      123,
+    ]) {
+      expect(decodePending(encode({ ...pending, returnTo })), String(returnTo)).toBeUndefined();
+    }
+  });
+
   it('ignores extra fields', () => {
     const value = Buffer.from(JSON.stringify({ ...pending, extra: 'ignored' })).toString(
       'base64url',
     );
 
     expect(decodePending(value)).toEqual(pending);
+  });
+});
+
+describe('sanitizeReturnTo', () => {
+  it('accepts valid /convite/<code> paths of length 16..64', () => {
+    const min = `/convite/${'a'.repeat(16)}`;
+    const typical = '/convite/AbCdEf0123456789_-xY';
+    const max = `/convite/${'Z'.repeat(64)}`;
+
+    expect(sanitizeReturnTo(min)).toBe(min);
+    expect(sanitizeReturnTo(typical)).toBe(typical);
+    expect(sanitizeReturnTo(max)).toBe(max);
+  });
+
+  it('rejects anything outside /convite/<16..64 url-safe chars>', () => {
+    for (const value of [
+      undefined,
+      null,
+      123,
+      ['/convite/AbCdEf0123456789'],
+      '',
+      '/',
+      '/campanhas',
+      '/opcoes',
+      `/convite/${'a'.repeat(15)}`,
+      `/convite/${'a'.repeat(65)}`,
+      '/convite/AbCdEf0123456789/extra',
+      '/convite/../../etc/passwd123456',
+      '/convite/AbCdEf0123456789?foo=bar',
+      '/convite/AbCdEf0123456789#hash',
+      '/convite/AbCdEf01234567 89',
+      'https://evil.example.com',
+      'https://evil.example.com/convite/AbCdEf0123456789',
+      '//evil.example.com/convite/AbCdEf0123456789',
+      '///convite/AbCdEf0123456789',
+      '\\convite\\AbCdEf0123456789',
+    ]) {
+      expect(sanitizeReturnTo(value), String(value)).toBeUndefined();
+    }
   });
 });

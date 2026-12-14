@@ -109,6 +109,57 @@ describe('GET /auth/login', () => {
     expect(first.flowCookie).not.toBe(second.flowCookie);
   });
 
+  it('stores a valid /convite/<code> returnTo in the signed flow cookie', async () => {
+    const { app, oidc } = await startApp();
+    const returnTo = '/convite/AbCdEfGh01234567_-Xy';
+
+    const response = await request(app, {
+      url: `/auth/login?returnTo=${encodeURIComponent(returnTo)}`,
+    });
+
+    const flow = setCookieOf(response, DEV_COOKIES.flow);
+    const signed = decodeURIComponent(flow?.value ?? '');
+    const dot = signed.lastIndexOf('.');
+    expect(decodePending(signed.slice(0, dot))).toEqual({
+      ...oidc.logins[0]?.pending,
+      returnTo,
+    });
+  });
+
+  it.each([
+    'https://evil.example.com',
+    '//evil.example.com',
+    '/campanhas',
+    '/convite/../../x',
+    '/convite/short',
+  ])('discards an unsafe returnTo (%s) before writing the flow cookie', async (unsafe) => {
+    const { app, oidc } = await startApp();
+
+    const response = await request(app, {
+      url: `/auth/login?returnTo=${encodeURIComponent(unsafe)}`,
+    });
+
+    expect(response.statusCode).toBe(302);
+    const flow = setCookieOf(response, DEV_COOKIES.flow);
+    const signed = decodeURIComponent(flow?.value ?? '');
+    const dot = signed.lastIndexOf('.');
+    expect(decodePending(signed.slice(0, dot))).toEqual(oidc.logins[0]?.pending);
+  });
+
+  it('discards repeated returnTo query parameters', async () => {
+    const { app, oidc } = await startApp();
+    const valid = '/convite/AbCdEfGh01234567_-Xy';
+
+    const response = await request(app, {
+      url: `/auth/login?returnTo=${encodeURIComponent(valid)}&returnTo=${encodeURIComponent(valid)}`,
+    });
+
+    const flow = setCookieOf(response, DEV_COOKIES.flow);
+    const signed = decodeURIComponent(flow?.value ?? '');
+    const dot = signed.lastIndexOf('.');
+    expect(decodePending(signed.slice(0, dot))).toEqual(oidc.logins[0]?.pending);
+  });
+
   it('shows the login screen with oidc_error when Google cannot be reached, and sets no cookie', async () => {
     const { app, oidc, logs } = await startApp();
     oidc.loginError = new Error('getaddrinfo ENOTFOUND accounts.google.com');
