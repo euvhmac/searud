@@ -13,6 +13,7 @@ describe('DesignSystemPage', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Design system');
     const regions = screen.getAllByRole('region');
     expect(regions.map((region) => region.getAttribute('aria-labelledby'))).toEqual([
+      'marca-title',
       'cores-title',
       'raridade-title',
       'tipografia-title',
@@ -34,6 +35,7 @@ describe('DesignSystemPage', () => {
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
     expect(hrefs).toEqual([
+      '#marca',
       '#cores',
       '#raridade',
       '#tipografia',
@@ -138,6 +140,36 @@ describe('DesignSystemPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Animar' }));
 
     expect([...balls].every((ball) => ball.dataset.on === 'true')).toBe(true);
+  });
+});
+
+describe('the brand and the image credits', () => {
+  it('shows the three brand pieces with a text alternative and the four rules of use', () => {
+    render(<DesignSystemPage />);
+
+    const brand = screen.getByRole('region', { name: 'Marca' });
+    const images = within(brand).getAllByRole('img');
+    expect(images).toHaveLength(3);
+    for (const image of images) {
+      expect(image.getAttribute('alt')?.length ?? 0).toBeGreaterThan(10);
+      expect(image.getAttribute('src')).toMatch(/\.webp$/);
+    }
+    expect(within(brand).getByRole('heading', { name: 'Regras de uso' })).toBeTruthy();
+    expect(within(brand).getAllByRole('listitem')).toHaveLength(4);
+    expect(brand.textContent).toContain('160 px');
+  });
+
+  it('credits every raw image with its model and date and links to provenance.json', () => {
+    render(<DesignSystemPage />);
+
+    const credits = screen.getByRole('region', { name: 'Créditos' });
+    const link = within(credits).getByRole('link', { name: 'provenance.json' });
+    expect(link.getAttribute('href')).toBe(
+      'https://github.com/euvhmac/searud/blob/main/apps/web/src/assets/provenance.json',
+    );
+    expect(credits.textContent).toContain('botao-estados.png · Gemini, 2026-12-13');
+    expect(credits.textContent).toContain('ui/button-hover.webp');
+    expect(credits.textContent).toContain('brand/wordmark.webp');
   });
 });
 

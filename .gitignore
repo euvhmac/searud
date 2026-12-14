@@ -40,3 +40,7 @@ Thumbs.db
 
 # Raw images from the image models (large PNGs). Only the optimized versions are committed (exploracao D28).
 docs/arte/i2/
+
+# Python bytecode (tools/art)
+__pycache__/
+*.pyc

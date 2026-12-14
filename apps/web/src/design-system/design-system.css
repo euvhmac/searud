@@ -403,3 +403,56 @@ body:has(.ds-page) {
   margin: 0;
   padding-left: var(--space-4);
 }
+
+/* Brand and image credits */
+
+.ds-brand-figure {
+  margin: 0 0 var(--space-6);
+}
+
+.ds-brand-figure figcaption {
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/* Always dark, as the rules say: the page background of the brand, whatever the section uses. */
+.ds-brand-stage {
+  display: inline-block;
+  max-inline-size: 100%;
+  padding: var(--space-6);
+  background: var(--surface-page);
+  border: 1px solid var(--surface-raised);
+}
+
+/* The clear space of the main emblem: 1/4 of its height (12rem) on every side. */
+.ds-brand-clear {
+  padding: 3rem;
+  outline: 1px dashed var(--text-muted);
+  outline-offset: -1px;
+}
+
+.ds-brand-emblem {
+  display: block;
+  block-size: 12rem;
+  inline-size: auto;
+}
+
+.ds-brand-wordmark {
+  display: block;
+  inline-size: min(100%, 31rem);
+  block-size: auto;
+}
+
+.ds-brand-rules {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.ds-brand-rules li {
+  margin-bottom: var(--space-2);
+}
+
+.ds-credit-images {
+  font-size: var(--text-sm);
+}
