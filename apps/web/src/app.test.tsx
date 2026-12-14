@@ -125,13 +125,15 @@ describe('privacy policy (public page)', () => {
     renderApp('/privacidade');
 
     await screen.findByRole('heading', { name: 'O que é o Searud' });
-    expect(screen.getByText(/restrito por quem administra a instância/)).toBeTruthy();
+    expect(screen.getByText(/Quem administra a instância decide quem pode entrar/)).toBeTruthy();
     expect(
       screen.getByText(/limitado a uma lista de convidados ou, por um período, liberado/),
     ).toBeTruthy();
     expect(screen.getByText(/Quem entra tem um cadastro criado/)).toBeTruthy();
     expect(screen.getByText(/não chega a ser cadastrado/)).toBeTruthy();
     expect(screen.getByText(/um e-mail que o Google não verificou é recusado/)).toBeTruthy();
+    // The account outlives the opening: the page must not suggest it goes away on its own.
+    expect(screen.getByText(/O cadastro não\s+expira sozinho/)).toBeTruthy();
     // The old text promised a closed list, which is false while the login is open.
     expect(screen.queryByText(/Só entra quem está numa lista/)).toBeNull();
     expect(screen.queryByText(/grupo fechado/)).toBeNull();

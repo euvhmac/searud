@@ -19,9 +19,9 @@ function PrivacyPage() {
       <h3>O que é o Searud</h3>
       <p>
         O Searud é um projeto pessoal, sem fins comerciais, feito para um grupo de amigos jogar RPG
-        de mesa pela internet. O acesso é restrito por quem administra a instância: pode ser
-        limitado a uma lista de convidados ou, por um período, liberado a qualquer conta Google com
-        e-mail verificado.
+        de mesa pela internet. Quem administra a instância decide quem pode entrar: o acesso pode
+        ser limitado a uma lista de convidados ou, por um período, liberado a qualquer conta Google
+        com e-mail verificado.
       </p>
 
       <h3>Login com Google</h3>
@@ -45,7 +45,9 @@ function PrivacyPage() {
         de convidados, quem tem o e-mail fora da lista não chega a ser cadastrado: o acesso é
         recusado antes de o cadastro ser criado. Quando o acesso está liberado, qualquer pessoa que
         faça login com uma conta Google de e-mail verificado passa a ter cadastro. Em qualquer dos
-        casos, um e-mail que o Google não verificou é recusado e não gera cadastro.
+        casos, um e-mail que o Google não verificou é recusado e não gera cadastro. O cadastro não
+        expira sozinho: fica guardado até ser excluído, mesmo que o acesso volte a ser limitado a
+        uma lista de convidados.
       </p>
 
       <h3>Para que os dados servem</h3>
