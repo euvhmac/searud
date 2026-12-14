@@ -69,10 +69,13 @@ export function NextSessionCard({
     };
   }, []);
 
-  // Reset inline reschedule state when switching campaigns.
+  // Reset inline editor and modal state when switching campaigns.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset editor when navigating to another campaign
   useEffect(() => {
+    setEnterModalOpen(false);
     setIsRescheduling(false);
+    setTitleInput('');
+    setDateTimeInput('');
     setDateTimeError(undefined);
     setFeedback({ status: 'idle' });
   }, [campaignId]);

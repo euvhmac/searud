@@ -88,6 +88,7 @@ function NotificationsPage() {
     try {
       await declineEmailInvite(invite.id);
       setInvites((current) => current.filter((item) => item.id !== invite.id));
+      router.clearCache();
       setFeedback({ status: 'ok', message: 'Convite recusado.' });
     } catch (error) {
       if (error instanceof ApiRequestError && (error.status === 404 || error.status === 409)) {
@@ -130,6 +131,7 @@ function NotificationsPage() {
           <ul className="notifications-page__list">
             {invites.map((invite) => {
               const isBusy = busyInviteId === invite.id;
+              const isAnyBusy = busyInviteId !== null;
               return (
                 <li key={invite.id}>
                   <Panel as="section" className="notifications-page__card">
@@ -145,10 +147,10 @@ function NotificationsPage() {
                       </time>
                     </p>
                     <div className="notifications-page__actions">
-                      <Button disabled={isBusy} onClick={() => void handleAccept(invite)}>
+                      <Button disabled={isAnyBusy} onClick={() => void handleAccept(invite)}>
                         {isBusy ? 'Processando…' : 'Aceitar'}
                       </Button>
-                      <Button disabled={isBusy} onClick={() => void handleDecline(invite)}>
+                      <Button disabled={isAnyBusy} onClick={() => void handleDecline(invite)}>
                         Recusar
                       </Button>
                     </div>

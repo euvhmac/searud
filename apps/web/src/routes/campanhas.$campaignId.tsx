@@ -110,8 +110,12 @@ function CampaignDetailPage() {
           <GmPanel
             campaign={campaign}
             onCampaignUpdated={(updated) => setCampaign(updated)}
-            onPendingInvitesChange={(pendingInvites) =>
-              setCampaign((current) => (current === null ? null : { ...current, pendingInvites }))
+            onPendingInvitesChange={(updater) =>
+              setCampaign((current) =>
+                current === null
+                  ? null
+                  : { ...current, pendingInvites: updater(current.pendingInvites ?? []) },
+              )
             }
             onActiveInviteLinkChange={(activeInviteLink) =>
               setCampaign((current) => (current === null ? null : { ...current, activeInviteLink }))

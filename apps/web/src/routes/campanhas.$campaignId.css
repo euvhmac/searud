@@ -233,7 +233,8 @@
 }
 
 .campaign-invite-form__field {
-  flex: 1 1 15rem;
+  flex: 1 1 min(15rem, 100%);
+  min-inline-size: 0;
 }
 
 .campaign-invite-form__submit {

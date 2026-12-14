@@ -559,4 +559,45 @@ describe('/campanhas/$campaignId route', () => {
     ).toBeTruthy();
     expect(within(settingsSection).queryByRole('switch', { name: 'Usar Corrupção' })).toBeNull();
   });
+
+  it('preserves unsaved campaign settings edits when invites or invite links change', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input, init) => {
+        const key = `${init?.method ?? 'GET'} ${String(input)}`;
+        if (key === 'GET /api/me') return jsonResponse(200, { user: gmUser });
+        if (key === `GET /api/campaigns/${campaignId}`) {
+          return jsonResponse(200, makeGmCampaign());
+        }
+        if (key === 'GET /api/notifications') return jsonResponse(200, { invites: [] });
+        if (key === `POST /api/campaigns/${campaignId}/invite-link`) {
+          return jsonResponse(201, {
+            code: 'PreserveDraftCode12345',
+            expiresAt: '2026-12-21T21:00:00.000Z',
+            createdAt: '2026-12-14T21:00:00.000Z',
+          });
+        }
+        throw new Error(`unexpected request: ${key}`);
+      }),
+    );
+
+    renderAt(`/campanhas/${campaignId}`);
+
+    const settingsSection = await screen.findByRole('region', { name: 'Ajustes da campanha' });
+    const nameField = within(settingsSection).getByLabelText(
+      'Nome da campanha',
+    ) as HTMLInputElement;
+    fireEvent.change(nameField, { target: { value: 'Rascunho não salvo' } });
+    expect(nameField.value).toBe('Rascunho não salvo');
+
+    const linkSection = screen.getByRole('region', { name: 'Link de convite compartilhável' });
+    fireEvent.click(within(linkSection).getByRole('button', { name: 'Gerar link de convite' }));
+    expect(
+      await within(linkSection).findByText(
+        `${window.location.origin}/convite/PreserveDraftCode12345`,
+      ),
+    ).toBeTruthy();
+
+    expect(nameField.value).toBe('Rascunho não salvo');
+  });
 });

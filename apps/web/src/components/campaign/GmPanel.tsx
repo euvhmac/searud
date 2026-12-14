@@ -29,7 +29,9 @@ import { formatRulesetFull, formatRulesetShort } from './labels';
 export interface GmPanelProps {
   campaign: CampaignDetail;
   onCampaignUpdated: (updated: CampaignDetail) => void;
-  onPendingInvitesChange: (invites: CampaignEmailInvite[]) => void;
+  onPendingInvitesChange: (
+    updater: (current: CampaignEmailInvite[]) => CampaignEmailInvite[],
+  ) => void;
   onActiveInviteLinkChange: (link: InviteLink | null) => void;
 }
 
@@ -115,18 +117,39 @@ export function GmPanel({
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsFeedback, setSettingsFeedback] = useState<FeedbackState>({ status: 'idle' });
 
+  const {
+    id: campaignId,
+    name: campaignName,
+    description: campaignDescription,
+    ruleset,
+    rulesetSettings,
+  } = campaign;
+
+  // Sync settings draft only when the campaign's own editable fields change, so updating
+  // unrelated fields (invites, invite link, next session) never wipes unsaved edits.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: sync settings draft on campaign identity or settings changes
   useEffect(() => {
-    setNameInput(campaign.name);
-    setDescriptionInput(campaign.description);
+    setNameInput(campaignName);
+    setDescriptionInput(campaignDescription);
     setNameError(undefined);
-    if (campaign.ruleset === 'sotdl') {
-      setSotdlDraft(campaign.rulesetSettings);
+    if (ruleset === 'sotdl') {
+      setSotdlDraft(rulesetSettings);
       setFreeDraft(null);
     } else {
-      setFreeDraft(campaign.rulesetSettings);
+      setFreeDraft(rulesetSettings);
       setSotdlDraft(null);
     }
-  }, [campaign]);
+  }, [campaignId, campaignName, campaignDescription, ruleset, rulesetSettings]);
+
+  // Reset transient feedback and invite input when navigating to a different campaign.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset panel state on campaign switch
+  useEffect(() => {
+    setInviteEmail('');
+    setInviteEmailError(undefined);
+    setInviteFeedback({ status: 'idle' });
+    setLinkFeedback({ status: 'idle' });
+    setSettingsFeedback({ status: 'idle' });
+  }, [campaignId]);
 
   async function handleSendEmailInvite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -141,7 +164,7 @@ export function GmPanel({
     setInviteFeedback({ status: 'idle' });
     try {
       const created = await sendEmailInvite(campaign.id, trimmed);
-      onPendingInvitesChange([created, ...pendingInvites]);
+      onPendingInvitesChange((current) => [created, ...current]);
       setInviteEmail('');
       setInviteFeedback({ status: 'ok', message: 'Convite enviado.' });
     } catch (error) {
@@ -180,7 +203,7 @@ export function GmPanel({
     setInviteFeedback({ status: 'idle' });
     try {
       await revokeEmailInvite(campaign.id, inviteId);
-      onPendingInvitesChange(pendingInvites.filter((item) => item.id !== inviteId));
+      onPendingInvitesChange((current) => current.filter((item) => item.id !== inviteId));
       setInviteFeedback({ status: 'ok', message: 'Convite revogado.' });
     } catch {
       setInviteFeedback({
@@ -317,6 +340,7 @@ export function GmPanel({
             type="email"
             label="E-mail do jogador"
             placeholder="amigo@example.com"
+            maxLength={254}
             value={inviteEmail}
             disabled={inviteSending}
             error={inviteEmailError}
