@@ -7,6 +7,7 @@ import { Credits } from './sections/Credits';
 import { Foundations } from './sections/Foundations';
 import { Icons } from './sections/Icons';
 import { Rarity } from './sections/Rarity';
+import { TitleScreenSection } from './sections/TitleScreenSection';
 import { Typography } from './sections/Typography';
 import { Voice } from './sections/Voice';
 
@@ -29,6 +30,7 @@ const SECTIONS: readonly DesignSystemSection[] = [
   { id: 'fundamentos', title: 'Espaçamento, sombras e movimento', Component: Foundations },
   { id: 'componentes', title: 'Componentes', Component: Components },
   { id: 'icones', title: 'Ícones', Component: Icons },
+  { id: 'tela-inicial', title: 'Tela inicial', Component: TitleScreenSection },
   { id: 'voz', title: 'Voz e tom', Component: Voice },
   { id: 'creditos', title: 'Créditos', Component: Credits },
 ];

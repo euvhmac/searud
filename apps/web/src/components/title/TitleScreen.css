@@ -1,0 +1,161 @@
+/*
+ * The title screen (I2 spec, 7.1 to 7.3): the scene behind, a veil from the left, and a column
+ * with the wordmark and the menu in the left third. Entrance animations play once on mount and
+ * use `backwards` fill: after they end the elements go back to their own styles, so a pressed
+ * button still moves by its own :active rule. Under reduced motion base.css drops them.
+ */
+.title-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  /* dvh, so the address bar of a phone does not cut the menu off the screen. */
+  min-block-size: 100dvh;
+  padding: var(--space-8) var(--space-4) var(--space-8) 6%;
+  overflow: hidden;
+  background-color: var(--surface-page);
+}
+
+/* The veil is of the interface, not of the art: it keeps the left third readable (spec 7.1). */
+.title-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(to right, var(--surface-overlay) 0%, transparent 45%);
+  pointer-events: none;
+}
+
+/* The preview lives in a box of the design system page, so it keeps the 16:9 and a minimum. The
+   minimum height would widen a 16:9 box past the page on a phone: the width is capped. */
+.title-screen[data-preview] {
+  min-block-size: 26rem;
+  max-inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--surface-raised);
+}
+
+.title-screen__column {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  /* 20 rem at the least (the spec says 18): under it the notice holds only 31 characters a line
+     and "Este e-mail não tem acesso. Peça ao dono do servidor para liberar." loses its end. */
+  inline-size: clamp(20rem, 30%, 28rem);
+}
+
+.title-screen__wordmark {
+  margin: 0;
+  line-height: 0;
+  animation: title-fade-in var(--duration-slow) var(--ease-out) backwards;
+}
+
+.title-screen__wordmark-image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  user-select: none;
+}
+
+.title-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-4);
+}
+
+/* The buttons and the notice share the width of the column. */
+.title-menu .ui-button {
+  inline-size: 100%;
+}
+
+/* Each item comes in with a fade and a short rise, 80 ms after the one before. The notice has an
+   entrance of its own (Notification.css). */
+.title-menu > :not(.ui-notification) {
+  animation: title-rise-in var(--duration-base) var(--ease-out) backwards;
+  animation-delay: 160ms;
+}
+
+.title-menu > :not(.ui-notification):nth-child(2) {
+  animation-delay: 240ms;
+}
+
+.title-menu > :not(.ui-notification):nth-child(3) {
+  animation-delay: 320ms;
+}
+
+.title-menu > :not(.ui-notification):nth-child(4) {
+  animation-delay: 400ms;
+}
+
+.title-menu > :not(.ui-notification):nth-child(n + 5) {
+  animation-delay: 480ms;
+}
+
+@keyframes title-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes title-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* "Olá, Baldo": the name in the gothic face, large enough for it (never below --text-lg). */
+.title-menu__greeting {
+  margin: 0;
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* The link to the privacy policy, small and quiet under the button. */
+.title-menu .fine-print {
+  margin: 0;
+  text-align: center;
+}
+
+/* The link is a standalone target: tall enough to touch (24 CSS px at the least). */
+.title-menu .fine-print a {
+  display: inline-block;
+  padding-block: var(--space-2);
+}
+
+/*
+ * A phone: the castle sits behind the menu column, so the column goes full width and splits in
+ * two, the wordmark at the top and the menu at the foot, and the veil darkens those two edges
+ * instead of the left one (the scene slides to the castle: TitleScene.css).
+ */
+@media (max-width: 720px) {
+  .title-screen {
+    align-items: stretch;
+    padding: var(--space-8) 6%;
+  }
+
+  .title-screen::before {
+    background: linear-gradient(
+      to bottom,
+      var(--surface-overlay) 0%,
+      transparent 30%,
+      transparent 52%,
+      var(--surface-overlay) 100%
+    );
+  }
+
+  .title-screen__column {
+    inline-size: 100%;
+    max-inline-size: 28rem;
+    margin-inline: auto;
+    justify-content: space-between;
+  }
+}

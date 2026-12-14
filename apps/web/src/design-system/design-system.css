@@ -3,11 +3,6 @@
  * for them). Like everything else, they read the semantic tokens.
  */
 
-/* The S0 shell pushes the body down 12vh; this page has no shell. */
-body:has(.ds-page) {
-  padding-top: 0;
-}
-
 .ds-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -612,4 +607,9 @@ body:has(.ds-page) {
 
 .ds-icon-stage {
   justify-content: space-around;
+}
+
+/* The preview of the signed-in title screen (Tela inicial section). */
+.ds-title-preview {
+  margin-top: var(--space-4);
 }

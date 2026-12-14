@@ -1,0 +1,216 @@
+/*
+ * The scene of the title screen (I2 spec, 7.1 and 7.2). Everything that moves moves by `transform`
+ * or `opacity` only, `will-change` sits on the camera alone, and base.css stops every animation
+ * under prefers-reduced-motion (each rule below is also right as a still frame).
+ *
+ * Geometry. The scene is a size container, so the box that covers it can be measured in cqw and
+ * cqh and works the same on the whole screen and in the preview of the design system page. The
+ * camera is a 16:9 box that always covers the scene: the overlays (fog, lantern, embers) are in %
+ * of that box and so land on the same place of the art at any proportion of screen.
+ */
+.title-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  container-type: size;
+  /* Until the image arrives: the average color of the scene (#352c25, measured on the file). */
+  background-color: #352c25;
+  /* Which point of the image sits in the middle of a screen narrower than 16:9. */
+  --scene-focus-x: 0.5;
+}
+
+/* On a phone the castle (about 60 to 82% of the width) is what matters: slide the art to it. */
+@media (max-width: 720px) {
+  .title-scene {
+    --scene-focus-x: 0.72;
+  }
+}
+
+.title-scene__camera {
+  --scene-w: max(100cqw, calc(100cqh * 16 / 9));
+  --scene-h: max(100cqh, calc(100cqw * 9 / 16));
+
+  position: absolute;
+  inline-size: var(--scene-w);
+  block-size: var(--scene-h);
+  /* The focus point goes to the middle of the scene, but the box never leaves a gap at an edge. */
+  inset-inline-start: clamp(
+    calc(100cqw - var(--scene-w)),
+    calc(50cqw - var(--scene-w) * var(--scene-focus-x)),
+    0px
+  );
+  inset-block-start: calc((100cqh - var(--scene-h)) / 2);
+  /* The still frame of reduced motion; the animation starts here. */
+  transform: scale(1.04);
+  will-change: transform;
+  animation: title-camera var(--duration-scene) var(--ease-in-out) infinite alternate;
+}
+
+/* The slow push-in: a few percent over forty seconds, back and forth. */
+@keyframes title-camera {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1.08) translate(-1%, -0.5%);
+  }
+}
+
+.title-scene__image {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-out);
+  user-select: none;
+}
+
+.title-scene__image[data-loaded="true"] {
+  opacity: 1;
+}
+
+/*
+ * Fog: two soft ellipses of --scene-fog (the plaster of the art bible) that drift sideways, one at
+ * the valley on the left and one at the foot of the castle. The opacity of the layer sets how
+ * strong it is. No `filter: blur`: the gradient is the blur.
+ */
+.title-scene__fog {
+  position: absolute;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, var(--scene-fog) 0%, transparent 68%);
+}
+
+.title-scene__fog--valley {
+  inset-inline-start: -4%;
+  inset-block-start: 50%;
+  inline-size: 52%;
+  block-size: 24%;
+  opacity: 0.28;
+  animation: title-fog-valley 60s var(--ease-in-out) infinite alternate;
+}
+
+.title-scene__fog--castle {
+  inset-inline-start: 48%;
+  inset-block-start: 38%;
+  inline-size: 42%;
+  block-size: 22%;
+  opacity: 0.36;
+  animation: title-fog-castle 90s var(--ease-in-out) infinite alternate;
+}
+
+@keyframes title-fog-valley {
+  from {
+    transform: translateX(-6%);
+  }
+
+  to {
+    transform: translateX(10%);
+  }
+}
+
+@keyframes title-fog-castle {
+  from {
+    transform: translateX(5%);
+  }
+
+  to {
+    transform: translateX(-8%);
+  }
+}
+
+/* The lantern: a small warm glow that never settles, from --glow-ember to --accent. */
+.title-scene__lantern {
+  position: absolute;
+  inset-inline-start: var(--lantern-x);
+  inset-block-start: var(--lantern-y);
+  inline-size: 7%;
+  /* The width is a % of the camera, so the ratio is what keeps the glow round. */
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at center,
+    var(--accent) 0%,
+    var(--glow-ember) 34%,
+    transparent 70%
+  );
+  opacity: 0.55;
+  animation: title-lantern 4.3s linear infinite;
+}
+
+/* Irregular on purpose: a candle, not a metronome. */
+@keyframes title-lantern {
+  0% {
+    opacity: 0.55;
+  }
+
+  11% {
+    opacity: 0.38;
+  }
+
+  23% {
+    opacity: 0.62;
+  }
+
+  37% {
+    opacity: 0.44;
+  }
+
+  52% {
+    opacity: 0.58;
+  }
+
+  64% {
+    opacity: 0.36;
+  }
+
+  81% {
+    opacity: 0.6;
+  }
+
+  100% {
+    opacity: 0.55;
+  }
+}
+
+/* An ember: a speck of 2 to 4 px that climbs, drifts and goes out. No shadow, no neon. */
+.title-scene__ember {
+  position: absolute;
+  inset-inline-start: var(--ember-x);
+  inset-block-start: var(--ember-y);
+  inline-size: var(--ember-size);
+  block-size: var(--ember-size);
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--glow-ember);
+  opacity: 0;
+  animation: title-ember var(--ember-duration) linear var(--ember-delay) infinite;
+}
+
+.title-scene__ember[data-tone="orange"] {
+  background: var(--accent);
+}
+
+@keyframes title-ember {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+
+  14% {
+    opacity: 0.9;
+  }
+
+  65% {
+    opacity: 0.55;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--ember-drift), var(--ember-rise), 0);
+  }
+}
