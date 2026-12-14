@@ -67,6 +67,7 @@ O usuário trouxe https://github.com/YudiG12/lofi-lobby (outra proposta: uma cid
 - **D29** · **Termos de uso das imagens geradas: liberado publicar no repo público** (2026-12-13; fecha o item do "Em aberto", o item (c) da fundação D27 e o R17(c) da S0). Os termos do Google dizem que o Google não reivindica a propriedade do conteúdo gerado, que pode gerar conteúdo semelhante para outras pessoas e que o uso é responsabilidade de quem gera. Vale para o lote da I2 e para a imagem-mestre `v1-cena-gemini.png`. Lote da I2 aprovado no checklist da bíblia (seção 12), com a emenda do couro e as franjas corrigidas no pipeline; o prompt 01 (ícones de raridade) foi descartado pelo dono. Proveniência: Gemini, 2026-12-13, para todas as imagens do lote · decisão do dono · firme
 
 ## Em aberto
+- ~~**Termos de uso das imagens geradas** (Gemini, ChatGPT) para o repo público: verificar antes do primeiro commit de imagem (D28; fundação D27, item c).~~ · resolvido pela D29
 - Como os personagens aparecem no mapa top-down: token redondo com retrato, figura vista de cima ou "miniatura de papel" (o boneco de corpo inteiro da imagem-mestre de pé sobre o mapa)?
 - Diagonais no grid quadrado: custam 1 casa ou alternam 1-2? (ajuste das Regras)
 - Telhados: somem quando alguém entra no prédio (interior visível só para quem está dentro)?
