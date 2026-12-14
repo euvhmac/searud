@@ -1,11 +1,11 @@
-import { ALL_FONTS } from '../fonts';
+import { FONTS } from '../fonts';
 
 export function Credits() {
   return (
     <>
       <h3>Fontes</h3>
       <p>
-        Todas sob a SIL Open Font License 1.1 (
+        Ambas sob a SIL Open Font License 1.1 (
         <a href="https://openfontlicense.org/open-font-license-official-text/" rel="noreferrer">
           texto oficial
         </a>
@@ -24,10 +24,10 @@ export function Credits() {
             </tr>
           </thead>
           <tbody>
-            {ALL_FONTS.map((font) => (
+            {FONTS.map((font) => (
               <tr key={font.id}>
                 <th scope="row">{font.name}</th>
-                <td>{font.role === 'display' ? 'Título' : 'Texto e números'}</td>
+                <td>{font.use}</td>
                 <td>{font.authors}</td>
                 <td>
                   <code>

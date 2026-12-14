@@ -51,13 +51,13 @@ describe('parseTokens', () => {
   it('keeps values that have commas, quotes and parentheses', () => {
     const tokens = parseTokens(`
       :root {
-        --font-serif: "Alegreya Variable", Georgia, serif;
+        --font-serif: "Crimson Pro Variable", Georgia, serif;
         --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
         --surface-overlay: rgb(4 4 4 / 0.72);
       }
     `);
 
-    expect(tokens.get('--font-serif')).toBe('"Alegreya Variable", Georgia, serif');
+    expect(tokens.get('--font-serif')).toBe('"Crimson Pro Variable", Georgia, serif');
     expect(tokens.get('--ease-out')).toBe('cubic-bezier(0.2, 0.8, 0.2, 1)');
     expect(tokens.get('--surface-overlay')).toBe('rgb(4 4 4 / 0.72)');
   });

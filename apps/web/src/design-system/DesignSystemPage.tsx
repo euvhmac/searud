@@ -1,9 +1,5 @@
-import { type ComponentType, useState } from 'react';
-import './candidate-fonts';
+import type { ComponentType } from 'react';
 import './design-system.css';
-import { DEFAULT_FONTS, type FontChoice, findFont, stackOf } from './fonts';
-import { cssVars } from './parts';
-import type { SectionProps } from './section-props';
 import { Colors } from './sections/Colors';
 import { Credits } from './sections/Credits';
 import { Foundations } from './sections/Foundations';
@@ -15,7 +11,7 @@ interface DesignSystemSection {
   /** The anchor and the base of the ids: `#cores`. */
   readonly id: string;
   readonly title: string;
-  readonly Component: ComponentType<SectionProps>;
+  readonly Component: ComponentType;
 }
 
 /**
@@ -33,18 +29,8 @@ const SECTIONS: readonly DesignSystemSection[] = [
 
 /** The page of the design system (I2 spec, 6): public, with no loader and no socket. */
 export function DesignSystemPage() {
-  const [fonts, setFonts] = useState<FontChoice>(DEFAULT_FONTS);
-
   return (
-    <div
-      className="ds-page"
-      data-font-display={fonts.display}
-      data-font-serif={fonts.serif}
-      style={cssVars({
-        '--font-display': stackOf(findFont(fonts.display, 'display')),
-        '--font-serif': stackOf(findFont(fonts.serif, 'serif')),
-      })}
-    >
+    <div className="ds-page">
       <header className="ds-header">
         <h1 className="font-display">Design system</h1>
         <p>
@@ -69,7 +55,7 @@ export function DesignSystemPage() {
             <h2 id={`${id}-title`} className="font-display">
               {title}
             </h2>
-            <Component fonts={fonts} onFontsChange={setFonts} />
+            <Component />
           </section>
         ))}
       </main>

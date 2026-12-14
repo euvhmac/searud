@@ -1,13 +1,13 @@
 /*
- * The two default fonts (I2 spec, section 4.5), both under the SIL Open Font License 1.1 and
- * packaged by @fontsource: the woff2 files go to dist/assets/ with a hash and the app serves them
- * itself, so there is no call to a third party and nothing for the CSP to block (font-src falls
- * back to default-src 'self'; vite.config.ts keeps every asset out of data: URLs).
+ * The two fonts of the interface, chosen by the owner (product D23; I2 spec, section 4.5): Pirata
+ * One for titles and Crimson Pro for text, labels and numbers. Both are under the SIL Open Font
+ * License 1.1 and packaged by @fontsource: the woff2 files go to dist/assets/ with a hash and the
+ * app serves them itself, so there is no call to a third party and nothing for the CSP to block
+ * (font-src falls back to default-src 'self'; vite.config.ts keeps every asset out of data: URLs).
  *
  * index.css declares every subset with unicode-range: the browser downloads only the latin one
- * for Portuguese text. The other four candidates are loaded only by the /design-system route
- * (design-system/candidate-fonts.ts). The family names are the ones tokens.css puts in
- * --font-display and --font-serif; when I2-09 settles the choice, change both places.
+ * for Portuguese text. The family names are the ones tokens.css puts in --font-display and
+ * --font-serif; change both places together.
  */
-@import "@fontsource-variable/grenze-gotisch/index.css";
-@import "@fontsource-variable/alegreya/index.css";
+@import "@fontsource/pirata-one/index.css";
+@import "@fontsource-variable/crimson-pro/index.css";
