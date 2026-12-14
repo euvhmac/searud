@@ -28,7 +28,7 @@ packages/vision  visão e névoa, código compartilhado entre cliente e servidor
 infra/           Terraform (GCP, tudo em `us-central1`)
 tools/art        pipeline de imagem (Python + Pillow), rodado localmente, fora do `package.json` e do CI
 ```
-`.github/` tem CODEOWNERS e template de PR; os workflows de CI e deploy entram ao longo da S0.
+`.github/` tem CODEOWNERS, template de PR e os workflows de CI (gates, CodeQL, revisão de dependências) e de deploy.
 
 ## Princípios de produto (inegociáveis)
 - **Não truncar o jogo.** O sistema nunca impõe por mecânica o que é decisão de roleplay: se o grupo fica junto ou se separa, a ordem em que os jogadores agem, a rota, o que o mestre põe na cena. Nada de forçar caminho (exploração D10, sessão D8, mestre D4).

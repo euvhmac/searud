@@ -2,7 +2,7 @@
 
 Status: **concluída em 2026-12-14** (spec e tarefas aprovadas pelo dono em 2026-12-13; página do design system e tela inicial aprovadas por ele em produção em 2026-12-14) · Atualizado em: 2026-12-14 · Spec: `.specs/sprint-i2/spec.md` (todas as seções citadas aqui são dela)
 
-Entregue pelos PRs: I2-01 #26 (e a escolha das fontes, que o #27 aplicou), I2-02 #25, I2-03 #28, I2-04 #30, I2-05 #31, I2-06 #32, I2-07 #33, I2-08 #34 e I2-09 este de fechamento.
+Entregue pelos PRs: I2-01 #26 (e a escolha das fontes, que o #27 aplicou), I2-02 #25, I2-03 #28, I2-04 #30, I2-05 #31, I2-06 #32, I2-07 #33, I2-08 #34; a I2-09 é o PR de fechamento.
 
 São **9 tarefas ordenadas**. Cada uma cabe em **um PR revisável** ou é um **passo do dono**, marcado **[dono]**. Um agente deve conseguir pegar, por exemplo, a `I2-06`, ler as seções que ela cita e executá-la sem perguntas de arquitetura: o que os logs não decidiam está na spec como **decisão proposta (DP-nn)**. Nenhuma tarefa começa antes de o dono aprovar a spec (fundação D18).
 
