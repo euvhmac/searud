@@ -12,8 +12,8 @@ export {
   type IconSize,
 } from './Icon';
 export { ItemSlot, type ItemSlotItem, type ItemSlotProps, slotLabel } from './ItemSlot';
-export { LOW_LEVEL, type MeterLevel, type MeterTone } from './meter';
 export { Modal, ModalClose, type ModalProps } from './Modal';
+export { LOW_LEVEL, type MeterLevel, type MeterTone } from './meter';
 export { Notification, type NotificationProps, type NotificationTone } from './Notification';
 export { ORB_SIZES, Orb, type OrbProps, type OrbSize } from './Orb';
 export { Panel, type PanelProps } from './Panel';
