@@ -5,9 +5,9 @@
  *   slice   43 74 43 56 (top right bottom left)  ->  borders of 21.5, 37, 21.5 and 28 CSS px
  *   height  95 px of the file                    ->  fixed at 47.5 CSS px (the claws of the two
  *                                                    corners nearly meet: only the width grows)
- *   period  35 px of the file                    ->  17.5 CSS px (the top and bottom tile: 139
- *                                                    px of the original is 36.6 of the file)
- *                                                    minimum width 83.5 CSS px
+ *   period  37 px of the file                    ->  18.5 CSS px (the top and bottom tile: 139
+ *                                                    px of the original, 167 - 56 - 74 in the
+ *                                                    file): minimum width 83.5 CSS px
  *
  * The corners have different widths (28 on the left, 37 on the right: the right cut repeats the
  * rivet phase of the left one, art-assets runbook, section 7), but the dark middle of the art is

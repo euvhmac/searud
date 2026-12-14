@@ -88,7 +88,7 @@ export function TextFieldDemo({ backdrop }: DemoProps) {
       <h4>Tamanhos</h4>
       <div className="ds-specimens ds-specimens--stack">
         <Specimen backdrop={backdrop} caption="Mínimo: 84 × 48 px">
-          <TextField className="ds-size-min" label="Nome" aria-label="Campo no tamanho mínimo" />
+          <TextField className="ds-size-min" label="Nome" />
         </Specimen>
         <Specimen backdrop={backdrop} caption="Médio (20 rem)">
           <TextField className="ds-size-medium" label="Nome do personagem" />
