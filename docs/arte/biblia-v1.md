@@ -718,7 +718,7 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 - Exposição dos assets (regra do degrau, luma 0,22 a 0,32), limites de alerta de cor (saturação 0,40 e R/B 1,6) e luz de forma fixa do alto à esquerda: calibrar no primeiro battlemap e no primeiro boneco.
 - Resolução dos assets (100 px por casa; boneco de 1000 a 1500 px) e **upscale** das saídas dos modelos.
 - Como obter **alfa limpo** e **máscaras** das saídas dos modelos (6.7; dicas da seção 11).
-- Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket). Os termos de uso das imagens geradas, para o repo público, seguem em aberto na exploração.
+- Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket). Os termos de uso das imagens geradas foram liberados para o repo público (exploração D29).
 - Vegetação viva (a imagem-mestre não tem verde); "sem grade pintada" (5.2) depende de confirmar na S5.
 
 **Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7b; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.

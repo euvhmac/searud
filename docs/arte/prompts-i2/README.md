@@ -12,12 +12,12 @@ Não precisa otimizar nem recortar: eu converto para WebP, tiro o fundo magenta,
 
 | # | Arquivo | Salve como |
 |---|---|---|
-| 01 | [Ícones de raridade (validação da bíblia, seção 8)](01-icones-raridade.md) | `docs/arte/i2/icones-v2.png` |
-| 02 | [HUD da sessão (validação da bíblia, seção 9)](02-hud-sessao.md) | `docs/arte/i2/ui-hud-v2.png` |
-| 03 | [Logo: emblema (símbolo sem texto)](03-logo-emblema.md) | `docs/arte/i2/logo-emblema.png` |
+| 01 | [Ícones de raridade (validação da bíblia, seção 8)](01-icones-raridade.md) | `docs/arte/i2/icones-v2.png` (descartado) |
+| 02 | [HUD da sessão (validação da bíblia, seção 9)](02-hud-sessao.md) | `docs/arte/i2/ui-hud-v2.jpeg` |
+| 03 | [Logo: emblema (símbolo sem texto)](03-logo-emblema.md) | `docs/arte/i2/logo-emblema-1.png` e `logo-emblema-2.png` |
 | 04 | [Logo: letreiro "SEARUD"](04-logo-letreiro.md) | `docs/arte/i2/logo-letreiro.png` |
 | 05 | [Moldura de janela (com barra de título)](05-moldura-janela.md) | `docs/arte/i2/moldura-janela.png` |
-| 06 | [Painel de couro (fundo de conteúdo)](06-painel-couro.md) | `docs/arte/i2/painel-couro.png` |
+| 06 | [Painel de couro (fundo de conteúdo)](06-painel-couro.md) | `docs/arte/i2/painel-couro.jpeg` |
 | 07 | [Botão em 4 estados](07-botao-estados.md) | `docs/arte/i2/botao-estados.png` |
 | 08 | [Slot de item (vazio)](08-slot-item.md) | `docs/arte/i2/slot-item.png` |
 | 09 | [Painel de tooltip (com faixa de título)](09-tooltip.md) | `docs/arte/i2/tooltip.png` |
@@ -27,4 +27,4 @@ Não precisa otimizar nem recortar: eu converto para WebP, tiro o fundo magenta,
 | 13 | [Faixa de notificação](13-notificacao.md) | `docs/arte/i2/notificacao.png` |
 | 14 | [Divisor ornamental](14-divisor.md) | `docs/arte/i2/divisor.png` |
 | 15 | [Ícones da interface (folha)](15-icones-interface.md) | `docs/arte/i2/icones-interface.png` |
-| 16 | [Arte da tela inicial (cena completa)](16-tela-inicial.md) | `docs/arte/i2/tela-inicial.png` |
+| 16 | [Arte da tela inicial (cena completa)](16-tela-inicial.md) | `docs/arte/i2/tela-inicial.jpeg` |
