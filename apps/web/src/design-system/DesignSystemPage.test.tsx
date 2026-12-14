@@ -18,6 +18,8 @@ describe('DesignSystemPage', () => {
       'raridade-title',
       'tipografia-title',
       'fundamentos-title',
+      'componentes-title',
+      'icones-title',
       'voz-title',
       'creditos-title',
     ]);
@@ -40,6 +42,8 @@ describe('DesignSystemPage', () => {
       '#raridade',
       '#tipografia',
       '#fundamentos',
+      '#componentes',
+      '#icones',
       '#voz',
       '#creditos',
     ]);
@@ -214,6 +218,95 @@ describe('the brand and the image credits', () => {
     expect(credits.textContent).toContain('logo-emblema-2.png · Gemini');
     expect(credits.textContent).toContain('public/favicon.ico, public/apple-touch-icon.png');
     expect(credits.textContent).not.toContain('../');
+  });
+});
+
+describe('the components and the icons', () => {
+  it('shows the five base components, each under a heading of its own', () => {
+    render(<DesignSystemPage />);
+
+    const components = screen.getByRole('region', { name: 'Componentes' });
+    const headings = within(components)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+    expect(headings).toEqual(['Frame', 'Panel', 'Button e LinkButton', 'Divider', 'Icon']);
+  });
+
+  it('shows the frame, the panel and the buttons in three sizes, with the real components', () => {
+    const { container } = render(<DesignSystemPage />);
+
+    const components = screen.getByRole('region', { name: 'Componentes' });
+    expect(components.querySelectorAll('.ui-frame').length).toBeGreaterThanOrEqual(4);
+    expect(components.querySelectorAll('.ui-panel').length).toBeGreaterThanOrEqual(3);
+    expect(components.querySelectorAll('.ui-divider').length).toBeGreaterThanOrEqual(2);
+    for (const size of ['min', 'medium', 'wide']) {
+      expect(container.querySelector(`.ui-frame.ds-size-${size}`), `frame ${size}`).not.toBeNull();
+    }
+    for (const size of ['min', 'wide']) {
+      expect(
+        container.querySelector(`.ui-button.ds-size-${size}`),
+        `button ${size}`,
+      ).not.toBeNull();
+    }
+  });
+
+  it('shows the four states of the button, three of them forced, and a disabled one', () => {
+    render(<DesignSystemPage />);
+
+    const components = screen.getByRole('region', { name: 'Componentes' });
+    const forced = [...components.querySelectorAll<HTMLElement>('.ui-button[data-state]')].map(
+      (button) => button.dataset.state,
+    );
+    expect(forced).toEqual(['hover', 'pressed', 'focus']);
+    const disabled = within(components)
+      .getAllByRole('button')
+      .filter((button) => (button as HTMLButtonElement).disabled);
+    expect(disabled).toHaveLength(1);
+  });
+
+  it('keeps the demo frames out of the landmarks of the page', () => {
+    render(<DesignSystemPage />);
+
+    const components = screen.getByRole('region', { name: 'Componentes' });
+    expect(within(components).queryAllByRole('region')).toEqual([]);
+  });
+
+  it('changes the test background of the Componentes section with the selector', () => {
+    render(<DesignSystemPage />);
+
+    const components = screen.getByRole('region', { name: 'Componentes' });
+    const stages = () => [...components.querySelectorAll<HTMLElement>('.ds-stage')];
+    expect(stages().every((stage) => stage.dataset.backdrop === 'dark')).toBe(true);
+
+    fireEvent.click(within(components).getByRole('radio', { name: 'Claro' }));
+    expect(stages().every((stage) => stage.dataset.backdrop === 'light')).toBe(true);
+
+    fireEvent.click(within(components).getByRole('radio', { name: 'Xadrez' }));
+    expect(stages().every((stage) => stage.dataset.backdrop === 'checker')).toBe(true);
+    // The other section keeps its own choice.
+    const icons = screen.getByRole('region', { name: 'Ícones' });
+    expect(icons.querySelector<HTMLElement>('.ds-stage')?.dataset.backdrop).toBe('dark');
+  });
+
+  it('lists the eight icons by name, each in the three sizes', () => {
+    render(<DesignSystemPage />);
+
+    const icons = screen.getByRole('region', { name: 'Ícones' });
+    const cards = within(icons).getAllByRole('listitem');
+    expect(cards.map((card) => card.querySelector('code')?.textContent)).toEqual([
+      'gear',
+      'bell',
+      'door',
+      'books',
+      'letter',
+      'mask',
+      'candle',
+      'arrow',
+    ]);
+    for (const card of cards) {
+      const sizes = [...card.querySelectorAll('img')].map((image) => image.getAttribute('width'));
+      expect(sizes).toEqual(['24', '32', '48']);
+    }
   });
 });
 

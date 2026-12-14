@@ -218,21 +218,7 @@ body:has(.ds-page) {
   color: var(--text-error);
 }
 
-/* Buttons and notes of the page itself (the real components arrive with I2-05) */
-
-.ds-button {
-  padding: var(--space-2) var(--space-6);
-  border: 1px solid var(--accent);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--text-title);
-  font: inherit;
-  cursor: pointer;
-}
-
-.ds-button:hover {
-  background: var(--surface-raised);
-}
+/* Notes of the page itself */
 
 .ds-notice {
   padding: var(--space-3) var(--space-4);
@@ -497,4 +483,133 @@ body:has(.ds-page) {
 
 .ds-credit-images {
   font-size: var(--text-sm);
+}
+
+/* Components and icons: pieces of art on a test background */
+
+.ds-backdrop-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--surface-raised);
+}
+
+.ds-backdrop-switch legend {
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.ds-backdrop-switch input {
+  accent-color: var(--accent);
+}
+
+.ds-specimens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.ds-specimens--stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ds-specimen {
+  min-width: 0;
+  margin: 0;
+}
+
+.ds-specimen figcaption {
+  margin-top: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+/*
+ * The test backgrounds of the art bible (section 12, item 6): a light and a dark one that make a
+ * halo on the edge of a piece show, and a checker for the transparent parts. Literal colors on
+ * purpose: they are fixtures, so a change in the tokens must not change them.
+ */
+.ds-stage {
+  --ds-stage-dark: #040404;
+  --ds-stage-light: #c9af98;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-4);
+  overflow-x: auto;
+  background: var(--ds-stage-dark);
+  border: 1px solid var(--surface-raised);
+}
+
+.ds-stage[data-backdrop="light"] {
+  background: var(--ds-stage-light);
+}
+
+.ds-stage[data-backdrop="checker"] {
+  background:
+    repeating-conic-gradient(var(--ds-stage-dark) 0 25%, var(--ds-stage-light) 0 50%) 0 0 / 24px
+    24px;
+}
+
+/*
+ * The three sizes of a piece. `min` collapses it to its declared minimum size. Two classes, so they
+ * win over the padding of the component whatever the order the stylesheets load in.
+ */
+.ds-stage .ds-size-min {
+  inline-size: 0;
+  padding: 0;
+}
+
+/* The button has a fixed height of its own; only the frame collapses vertically too. */
+.ds-stage .ui-frame.ds-size-min {
+  block-size: 0;
+}
+
+.ds-stage .ds-size-small {
+  inline-size: 8rem;
+}
+
+.ds-stage .ds-size-narrow {
+  inline-size: 12rem;
+}
+
+.ds-stage .ds-size-medium {
+  inline-size: min(20rem, 100%);
+}
+
+.ds-stage .ds-size-wide {
+  inline-size: 100%;
+}
+
+.ds-inline {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-body);
+}
+
+.ds-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-icon-card {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+}
+
+.ds-icon-stage {
+  justify-content: space-around;
 }

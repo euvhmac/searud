@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '../../components/ui';
 import { usePrefersReducedMotion } from '../../lib/reduced-motion';
 import { cssVars } from '../parts';
 import { namesStartingWith, tokenValue } from '../tokens-data';
@@ -93,9 +94,7 @@ export function Foundations() {
         </p>
       ) : null}
       <p>
-        <button className="ds-button" type="button" onClick={() => setPlaying((value) => !value)}>
-          Animar
-        </button>
+        <Button onClick={() => setPlaying((value) => !value)}>Animar</Button>
       </p>
       <ul className="ds-list">
         {DURATIONS.map((name) => (
