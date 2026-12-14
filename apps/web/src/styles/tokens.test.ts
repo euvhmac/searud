@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import packageJson from '../../package.json';
+import { DISPLAY_FONT, SERIF_FONT } from '../design-system/fonts';
 import { contrastRatio } from '../lib/contrast';
 import { CONTRAST_RULES, parseTokens, readTokenDeclarations } from '../lib/tokens';
+import fontsCss from './fonts.css?raw';
 import tokensCss from './tokens.css?raw';
 
 const tokens = parseTokens(tokensCss);
@@ -109,6 +112,44 @@ describe('tokens.css', () => {
       expect(tokens.has(name), name).toBe(true);
     }
     expect(tokens.get('--duration-scene')).toBe('40s');
+  });
+});
+
+describe('the fonts (spec 4.5, product D23)', () => {
+  it('sets titles in Pirata One and text in Crimson Pro, each with a serif fallback', () => {
+    expect(DISPLAY_FONT.family).toBe('Pirata One');
+    expect(SERIF_FONT.family).toBe('Crimson Pro Variable');
+    expect(tokens.get('--font-display')).toMatch(/^"Pirata One", .*serif$/);
+    expect(tokens.get('--font-serif')).toMatch(/^"Crimson Pro Variable", .*serif$/);
+  });
+
+  it('installs and loads only those two, so the others never come back by accident', () => {
+    const installed = Object.keys(packageJson.dependencies).filter((name) =>
+      name.startsWith('@fontsource'),
+    );
+    expect(installed.sort()).toEqual([DISPLAY_FONT.package, SERIF_FONT.package].sort());
+    expect(DISPLAY_FONT.version).toBe(
+      packageJson.dependencies[DISPLAY_FONT.package as keyof typeof packageJson.dependencies],
+    );
+    expect(SERIF_FONT.version).toBe(
+      packageJson.dependencies[SERIF_FONT.package as keyof typeof packageJson.dependencies],
+    );
+    expect(fontsCss.match(/@import\s+"[^"]+"/g)).toEqual([
+      `@import "${DISPLAY_FONT.package}/index.css"`,
+      `@import "${SERIF_FONT.package}/index.css"`,
+    ]);
+  });
+
+  it('never lets the browser fake a bold of Pirata One, which has a single weight (400)', () => {
+    for (const [path, css] of Object.entries(stylesheets)) {
+      const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g) ?? [];
+      for (const rule of rules.filter((r) => /font-family:\s*var\(--font-display\)/.test(r))) {
+        expect(rule, path).toMatch(/font-synthesis-weight:\s*none/);
+        for (const [, weight] of rule.matchAll(/font-weight:\s*(\w+)/g)) {
+          expect(weight, path).toBe('400');
+        }
+      }
+    }
   });
 });
 

@@ -46,11 +46,15 @@ body {
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-/* Titles in the gothic face: short and large only (never below --text-lg, never body text). */
+/*
+ * Titles in the gothic face: short and large only (never below --text-lg, never body text).
+ * Pirata One has a single weight (400): the title asks for 400 and the browser must never
+ * synthesize a bold (h1 to h6 are bold by default, so the weight has to be set here).
+ */
 .font-display {
   font-family: var(--font-display);
-  /* 500, not bold: Pirata One and UnifrakturCook have a single weight, and bold would be faked. */
-  font-weight: 500;
+  font-weight: 400;
+  font-synthesis-weight: none;
 }
 
 /*

@@ -76,38 +76,33 @@ describe('DesignSystemPage', () => {
     }
   });
 
-  it('starts on the default fonts and swaps them through the selectors', () => {
+  it('shows the two chosen fonts, with no selector to swap them', () => {
     const { container } = render(<DesignSystemPage />);
+
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByLabelText('Fonte de título')).toBeNull();
+    expect(screen.queryByLabelText('Fonte de texto')).toBeNull();
+    const typography = screen.getByRole('region', { name: 'Tipografia' });
+    const cards = within(typography).getAllByRole('article');
+    expect(
+      cards.map((card) => within(card).getByRole('heading', { level: 4 }).textContent),
+    ).toEqual(['Pirata One', 'Crimson Pro']);
+    expect(cards.map((card) => card.getAttribute('data-role'))).toEqual(['display', 'serif']);
+    // The page no longer overrides the font tokens: both fonts come from tokens.css.
     const page = container.querySelector('.ds-page') as HTMLElement;
-    expect(page.dataset.fontDisplay).toBe('grenze-gotisch');
-    expect(page.dataset.fontSerif).toBe('alegreya');
-
-    fireEvent.change(screen.getByLabelText('Fonte de título'), { target: { value: 'pirata-one' } });
-    fireEvent.change(screen.getByLabelText('Fonte de texto'), { target: { value: 'crimson-pro' } });
-
-    expect(page.dataset.fontDisplay).toBe('pirata-one');
-    expect(page.dataset.fontSerif).toBe('crimson-pro');
-    expect(page.style.getPropertyValue('--font-display')).toContain('Pirata One');
-    expect(page.style.getPropertyValue('--font-serif')).toContain('Crimson Pro Variable');
+    expect(page.getAttribute('style')).toBeNull();
   });
 
-  it('offers the three candidates of each family and credits the six fonts', () => {
+  it('credits the two chosen fonts, with their authors and the OFL', () => {
     render(<DesignSystemPage />);
 
-    const title = screen.getByLabelText('Fonte de título');
-    expect(
-      within(title)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Grenze Gotisch', 'Pirata One', 'UnifrakturCook']);
-    const text = screen.getByLabelText('Fonte de texto');
-    expect(
-      within(text)
-        .getAllByRole('option')
-        .map((option) => option.textContent),
-    ).toEqual(['Alegreya', 'EB Garamond', 'Crimson Pro']);
     const credits = screen.getByRole('region', { name: 'Créditos' });
-    expect(within(credits).getAllByRole('row')).toHaveLength(7);
+    const rows = within(credits).getAllByRole('row');
+    expect(rows).toHaveLength(3);
+    expect(rows[1]?.textContent).toContain('Pirata One');
+    expect(rows[1]?.textContent).toContain('Rodrigo Fuenzalida e Nicolas Massi');
+    expect(rows[2]?.textContent).toContain('Crimson Pro');
+    expect(rows[2]?.textContent).toContain('Fonthausen');
     expect(credits.textContent).toContain('Open Font License 1.1');
   });
 

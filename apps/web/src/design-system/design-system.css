@@ -1,8 +1,6 @@
 /*
  * Styles of the /design-system page only (loaded with its route, so the title screen never pays
- * for them). Like everything else, they read the semantic tokens. The page sets --font-display
- * and --font-serif on .ds-page when the owner picks another font, so the font-family has to be
- * declared here again: the body resolved the old value at :root.
+ * for them). Like everything else, they read the semantic tokens.
  */
 
 /* The S0 shell pushes the body down 12vh; this page has no shell. */
@@ -281,19 +279,33 @@ body:has(.ds-page) {
   margin: 0 0 var(--space-2);
 }
 
+/* Each card is set in the face it shows. The gothic one has a single weight: never fake a bold. */
+.ds-font-card[data-role="display"] {
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
+}
+
+.ds-font-card[data-role="serif"] {
+  font-family: var(--font-serif);
+}
+
 /*
- * Two classes, so it wins over `.ds-section h4`: in a gothic card the name is set in the gothic
- * face, which must not drop below --text-lg. Weight 500 like .font-display: Pirata One has only
- * 400, and asking for 600 would make the browser fake a bold.
+ * Two classes, so it wins over `.ds-section h4`: in the gothic card the name is set in the gothic
+ * face, which must not drop below --text-lg. Weight 400 there: Pirata One has only that one, and
+ * asking for more would make the browser fake a bold. The serif face is variable, so 600 is real.
  */
 .ds-font-card .ds-font-name {
   color: var(--text-title);
   font-family: inherit;
   font-size: var(--text-lg);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-/* Small text never uses the gothic face, even inside the card of a gothic candidate. */
+.ds-font-card[data-role="display"] .ds-font-name {
+  font-weight: 400;
+}
+
+/* Small text never uses the gothic face, even inside the card of the gothic font. */
 .ds-font-meta,
 .ds-font-note {
   color: var(--text-muted);

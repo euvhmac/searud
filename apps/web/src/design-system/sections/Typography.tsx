@@ -1,5 +1,4 @@
-import { ALL_FONTS, DISPLAY_FONTS, type FontCandidate, SERIF_FONTS, stackOf } from '../fonts';
-import type { SectionProps } from '../section-props';
+import { DISPLAY_FONT, type FontInfo, SERIF_FONT } from '../fonts';
 import { namesStartingWith, tokenValue } from '../tokens-data';
 
 const ACCENTS = 'Ação, maçã, coração, pôr do sol';
@@ -12,13 +11,13 @@ function pixelsOf(rem: string): string {
   return `${Math.round(Number.parseFloat(rem) * 16 * 100) / 100} px`;
 }
 
-function FontCard({ font }: { font: FontCandidate }) {
+function FontCard({ font }: { font: FontInfo }) {
   const isDisplay = font.role === 'display';
   return (
-    <article className="ds-font-card" style={{ fontFamily: stackOf(font) }}>
+    <article className="ds-font-card" data-role={font.role}>
       <h4 className="ds-font-name">{font.name}</h4>
       <p className="ds-font-meta">
-        {isDisplay ? 'Título' : 'Texto e números'} · {font.weights} · OFL 1.1
+        {font.use} · {font.weights} · OFL 1.1
       </p>
       <p className="ds-font-title">A forja não perdoa</p>
       {isDisplay ? (
@@ -27,9 +26,9 @@ function FontCard({ font }: { font: FontCandidate }) {
         <>
           <p>{PARAGRAPH}</p>
           <p>{ACCENTS}</p>
+          <p className="numeric ds-font-numbers">{NUMBERS}</p>
         </>
       )}
-      <p className="numeric ds-font-numbers">{NUMBERS}</p>
       <p className="ds-font-note">{font.note}</p>
     </article>
   );
@@ -39,61 +38,22 @@ const SCALE = namesStartingWith('--text-').filter((name) =>
   /^--text-(xs|sm|md|lg|xl|2xl|3xl)$/.test(name),
 );
 
-export function Typography({ fonts, onFontsChange }: SectionProps) {
+export function Typography() {
   return (
     <>
       <p>
         Duas famílias: a gótica para títulos curtos e grandes (nunca abaixo de{' '}
-        <code>--text-lg</code> nem em texto corrido) e a serifa para texto, rótulos e números. Todas
-        têm licença OFL 1.1 e saem do próprio app, sem Google Fonts. Escolha o par nos seletores: a
-        página inteira muda e a escolha vale só aqui.
+        <code>--text-lg</code> nem em texto corrido) e a serifa para texto, rótulos e números. As
+        duas têm licença OFL 1.1 e saem do próprio app, sem Google Fonts.
       </p>
 
-      <div className="ds-controls">
-        <label className="ds-field">
-          <span>Fonte de título</span>
-          <select
-            value={fonts.display}
-            onChange={(event) => onFontsChange({ ...fonts, display: event.target.value })}
-          >
-            {DISPLAY_FONTS.map((font) => (
-              <option key={font.id} value={font.id}>
-                {font.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="ds-field">
-          <span>Fonte de texto</span>
-          <select
-            value={fonts.serif}
-            onChange={(event) => onFontsChange({ ...fonts, serif: event.target.value })}
-          >
-            {SERIF_FONTS.map((font) => (
-              <option key={font.id} value={font.id}>
-                {font.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-
-      <h3>Candidatas de título</h3>
       <div className="ds-font-grid">
-        {ALL_FONTS.filter((font) => font.role === 'display').map((font) => (
-          <FontCard key={font.id} font={font} />
-        ))}
-      </div>
-
-      <h3>Candidatas de texto e números</h3>
-      <div className="ds-font-grid">
-        {ALL_FONTS.filter((font) => font.role === 'serif').map((font) => (
-          <FontCard key={font.id} font={font} />
-        ))}
+        <FontCard font={DISPLAY_FONT} />
+        <FontCard font={SERIF_FONT} />
       </div>
 
       <h3>Escala de tipo</h3>
-      <p>Com o par escolhido nos seletores. A gótica só aparece a partir de --text-lg.</p>
+      <p>A gótica só aparece a partir de --text-lg.</p>
       <div className="ds-table-wrap">
         <table className="ds-table">
           <caption className="visually-hidden">Escala de tipo em rem e em pixels</caption>

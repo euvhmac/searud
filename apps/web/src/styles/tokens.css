@@ -63,9 +63,10 @@
   --fill-life: #b23a30; /* proposal (I2 DP-19): "vermelho profundo" of the bible */
   --fill-resource: #5f7d38; /* proposal (I2 DP-19): "verde doentio" of the bible */
 
-  /* Typography: the families are the provisional pair (I2 spec, section 4.5) */
-  --font-display: "Grenze Gotisch Variable", Georgia, "Times New Roman", serif;
-  --font-serif: "Alegreya Variable", Georgia, "Times New Roman", serif;
+  /* Typography: the pair the owner chose (product D23; I2 spec, section 4.5). Pirata One has a
+     single weight (400), so nothing set in --font-display ever asks for bold. */
+  --font-display: "Pirata One", Georgia, "Times New Roman", serif;
+  --font-serif: "Crimson Pro Variable", Georgia, "Times New Roman", serif;
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
