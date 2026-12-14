@@ -40,15 +40,15 @@ Como o mestre organiza o jogo: campanhas, sessões, mapas, criaturas. O que é f
 - Item = modelo visual (catálogo) + stats (mestre/JSON) + instância (o item no inventário de alguém)? Mesmo padrão das criaturas
 - Quais áreas o produto tem além da sessão (hub da campanha, criação de personagem, ficha/inventário, grimório, compêndio, lore/mapa-múndi, diário…)?
 - O que é um mapa: imagem de fundo opcional + estrutura em JSON (hexes, terreno, estruturas, interações, notas) ou só estrutura renderizada pelo acervo?
-- Vocabulário: Mapa (qualquer JSON) · Local (hex que leva a outro mapa) · Estado vivo (névoa, posições, baús abertos por campanha) · proposta do Claude, a confirmar
+- Vocabulário: Mapa (qualquer JSON) · Local (hex que leva a outro mapa) · Estado vivo (névoa, posições, baús abertos por campanha) · proposta, a confirmar
 - Criatura: o mestre parte de uma criatura que ele mesmo cadastrou (do livro) e faz variações com diff "o que mudou"?
 - Importar o formato Universal VTT (`.dd2vtt`/`.uvtt`)? Talvez menos relevante agora que o mapa é renderizado pelo nosso acervo
 
 ## Estacionamento (ideias para depois)
-- Erros de validação do upload escritos para serem colados de volta na IA (caminho + o que está errado + como corrigir) · sugestão do Claude
-- Prompt pronto / `llms.txt` com o schema, para o mestre colar na IA · sugestão do Claude
-- Servidor MCP: a IA do mestre cria mapas e criaturas direto, sem upload · sugestão do Claude
-- Encontros, NPCs e handouts no mesmo padrão "JSON documentado + IA" · sugestão do Claude
+- Erros de validação do upload escritos para serem colados de volta na IA (caminho + o que está errado + como corrigir) · sugestão
+- Prompt pronto / `llms.txt` com o schema, para o mestre colar na IA · sugestão
+- Servidor MCP: a IA do mestre cria mapas e criaturas direto, sem upload · sugestão
+- Encontros, NPCs e handouts no mesmo padrão "JSON documentado + IA" · sugestão
 
 ## Fora de escopo
 - Distribuir no repositório os stat blocks dos livros de SotDL · sem licença aberta e o repo é público. O sistema traz o catálogo visual e o motor; as fichas dos livros o mestre cadastra na própria instância

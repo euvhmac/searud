@@ -1,5 +1,5 @@
 # Spec P4 · Bíblia de arte v1
-Status: aprovada em 2026-12-12 · executor: agente Sonnet (esforço máximo)
+Status: aprovada em 2026-12-12 · executor: agente de IA
 
 ## Objetivo
 Escrever `docs/arte/biblia-v1.md`: o guia que garante que **centenas de assets gerados separadamente** (por Gemini, ChatGPT e outros modelos de imagem, disparados pelo dono do projeto) pareçam ter saído da mesma mão, a da imagem-mestre. É a base da sprint I2 (marca e design system) e de toda a trilha de arte.

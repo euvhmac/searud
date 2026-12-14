@@ -1,5 +1,5 @@
 # Spec P1 · Visão consolidada do Searud
-Status: aprovada em 2026-12-12 · executor: agente Sonnet (esforço máximo)
+Status: aprovada em 2026-12-12 · executor: agente de IA
 
 ## Objetivo
 Escrever `docs/visao.md`: o produto **Searud** descrito de forma limpa, só com as decisões **vigentes**, legível para os amigos devs que vão contribuir no repo público. Os logs de grill em `.specs/` são o histórico; este documento é o resultado.

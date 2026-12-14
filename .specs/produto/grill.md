@@ -5,7 +5,7 @@ Atualizado em: 2026-12-13
 O que o produto é e por que é diferente. Surgiu depois que o primeiro protótipo (2026-12-12) ficou "cru" e desalinhado: o usuário quer bem mais que um tabletop.
 
 ## Decisões
-- **D1** · **Pitch** (palavras do usuário, condensadas): vai além de um tabletop. É um sistema que **amplifica e melhora a forma de jogar RPG** e **facilita muito a vida e o controle do mestre**. Tagline proposta pelo Claude, a confirmar: *"Baldur's Gate com um mestre de verdade, e com regras que o mestre escreve."* · firme (a tagline é provisória)
+- **D1** · **Pitch** (palavras do usuário, condensadas): vai além de um tabletop. É um sistema que **amplifica e melhora a forma de jogar RPG** e **facilita muito a vida e o controle do mestre**. Tagline proposta, a confirmar: *"Baldur's Gate com um mestre de verdade, e com regras que o mestre escreve."* · firme (a tagline é provisória)
 - **D2** · **Sem sistema embutido.** O produto não "é SotDL" nem herda todas as regras de um sistema. **Quem define tudo é o mestre**: ele traz coisas dos livros que tem (ex.: livros do Demon Lord) e muda o que quiser. É escalável pelos inputs (criação de personagem, mapas, criaturas, itens em JSON) · firme
 - **D3** · **Sessão com cara de jogo:** os jogadores veem os próprios personagens **andando pelas casas** conforme clicam, com **animação das skills**. Baldur's Gate é a referência brutal, mas com um mestre de verdade definindo as coisas e numa escala bem menor · firme
 - **D4** · 2D agora; 3D é escala futura (ver `.specs/sessao-ao-vivo/grill.md` D11) · firme
@@ -37,7 +37,7 @@ O que o produto é e por que é diferente. Surgiu depois que o primeiro protóti
 
 - **D15** · **Nome curto e "soft"**, como Foundry: no máximo 5 ou 6 letras, que transpareça o que estamos construindo · firme (nome em aberto)
 - **D16** · **O começo do projeto é dedicado à identidade:** direção de arte, front-end, brand, manual da marca, cores e design system, antes das sprints de funcionalidade · firme
-- **D17** · **Projeto interno e não comercial.** O usuário aceita usar assets de terceiros com os créditos. Combinado com o Claude: assets de terceiros ficam fora do repo público (num bucket da instância, carregados em tempo de execução); o repo guarda código e assets próprios ou livres · firme
+- **D17** · **Projeto interno e não comercial.** O usuário aceita usar assets de terceiros com os créditos. Combinado: assets de terceiros ficam fora do repo público (num bucket da instância, carregados em tempo de execução); o repo guarda código e assets próprios ou livres · firme
 
 - **D18** · **Ordem do roadmap:** identidade → fundação → telas iniciais (tela inicial, login, criar campanha / entrar em campanhas de outros) → tudo do lado dos jogadores e de como o jogo e as sessões funcionam → **depois, as nuances do mestre**. Para essa fase o usuário tem áudios transcritos de amigos mestres, que viram funcionalidades a discutir. O objetivo é facilitar muito o controle e as possibilidades do mestre, bem personalizável · firme
 
@@ -55,8 +55,8 @@ O que o produto é e por que é diferente. Surgiu depois que o primeiro protóti
 - Convites: só para e-mails da whitelist? Quem administra a whitelist (só o dono da instância)?
 
 ## Estacionamento (ideias para depois)
-- Abertura de sessão cinematográfica: título do capítulo + recap "na sessão anterior…" gerado do log · sugestão do Claude
-- Teste de perícia no estilo BG3 (d20 grande no centro, DC e modificadores listados) para a solicitação de rolagem do mestre · sugestão do Claude
+- Abertura de sessão cinematográfica: título do capítulo + recap "na sessão anterior…" gerado do log · sugestão
+- Teste de perícia no estilo BG3 (d20 grande no centro, DC e modificadores listados) para a solicitação de rolagem do mestre · sugestão
 
 ## Fora de escopo
 - Escala e fidelidade de Baldur's Gate (3D completo, personagens com fluidez cinematográfica) · por ora
