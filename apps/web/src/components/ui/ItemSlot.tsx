@@ -99,7 +99,11 @@ export function ItemSlot({
 
   if (item === undefined || tooltip === undefined || tooltip === false) return slot;
   return (
-    <Tooltip title={item.name} rarity={item.rarity} content={tooltip}>
+    <Tooltip
+      title={item.name}
+      rarity={item.rarity}
+      content={tooltip === true ? undefined : tooltip}
+    >
       {slot}
     </Tooltip>
   );

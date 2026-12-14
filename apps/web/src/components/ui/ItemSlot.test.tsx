@@ -161,6 +161,17 @@ describe('ItemSlot', () => {
     expect(slot.getAttribute('aria-describedby')).toBe(tooltip.id);
   });
 
+  it('shows only the name and the rarity when the tooltip is plain `true`', async () => {
+    render(<ItemSlot item={SWORD} tooltip />);
+
+    act(() => screen.getByRole('button').focus());
+
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.querySelector('.ui-tooltip__name')?.textContent).toBe('Espada longa');
+    expect(tooltip.querySelector('.ui-tooltip__rarity')?.textContent).toBe('Épico');
+    expect(tooltip.querySelector('.ui-tooltip__body')).toBeNull();
+  });
+
   it('has no tooltip without the prop, and none for an empty slot', () => {
     render(
       <>
