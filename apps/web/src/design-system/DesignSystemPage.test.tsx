@@ -245,6 +245,11 @@ describe('the components and the icons', () => {
       'Tooltip',
       'ItemSlot',
       'Modal',
+      'Badge',
+      'TextArea',
+      'Toggle',
+      'RangeSlider',
+      'ChoiceCard',
     ]);
   });
 

@@ -1,6 +1,8 @@
 import type { ComponentType } from 'react';
+import { BadgeDemo } from '../demos/BadgeDemo';
 import { BarDemo } from '../demos/BarDemo';
 import { ButtonDemo } from '../demos/ButtonDemo';
+import { ChoiceCardDemo } from '../demos/ChoiceCardDemo';
 import { DividerDemo } from '../demos/DividerDemo';
 import { FrameDemo } from '../demos/FrameDemo';
 import { IconDemo } from '../demos/IconDemo';
@@ -9,13 +11,16 @@ import { ModalDemo } from '../demos/ModalDemo';
 import { NotificationDemo } from '../demos/NotificationDemo';
 import { OrbDemo } from '../demos/OrbDemo';
 import { PanelDemo } from '../demos/PanelDemo';
+import { RangeSliderDemo } from '../demos/RangeSliderDemo';
+import { TextAreaDemo } from '../demos/TextAreaDemo';
 import { TextFieldDemo } from '../demos/TextFieldDemo';
+import { ToggleDemo } from '../demos/ToggleDemo';
 import { TooltipDemo } from '../demos/TooltipDemo';
 import { BackdropSwitch, type DemoProps, useBackdrop } from '../specimen';
 
 /**
  * One demo per component, each in its own file in demos/ and each with an h3 of its own. The tasks
- * that add components (I2-06, I2-07) add a file and one line here.
+ * that add components (I2-06, I2-07, S1-06) add a file and one line here.
  */
 const DEMOS: ReadonlyArray<{ id: string; Demo: ComponentType<DemoProps> }> = [
   { id: 'frame', Demo: FrameDemo },
@@ -30,6 +35,11 @@ const DEMOS: ReadonlyArray<{ id: string; Demo: ComponentType<DemoProps> }> = [
   { id: 'tooltip', Demo: TooltipDemo },
   { id: 'item-slot', Demo: ItemSlotDemo },
   { id: 'modal', Demo: ModalDemo },
+  { id: 'badge', Demo: BadgeDemo },
+  { id: 'text-area', Demo: TextAreaDemo },
+  { id: 'toggle', Demo: ToggleDemo },
+  { id: 'range-slider', Demo: RangeSliderDemo },
+  { id: 'choice-card', Demo: ChoiceCardDemo },
 ];
 
 export function Components() {
