@@ -30,7 +30,9 @@ import { upsertUser } from './users';
 // GET /api/me. The flow:
 //   /auth/login     a signed cookie keeps state, nonce and PKCE verifier; 302 to Google;
 //   /auth/callback  checks the cookie, trades the code, then the identity: e-mail verified, then
-//                   on the whitelist. Only after both checks does anything get written;
+//                   on the whitelist (unless AUTH_OPEN_SIGNUP is on, which skips only the
+//                   whitelist, never the verified e-mail). Only after the checks does anything
+//                   get written;
 //   session         an opaque token in a cookie, its SHA-256 in `sessions` (see session.ts).
 // Every failure of the callback ends in `302 /?auth_error=<code>` (a top-level navigation, so a
 // JSON body would be useless); the codes are the ones of `AuthErrorCodeSchema` in @searud/shared.
@@ -39,7 +41,7 @@ import { upsertUser } from './users';
 // `findSessionUser` are the whole API for that.
 
 export interface AuthDeps {
-  readonly config: Pick<ServerConfig, 'publicUrl' | 'isProduction' | 'cookieSecret'>;
+  readonly config: Pick<ServerConfig, 'publicUrl' | 'isProduction' | 'cookieSecret' | 'openSignup'>;
   readonly database: Database;
   readonly oidc: OidcClient;
   /** The clock; tests move it to expire sessions. */
@@ -58,6 +60,10 @@ export async function registerAuth(app: FastifyInstance, deps: AuthDeps): Promis
   // because it is random and checked against the database.
   await app.register(fastifyCookie, { secret: config.cookieSecret });
   registerOriginCheck(app, config.publicUrl);
+
+  // Once per process (buildApp runs once): a reminder in the logs that the whitelist is not in
+  // force. It carries no e-mail: it is about the server, not about a login.
+  if (config.openSignup) app.log.warn('auth.open_signup_enabled');
 
   registerMeRoute(app, deps, cookies);
 
@@ -146,6 +152,7 @@ const failed = (error: AuthErrorCode): CallbackOutcome => ({ kind: 'failed', err
 /**
  * The callback, step by step (spec 2.4, items 2 to 4). Nothing is written to the database before
  * the last check passes, so a person who is turned away leaves no row in `users` or `sessions`.
+ * With open signup there is no whitelist check, so anyone with a verified e-mail gets a user row.
  */
 async function finishLogin(
   request: FastifyRequest,
@@ -183,7 +190,8 @@ async function finishLogin(
     return failed('unverified_email');
   }
   const { orm } = deps.database;
-  if (!(await isAllowed(orm, email))) {
+  // Open signup (AUTH_OPEN_SIGNUP) skips only this check: the e-mail above had to be verified.
+  if (!deps.config.openSignup && !(await isAllowed(orm, email))) {
     logDenied(request, email, 'not_allowed');
     return failed('not_allowed');
   }

@@ -290,6 +290,72 @@ describeWithDatabase('the login with a real database', () => {
     });
   });
 
+  describe('with open signup (AUTH_OPEN_SIGNUP=true)', () => {
+    let open: TestApp;
+
+    beforeEach(async () => {
+      open = await createTestApp({
+        database: testDb().database,
+        env: { AUTH_OPEN_SIGNUP: 'true' },
+      });
+    });
+    afterEach(async () => {
+      await open.close();
+    });
+
+    it('lets in a person who is not on the whitelist: a user, a session and a cookie', async () => {
+      open.oidc.identity = { ...open.oidc.identity, email: 'Stranger@example.com' };
+      await allow('dev@example.com');
+
+      const { response, token, sessionCookie } = await logIn(open);
+
+      expect(response.statusCode).toBe(302);
+      expect(response.headers.location).toBe('/');
+      expect(setCookieOf(response, DEV_COOKIES.session)?.value).toBe(token);
+      expect(await userRows()).toEqual([
+        expect.objectContaining({ email: 'stranger@example.com', googleSub: 'google-sub-1' }),
+      ]);
+      expect(await sessionRows()).toHaveLength(1);
+      const answer = await request(open.app, {
+        url: '/api/me',
+        headers: { cookie: sessionCookie ?? '' },
+      });
+      expect(answer.statusCode).toBe(200);
+    });
+
+    it('lets in a person when the whitelist is empty, and does not change the whitelist', async () => {
+      const { response } = await logIn(open);
+
+      expect(response.headers.location).toBe('/');
+      expect(await orm().select().from(allowedEmails)).toEqual([]);
+    });
+
+    it('still turns away an e-mail that Google did not verify, and writes nothing', async () => {
+      open.oidc.identity = { ...open.oidc.identity, emailVerified: false };
+
+      const { response } = await logIn(open);
+
+      expect(response.headers.location).toBe('/?auth_error=unverified_email');
+      expect(setCookieOf(response, DEV_COOKIES.session)).toBeUndefined();
+      expect(await userRows()).toEqual([]);
+      expect(await sessionRows()).toEqual([]);
+    });
+
+    it('applies the whitelist again as soon as the app runs with the variable off', async () => {
+      await allow('dev@example.com');
+      testApp.oidc.identity = { ...testApp.oidc.identity, email: 'Stranger@example.com' };
+      open.oidc.identity = { ...open.oidc.identity, email: 'Stranger@example.com' };
+
+      const whileOpen = await logIn(open);
+      const afterClosing = await logIn(testApp);
+
+      expect(whileOpen.response.headers.location).toBe('/');
+      expect(afterClosing.response.headers.location).toBe('/?auth_error=not_allowed');
+      // The person who got in while it was open keeps the account: only new logins are checked.
+      expect(await userRows()).toHaveLength(1);
+    });
+  });
+
   describe('logging out', () => {
     beforeEach(async () => {
       await allow('dev@example.com');

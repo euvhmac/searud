@@ -350,6 +350,53 @@ describe('GET /auth/callback, the answers that need no database', () => {
   });
 });
 
+describe('open signup (AUTH_OPEN_SIGNUP), the parts that need no database', () => {
+  it('warns once at startup that the whitelist is not in force, with severity WARNING and no e-mail', async () => {
+    const testApp = await startApp({ AUTH_OPEN_SIGNUP: 'true' });
+    // Requests do not repeat it: it is about the process, not about a login.
+    await request(testApp.app, { url: '/auth/login' });
+    await request(testApp.app, { url: '/auth/login' });
+
+    const warnings = logged(testApp, 'auth.open_signup_enabled');
+
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatchObject({ severity: 'WARNING' });
+    expect(Object.keys(warnings[0] ?? {})).not.toContain('email');
+  });
+
+  it.each([
+    ['not set', {}],
+    ['false', { AUTH_OPEN_SIGNUP: 'false' }],
+  ])('does not warn when it is %s', async (_description, env) => {
+    const testApp = await startApp(env);
+
+    expect(logged(testApp, 'auth.open_signup_enabled')).toHaveLength(0);
+  });
+
+  it('still answers unverified_email with the login open, before and without any database', async () => {
+    const testApp = await startApp({ AUTH_OPEN_SIGNUP: 'true' });
+    testApp.oidc.identity = {
+      ...testApp.oidc.identity,
+      email: 'Not.Verified@example.com',
+      emailVerified: false,
+    };
+    const login = await startLogin(testApp);
+
+    const response = await callback(testApp, {
+      flowCookie: login.flowCookie,
+      query: `code=c&state=${login.state}`,
+    });
+
+    // The database is down: had the route touched it, the answer would be oidc_error.
+    expect(response.headers.location).toBe(loginErrorLocation('unverified_email'));
+    expect(setCookieOf(response, DEV_COOKIES.session)).toBeUndefined();
+    expect(logged(testApp, 'auth.denied')).toEqual([
+      expect.objectContaining({ severity: 'WARNING', reason: 'unverified_email' }),
+    ]);
+    expect(testApp.logLines.join('').toLowerCase()).not.toContain('not.verified@example.com');
+  });
+});
+
 describe('GET /api/me', () => {
   it('answers 401 unauthenticated to a visitor with no cookie, and does not let anyone cache it', async () => {
     const { app } = await startApp();

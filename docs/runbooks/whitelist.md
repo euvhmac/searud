@@ -2,6 +2,8 @@
 
 Como o dono administra a lista de e-mails que podem fazer login no Searud: adicionar um amigo, tirar alguém, conferir o resultado e o que fazer quando um amigo é barrado. Quem opera é **o dono**; na S0 não existe interface nem convite (a S1 decide isso).
 
+Para abrir o login a qualquer conta Google, sem lista, e depois voltar atrás, veja a seção 7.
+
 Fonte: `.specs/sprint-00/spec.md`, seção 2.5 e risco R19. O código está em `apps/server/src/whitelist/` (a CLI em `cli.ts`, o acesso ao banco em `repo.ts`) e em `apps/server/src/job.ts`.
 
 **Regras que valem sempre**
@@ -162,3 +164,41 @@ O e-mail que o Google devolve pode não ser o que você anotou (risco R19): `gma
 - **O WebSocket aberto de quem foi removido continua aberto.** O `--prune` apaga as sessões, mas o servidor confere a sessão só na hora do upgrade do `/ws`. A conexão de quem já estava conectado segue até fechar (aba fechada, 90 s de silêncio, deploy). Na S0 o canal só troca `hello` e `pong`, então não há dado a proteger; a S2 define como revalidar.
 - **A S0 não tem como trancar todo mundo de uma vez** pela CLI (lista vazia é recusada de propósito). Se isso virar necessidade, é uma decisão nova, não uma exceção na CLI.
 - **O `users` guarda o histórico.** Remover um e-mail da lista não apaga a pessoa nem o que ela criou; só impede o próximo login e encerra as sessões abertas.
+
+## 7. Login aberto (sem whitelist)
+
+**Por ora**, o dono pode liberar o login para **qualquer conta Google com e-mail verificado**, sem consultar a lista. É uma chave de configuração e dá para desfazer: a variável `auth_open_signup` do Terraform vira `AUTH_OPEN_SIGNUP` no serviço `searud` (só o serviço a lê; o job não). O padrão é `false`: login restrito à lista.
+
+**Ligar ou desligar**
+
+1. Em `infra/terraform.tfvars` (local, ignorado pelo git), ponha `auth_open_signup = true` para abrir, ou `auth_open_signup = false` para fechar. Apagar a linha equivale a `false`.
+2. Veja o que vai mudar:
+   ```bash
+   terraform -chdir=infra plan
+   ```
+   A **única** diferença deve ser a variável `AUTH_OPEN_SIGNUP` no ambiente do serviço `searud`. Se o plano mostrar mais do que isso, pare e entenda de onde vem antes de aplicar.
+3. Aplique:
+   ```bash
+   terraform -chdir=infra apply
+   ```
+   O `apply` cria uma **nova revisão** do Cloud Run, que reinicia a instância e derruba as conexões abertas. Não faça durante uma sessão ao vivo.
+
+**Conferir.** Com a chave ligada, cada subida do servidor registra uma linha `auth.open_signup_enabled` (severidade `WARNING`, sem e-mail):
+
+```bash
+gcloud logging read \
+  'resource.type="cloud_run_revision" AND resource.labels.service_name="searud" AND jsonPayload.message="auth.open_signup_enabled"' \
+  --project "${PROJECT}" --freshness 1d --limit 3 --format='value(timestamp)'
+```
+
+Um valor diferente de `true` e `false` no ambiente do serviço (o Terraform sempre manda um dos dois; variável vazia conta como ausente, isto é, `false`) faz o servidor **não subir**, com uma linha `Invalid configuration (invalid variables: AUTH_OPEN_SIGNUP)`: a chave nunca abre nem fecha por engano.
+
+**O que muda com a chave ligada**
+
+- O e-mail **verificado** pelo Google continua obrigatório: `unverified_email` segue barrando.
+- A lista **não é consultada**: não há mais `not_allowed`, e a pessoa que entra ganha uma linha em `users` e uma sessão como qualquer outra.
+- O resto do login é igual (sessão de 30 dias, cookie, logs só com o id do usuário).
+
+**A lista continua valendo para quando voltar.** O segredo `searud-allowed-emails` e a tabela `allowed_emails` não são tocados: ficam como estavam, e a CLI (`whitelist sync`, `list`) funciona normalmente com a chave ligada. Ao desligar, a lista volta a valer do jeito que estava.
+
+**Quem entrou durante a abertura fica.** Desligar a chave só confere a lista nos **próximos logins**: os registros em `users` e as sessões já abertas (até 30 dias) de quem não está na lista continuam valendo. O `sync --prune` não ajuda aqui, porque só encerra a sessão de quem **estava** na tabela `allowed_emails` e saiu da lista. Na S0 não há comando para encerrar essas sessões antes do prazo; se isso virar necessidade, é uma decisão nova.

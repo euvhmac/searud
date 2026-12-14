@@ -24,3 +24,8 @@ google_oauth_client_id = ""
 
 # Bootstrap: keep false until the first deploy (S0-18), then set true and apply again.
 enable_startup_probe = false
+
+# Login open to any Google account with a verified e-mail, with no whitelist (default: false).
+# Temporary switch: false = only the whitelist; true = open. After changing it, run
+# `terraform -chdir=infra plan` and `apply` (a new Cloud Run revision). See docs/runbooks/whitelist.md.
+auth_open_signup = false

@@ -106,6 +106,12 @@ variable "google_oauth_client_id" {
   }
 }
 
+variable "auth_open_signup" {
+  description = "Opens the login to any Google account with a verified e-mail, without consulting the whitelist (AUTH_OPEN_SIGNUP in the service). false keeps the login restricted to the whitelist. It is a temporary switch: the whitelist stays in the database and applies again when this goes back to false. Changing it creates a new Cloud Run revision of the service. See docs/runbooks/whitelist.md."
+  type        = bool
+  default     = false
+}
+
 # --- Switches --------------------------------------------------------------------------------
 
 variable "enable_startup_probe" {

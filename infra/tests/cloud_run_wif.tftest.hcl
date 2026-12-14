@@ -142,6 +142,16 @@ run "service_is_cheap_private_egress_and_public_url_without_slash" {
   }
 
   assert {
+    condition     = one([for e in google_cloud_run_v2_service.searud.template[0].containers[0].env : e.value if e.name == "AUTH_OPEN_SIGNUP"]) == "false"
+    error_message = "AUTH_OPEN_SIGNUP must default to the text false: the login stays restricted to the whitelist."
+  }
+
+  assert {
+    condition     = length([for e in google_cloud_run_v2_job.searud.template[0].template[0].containers[0].env : e.name if e.name == "AUTH_OPEN_SIGNUP"]) == 0
+    error_message = "The job must not receive AUTH_OPEN_SIGNUP: only the service decides who may log in."
+  }
+
+  assert {
     condition     = one([for e in google_cloud_run_v2_service.searud.template[0].containers[0].env : e.value if e.name == "DB_HOST"]) == "10.20.0.10"
     error_message = "DB_HOST must be the fixed internal IP of the database VM."
   }
@@ -154,6 +164,24 @@ run "service_is_cheap_private_egress_and_public_url_without_slash" {
   assert {
     condition     = length(google_cloud_run_v2_service.searud.template[0].containers[0].startup_probe) == 0
     error_message = "enable_startup_probe = false must leave the startup probe out (the placeholder has no /readyz)."
+  }
+}
+
+run "open_signup_switch_reaches_only_the_service_as_the_text_true" {
+  command = plan
+
+  variables {
+    auth_open_signup = true
+  }
+
+  assert {
+    condition     = one([for e in google_cloud_run_v2_service.searud.template[0].containers[0].env : e.value if e.name == "AUTH_OPEN_SIGNUP"]) == "true"
+    error_message = "auth_open_signup = true must set AUTH_OPEN_SIGNUP to exactly the text true (the app accepts nothing else)."
+  }
+
+  assert {
+    condition     = length([for e in google_cloud_run_v2_job.searud.template[0].template[0].containers[0].env : e.name if e.name == "AUTH_OPEN_SIGNUP"]) == 0
+    error_message = "The job must not receive AUTH_OPEN_SIGNUP."
   }
 }
 
