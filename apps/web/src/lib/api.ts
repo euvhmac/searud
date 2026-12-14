@@ -1,15 +1,28 @@
 import {
+  type AcceptInviteResponse,
+  AcceptInviteResponseSchema,
   ApiErrorSchema,
   type CampaignDetail,
   CampaignDetailSchema,
+  type CampaignEmailInvite,
+  CampaignEmailInviteSchema,
   type CampaignListResponse,
   CampaignListResponseSchema,
   type CreateCampaignRequest,
+  type GameSessionSummary,
+  GameSessionSummarySchema,
+  type InviteLink,
+  type InviteLinkPreview,
+  InviteLinkPreviewSchema,
+  InviteLinkSchema,
   type MeResponse,
   MeResponseSchema,
   type NotificationsResponse,
   NotificationsResponseSchema,
+  type ScheduleSessionRequest,
+  type UpdateCampaignRequest,
   type UpdatePreferencesRequest,
+  type UpdateSessionRequest,
   type UserPreferences,
   UserPreferencesSchema,
   type z,
@@ -90,6 +103,27 @@ export async function apiFetch<T>(
 }
 
 /**
+ * Fetches a JSON API endpoint and validates the response body with a shared Zod schema.
+ * Returns `null` when the server answers with HTTP 404; throws `ApiRequestError` on any other
+ * non-2xx status.
+ */
+async function apiFetchOrNull<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  init?: ApiFetchInit,
+): Promise<T | null> {
+  const response = await fetch(path, buildRequestInit(init));
+  if (response.status === 404) {
+    return null;
+  }
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  const data: unknown = await response.json();
+  return schema.parse(data);
+}
+
+/**
  * Calls an API endpoint that returns no response body (such as HTTP 204).
  * Throws `ApiRequestError` on non-2xx responses.
  */
@@ -156,4 +190,137 @@ export function createCampaign(input: CreateCampaignRequest): Promise<CampaignDe
     method: 'POST',
     body: input,
   });
+}
+
+/**
+ * `GET /api/campaigns/:campaignId`: fetches full campaign detail, or returns `null` on HTTP 404
+ * (unknown campaign or requester is not an active member).
+ */
+export function fetchCampaignDetail(campaignId: string): Promise<CampaignDetail | null> {
+  return apiFetchOrNull(`/api/campaigns/${encodeURIComponent(campaignId)}`, CampaignDetailSchema);
+}
+
+/** `PATCH /api/campaigns/:campaignId`: updates campaign name, description and/or ruleset settings. */
+export function updateCampaign(
+  campaignId: string,
+  input: UpdateCampaignRequest,
+): Promise<CampaignDetail> {
+  return apiFetch(`/api/campaigns/${encodeURIComponent(campaignId)}`, CampaignDetailSchema, {
+    method: 'PATCH',
+    body: input,
+  });
+}
+
+/** `POST /api/campaigns/:campaignId/leave`: marks the active player as having left the campaign. */
+export function leaveCampaign(campaignId: string): Promise<void> {
+  return apiFetchVoid(`/api/campaigns/${encodeURIComponent(campaignId)}/leave`, {
+    method: 'POST',
+  });
+}
+
+/** `POST /api/campaigns/:campaignId/sessions`: schedules the next `prepared` session. */
+export function scheduleSession(
+  campaignId: string,
+  input: ScheduleSessionRequest,
+): Promise<GameSessionSummary> {
+  return apiFetch(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/sessions`,
+    GameSessionSummarySchema,
+    {
+      method: 'POST',
+      body: input,
+    },
+  );
+}
+
+/** `PATCH /api/campaigns/:campaignId/sessions/:sessionId`: edits a `prepared` session or toggles entry. */
+export function updateSession(
+  campaignId: string,
+  sessionId: string,
+  input: UpdateSessionRequest,
+): Promise<GameSessionSummary> {
+  return apiFetch(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/sessions/${encodeURIComponent(sessionId)}`,
+    GameSessionSummarySchema,
+    {
+      method: 'PATCH',
+      body: input,
+    },
+  );
+}
+
+/** `POST /api/campaigns/:campaignId/invites`: sends a pending e-mail invite to a player. */
+export function sendEmailInvite(campaignId: string, email: string): Promise<CampaignEmailInvite> {
+  return apiFetch(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/invites`,
+    CampaignEmailInviteSchema,
+    {
+      method: 'POST',
+      body: { email },
+    },
+  );
+}
+
+/** `DELETE /api/campaigns/:campaignId/invites/:inviteId`: revokes a pending e-mail invite. */
+export function revokeEmailInvite(campaignId: string, inviteId: string): Promise<void> {
+  return apiFetchVoid(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/invites/${encodeURIComponent(inviteId)}`,
+    { method: 'DELETE' },
+  );
+}
+
+/** `POST /api/invites/:inviteId/accept`: accepts a pending e-mail invite for the logged-in user. */
+export function acceptEmailInvite(inviteId: string): Promise<AcceptInviteResponse> {
+  return apiFetch(
+    `/api/invites/${encodeURIComponent(inviteId)}/accept`,
+    AcceptInviteResponseSchema,
+    { method: 'POST' },
+  );
+}
+
+/** `POST /api/invites/:inviteId/decline`: declines a pending e-mail invite for the logged-in user. */
+export function declineEmailInvite(inviteId: string): Promise<void> {
+  return apiFetchVoid(`/api/invites/${encodeURIComponent(inviteId)}/decline`, {
+    method: 'POST',
+  });
+}
+
+/** `POST /api/campaigns/:campaignId/invite-link`: generates (or rotates) the shareable invite link. */
+export function createInviteLink(
+  campaignId: string,
+  expiresInDays?: number | null,
+): Promise<InviteLink> {
+  const body = expiresInDays === undefined ? {} : { expiresInDays };
+  return apiFetch(
+    `/api/campaigns/${encodeURIComponent(campaignId)}/invite-link`,
+    InviteLinkSchema,
+    {
+      method: 'POST',
+      body,
+    },
+  );
+}
+
+/** `DELETE /api/campaigns/:campaignId/invite-link`: revokes the active shareable invite link. */
+export function revokeInviteLink(campaignId: string): Promise<void> {
+  return apiFetchVoid(`/api/campaigns/${encodeURIComponent(campaignId)}/invite-link`, {
+    method: 'DELETE',
+  });
+}
+
+/**
+ * `GET /api/invite-links/:code`: loads preview details for a shareable invite link, or returns
+ * `null` on HTTP 404 (invalid or revoked link).
+ */
+export function fetchInviteLinkPreview(code: string): Promise<InviteLinkPreview | null> {
+  return apiFetchOrNull(`/api/invite-links/${encodeURIComponent(code)}`, InviteLinkPreviewSchema);
+}
+
+/** `POST /api/invite-links/:code/accept`: joins the campaign via a shareable invite link. */
+export function acceptInviteLink(code: string): Promise<AcceptInviteResponse> {
+  return apiFetch(
+    `/api/invite-links/${encodeURIComponent(code)}/accept`,
+    AcceptInviteResponseSchema,
+    { method: 'POST' },
+  );
 }

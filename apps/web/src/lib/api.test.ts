@@ -1,19 +1,36 @@
 import {
+  type CampaignDetail,
   DEFAULT_FREE_SETTINGS,
   DEFAULT_SOTDL_SETTINGS,
   DEFAULT_USER_PREFERENCES,
+  type GameSessionSummary,
+  type InviteLink,
+  type InviteLinkPreview,
 } from '@searud/shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ApiRequestError,
+  acceptEmailInvite,
+  acceptInviteLink,
   apiFetchVoid,
   createCampaign,
+  createInviteLink,
+  declineEmailInvite,
+  fetchCampaignDetail,
   fetchCampaigns,
+  fetchInviteLinkPreview,
   fetchMe,
   fetchNotifications,
   fetchPreferences,
+  leaveCampaign,
   logout,
+  revokeEmailInvite,
+  revokeInviteLink,
   savePreferences,
+  scheduleSession,
+  sendEmailInvite,
+  updateCampaign,
+  updateSession,
 } from './api';
 
 const user = {
@@ -338,6 +355,183 @@ describe('S1 API helpers (preferences, notifications and ApiRequestError)', () =
       name: 'ApiRequestError',
       status: 400,
       code: 'bad_request',
+    });
+  });
+});
+
+describe('S1-09 API helpers (campaign detail, sessions, invites and invite links)', () => {
+  const campaignId = '22222222-2222-4222-8222-222222222222';
+  const sessionId = '33333333-3333-4333-8333-333333333333';
+  const inviteId = '44444444-4444-4444-8444-444444444444';
+  const linkCode = 'AbCdEfGhIjKlMnOpQrStUv';
+
+  const sampleSession: GameSessionSummary = {
+    id: sessionId,
+    number: 1,
+    title: 'Sessão 1',
+    status: 'prepared',
+    scheduledFor: '2026-12-20T22:00:00.000Z',
+    entryOpenedAt: null,
+  };
+
+  const sampleCampaign: CampaignDetail = {
+    id: campaignId,
+    name: 'Sombras de Rûl',
+    description: 'Crônicas na fronteira.',
+    ruleset: 'sotdl',
+    rulesetSettings: { ...DEFAULT_SOTDL_SETTINGS },
+    rulesetLocked: false,
+    role: 'gm',
+    memberCount: 2,
+    nextSession: sampleSession,
+    createdAt: '2026-12-10T18:00:00.000Z',
+    members: [
+      {
+        userId: user.id,
+        displayName: 'Baldo',
+        role: 'gm',
+        joinedAt: '2026-12-10T18:00:00.000Z',
+        email: 'baldo@example.com',
+      },
+    ],
+    completedSessions: [],
+    pendingInvites: [],
+    activeInviteLink: null,
+  };
+
+  it('fetchCampaignDetail returns parsed campaign or null on 404', async () => {
+    const fetchMock = stubFetch(jsonResponse(200, sampleCampaign));
+    await expect(fetchCampaignDetail(campaignId)).resolves.toEqual(sampleCampaign);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}`);
+
+    stubFetch(jsonResponse(404, { error: 'not_found' }));
+    await expect(fetchCampaignDetail(campaignId)).resolves.toBeNull();
+
+    stubFetch(jsonResponse(500, { error: 'internal' }));
+    await expect(fetchCampaignDetail(campaignId)).rejects.toMatchObject({ status: 500 });
+  });
+
+  it('updateCampaign sends PATCH with payload and parses updated detail', async () => {
+    const updated = { ...sampleCampaign, name: 'Crônicas do Norte' };
+    const fetchMock = stubFetch(jsonResponse(200, updated));
+
+    await expect(updateCampaign(campaignId, { name: 'Crônicas do Norte' })).resolves.toEqual(
+      updated,
+    );
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`/api/campaigns/${campaignId}`);
+    expect(init?.method).toBe('PATCH');
+    expect(init?.body).toBe(JSON.stringify({ name: 'Crônicas do Norte' }));
+  });
+
+  it('leaveCampaign posts to /leave and accepts 204', async () => {
+    const fetchMock = stubFetch(new Response(null, { status: 204 }));
+    await expect(leaveCampaign(campaignId)).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`/api/campaigns/${campaignId}/leave`);
+    expect(init?.method).toBe('POST');
+  });
+
+  it('scheduleSession and updateSession send expected HTTP verbs and validate responses', async () => {
+    const postMock = stubFetch(jsonResponse(201, sampleSession));
+    await expect(
+      scheduleSession(campaignId, {
+        title: 'Sessão 1',
+        scheduledFor: '2026-12-20T22:00:00.000Z',
+      }),
+    ).resolves.toEqual(sampleSession);
+    expect(postMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/sessions`);
+    expect(postMock.mock.calls[0]?.[1]?.method).toBe('POST');
+
+    const openedSession: GameSessionSummary = {
+      ...sampleSession,
+      entryOpenedAt: '2026-12-20T21:55:00.000Z',
+    };
+    const patchMock = stubFetch(jsonResponse(200, openedSession));
+    await expect(updateSession(campaignId, sessionId, { entryOpen: true })).resolves.toEqual(
+      openedSession,
+    );
+    expect(patchMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/sessions/${sessionId}`);
+    expect(patchMock.mock.calls[0]?.[1]?.method).toBe('PATCH');
+    expect(patchMock.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ entryOpen: true }));
+  });
+
+  it('sendEmailInvite, revokeEmailInvite, acceptEmailInvite and declineEmailInvite hit expected routes', async () => {
+    const createdInvite = {
+      id: inviteId,
+      email: 'amigo@example.com',
+      status: 'pending' as const,
+      createdAt: '2026-12-14T20:00:00.000Z',
+    };
+    const sendMock = stubFetch(jsonResponse(201, createdInvite));
+    await expect(sendEmailInvite(campaignId, 'amigo@example.com')).resolves.toEqual(createdInvite);
+    expect(sendMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/invites`);
+    expect(sendMock.mock.calls[0]?.[1]?.method).toBe('POST');
+    expect(sendMock.mock.calls[0]?.[1]?.body).toBe(JSON.stringify({ email: 'amigo@example.com' }));
+
+    const revokeMock = stubFetch(new Response(null, { status: 204 }));
+    await expect(revokeEmailInvite(campaignId, inviteId)).resolves.toBeUndefined();
+    expect(revokeMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/invites/${inviteId}`);
+    expect(revokeMock.mock.calls[0]?.[1]?.method).toBe('DELETE');
+
+    const acceptMock = stubFetch(jsonResponse(200, { campaignId, rejoined: true }));
+    await expect(acceptEmailInvite(inviteId)).resolves.toEqual({ campaignId, rejoined: true });
+    expect(acceptMock.mock.calls[0]?.[0]).toBe(`/api/invites/${inviteId}/accept`);
+    expect(acceptMock.mock.calls[0]?.[1]?.method).toBe('POST');
+
+    const declineMock = stubFetch(new Response(null, { status: 204 }));
+    await expect(declineEmailInvite(inviteId)).resolves.toBeUndefined();
+    expect(declineMock.mock.calls[0]?.[0]).toBe(`/api/invites/${inviteId}/decline`);
+    expect(declineMock.mock.calls[0]?.[1]?.method).toBe('POST');
+  });
+
+  it('createInviteLink, revokeInviteLink, fetchInviteLinkPreview and acceptInviteLink work end to end', async () => {
+    const link: InviteLink = {
+      code: linkCode,
+      expiresAt: '2026-12-21T20:00:00.000Z',
+      createdAt: '2026-12-14T20:00:00.000Z',
+    };
+    const createDefaultMock = stubFetch(jsonResponse(201, link));
+    await expect(createInviteLink(campaignId)).resolves.toEqual(link);
+    expect(createDefaultMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/invite-link`);
+    expect(createDefaultMock.mock.calls[0]?.[1]?.body).toBe('{}');
+
+    const createNoExpiryMock = stubFetch(jsonResponse(201, { ...link, expiresAt: null }));
+    await expect(createInviteLink(campaignId, null)).resolves.toEqual({ ...link, expiresAt: null });
+    expect(createNoExpiryMock.mock.calls[0]?.[1]?.body).toBe(
+      JSON.stringify({ expiresInDays: null }),
+    );
+
+    const revokeMock = stubFetch(new Response(null, { status: 204 }));
+    await expect(revokeInviteLink(campaignId)).resolves.toBeUndefined();
+    expect(revokeMock.mock.calls[0]?.[0]).toBe(`/api/campaigns/${campaignId}/invite-link`);
+    expect(revokeMock.mock.calls[0]?.[1]?.method).toBe('DELETE');
+
+    const preview: InviteLinkPreview = {
+      code: linkCode,
+      campaignId,
+      campaignName: 'Sombras de Rûl',
+      ruleset: 'sotdl',
+      gmDisplayName: 'Baldo',
+      alreadyMember: false,
+      expired: false,
+    };
+    const previewMock = stubFetch(jsonResponse(200, preview));
+    await expect(fetchInviteLinkPreview(linkCode)).resolves.toEqual(preview);
+    expect(previewMock.mock.calls[0]?.[0]).toBe(`/api/invite-links/${linkCode}`);
+
+    stubFetch(jsonResponse(404, { error: 'not_found' }));
+    await expect(fetchInviteLinkPreview(linkCode)).resolves.toBeNull();
+
+    const acceptMock = stubFetch(jsonResponse(200, { campaignId, rejoined: false }));
+    await expect(acceptInviteLink(linkCode)).resolves.toEqual({ campaignId, rejoined: false });
+    expect(acceptMock.mock.calls[0]?.[0]).toBe(`/api/invite-links/${linkCode}/accept`);
+    expect(acceptMock.mock.calls[0]?.[1]?.method).toBe('POST');
+
+    stubFetch(jsonResponse(410, { error: 'invite_expired', message: 'Expired' }));
+    await expect(acceptInviteLink(linkCode)).rejects.toMatchObject({
+      status: 410,
+      code: 'invite_expired',
     });
   });
 });
