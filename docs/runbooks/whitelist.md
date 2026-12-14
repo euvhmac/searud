@@ -191,7 +191,7 @@ gcloud logging read \
   --project "${PROJECT}" --freshness 1d --limit 3 --format='value(timestamp)'
 ```
 
-Um valor diferente de `true` e `false` no ambiente do serviço (o Terraform sempre manda um dos dois) faz o servidor **não subir**, com uma linha `Invalid configuration (invalid variables: AUTH_OPEN_SIGNUP)`: a chave nunca abre nem fecha por engano.
+Um valor diferente de `true` e `false` no ambiente do serviço (o Terraform sempre manda um dos dois; variável vazia conta como ausente, isto é, `false`) faz o servidor **não subir**, com uma linha `Invalid configuration (invalid variables: AUTH_OPEN_SIGNUP)`: a chave nunca abre nem fecha por engano.
 
 **O que muda com a chave ligada**
 
