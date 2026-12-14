@@ -20,6 +20,7 @@ describe('DesignSystemPage', () => {
       'fundamentos-title',
       'componentes-title',
       'icones-title',
+      'tela-inicial-title',
       'voz-title',
       'creditos-title',
     ]);
@@ -44,6 +45,7 @@ describe('DesignSystemPage', () => {
       '#fundamentos',
       '#componentes',
       '#icones',
+      '#tela-inicial',
       '#voz',
       '#creditos',
     ]);
@@ -321,6 +323,47 @@ describe('the components and the icons', () => {
       const sizes = [...card.querySelectorAll('img')].map((image) => image.getAttribute('width'));
       expect(sizes).toEqual(['24', '32', '48']);
     }
+  });
+});
+
+describe('the Tela inicial section', () => {
+  it('links to the real title screen and shows the signed-in one only on request', () => {
+    const sockets = stubWebSocket();
+    const fetchSpy = vi.fn<typeof fetch>(async () => {
+      throw new Error('the design system page must not call the server');
+    });
+    vi.stubGlobal('fetch', fetchSpy);
+    render(<DesignSystemPage />);
+
+    const section = screen.getByRole('region', { name: 'Tela inicial' });
+    expect(within(section).getByRole('link', { name: 'página inicial' }).getAttribute('href')).toBe(
+      '/',
+    );
+    expect(section.querySelector('.title-screen')).toBeNull();
+    const toggle = within(section).getByRole('button', { name: 'Mostrar o estado logado' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+
+    const preview = section.querySelector('.title-screen');
+    expect(preview?.getAttribute('data-preview')).toBe('');
+    expect(preview?.textContent).toContain('Olá, Baldo');
+    expect(preview?.textContent).toContain('Conectado');
+    expect(preview?.textContent).toContain('Sair');
+    // A picture of the screen: nothing in it takes focus or answers a click, and the page keeps
+    // its single h1 (the preview has no heading of its own).
+    expect(preview?.closest('[inert]')).not.toBeNull();
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(
+      within(section)
+        .getByRole('button', { name: 'Esconder o estado logado' })
+        .getAttribute('aria-expanded'),
+    ).toBe('true');
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(sockets).toHaveLength(0);
+
+    fireEvent.click(within(section).getByRole('button', { name: 'Esconder o estado logado' }));
+    expect(section.querySelector('.title-screen')).toBeNull();
   });
 });
 
