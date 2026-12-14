@@ -104,7 +104,9 @@ export function RangeSlider({
           aria-valuetext={valueText ?? displayValue}
           aria-describedby={described}
           className="ui-range-slider__input"
-          onChange={(event) => onValueChange(Number(event.currentTarget.value))}
+          onChange={(event) => {
+            if (!disabled) onValueChange(Number(event.currentTarget.value));
+          }}
         />
       </div>
       {hasHint ? (

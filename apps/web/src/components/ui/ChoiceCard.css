@@ -136,10 +136,34 @@
   box-shadow: var(--shadow-inset), var(--glow-active);
 }
 
+.ui-choice-card[data-disabled] .ui-choice-card__label {
+  color: var(--text-muted);
+}
+
 .ui-choice-card__option[data-disabled] {
-  opacity: 0.55;
+  border-color: var(--surface-raised);
+  background-color: var(--surface-page);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
+}
+
+.ui-choice-card__option[data-disabled][data-selected="true"] {
+  border-color: color-mix(in srgb, var(--glow-ember) 55%, var(--surface-raised));
+  background-color: color-mix(in srgb, var(--glow-ember) 10%, var(--surface-page));
+  box-shadow: var(--shadow-inset);
+}
+
+.ui-choice-card__option[data-disabled] .ui-choice-card__title {
+  color: var(--text-muted);
+}
+
+.ui-choice-card__option[data-disabled][data-selected="true"] .ui-choice-card__title {
+  color: var(--text-body);
+}
+
+.ui-choice-card__option[data-disabled] .ui-choice-card__indicator {
+  opacity: 0.55;
 }
 
 .ui-choice-card__hint {

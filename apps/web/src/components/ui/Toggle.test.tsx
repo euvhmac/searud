@@ -33,6 +33,13 @@ describe('Toggle', () => {
     fireEvent.keyDown(sw, { key: 'Enter' });
     expect(onCheckedChange).toHaveBeenLastCalledWith(false);
     expect(onCheckedChange).toHaveBeenCalledTimes(3);
+
+    fireEvent.keyDown(sw, { key: ' ', repeat: true });
+    fireEvent.keyDown(sw, { key: 'Enter', repeat: true });
+    expect(onCheckedChange).toHaveBeenCalledTimes(3);
+
+    fireEvent.click(screen.getByText('Silenciar tudo'));
+    expect(onCheckedChange).toHaveBeenCalledTimes(4);
   });
 
   it('links optional description via aria-describedby', () => {

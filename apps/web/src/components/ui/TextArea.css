@@ -65,8 +65,15 @@
   border-color: var(--text-error);
 }
 
+.ui-text-area[data-disabled] .ui-text-area__label {
+  color: var(--text-muted);
+}
+
 .ui-text-area[data-disabled] .ui-text-area__input {
-  opacity: 0.6;
+  background-color: var(--surface-page);
+  border-color: var(--surface-raised);
+  box-shadow: none;
+  color: var(--text-muted);
   cursor: not-allowed;
   resize: none;
 }

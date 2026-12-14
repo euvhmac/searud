@@ -64,7 +64,7 @@ export function Toggle({
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     onKeyDown?.(event);
-    if (event.defaultPrevented || disabled) return;
+    if (event.defaultPrevented || disabled || event.repeat) return;
     if (event.key === ' ' || event.key === 'Enter') {
       event.preventDefault();
       onCheckedChange(!checked);

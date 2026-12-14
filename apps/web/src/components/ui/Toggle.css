@@ -93,8 +93,12 @@
   box-shadow: var(--shadow-inset), var(--glow-active);
 }
 
-.ui-toggle[data-disabled] {
-  opacity: 0.6;
+.ui-toggle[data-disabled] .ui-toggle__label {
+  color: var(--text-muted);
+}
+
+.ui-toggle[data-disabled] .ui-toggle__control {
+  opacity: 0.55;
 }
 
 .ui-toggle[data-disabled] .ui-toggle__label,

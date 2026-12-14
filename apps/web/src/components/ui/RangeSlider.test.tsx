@@ -63,6 +63,7 @@ describe('RangeSlider', () => {
 
   it('links optional hint via aria-describedby, supports disabled, and forwards ref/className/style', () => {
     const ref = createRef<HTMLInputElement>();
+    const onValueChange = vi.fn();
     const { container } = render(
       <RangeSlider
         ref={ref}
@@ -72,7 +73,7 @@ describe('RangeSlider', () => {
         disabled
         className="custom-slider"
         style={{ marginTop: 4 }}
-        onValueChange={vi.fn()}
+        onValueChange={onValueChange}
       />,
     );
 
@@ -81,6 +82,9 @@ describe('RangeSlider', () => {
     expect(slider.getAttribute('aria-describedby')).toBe(hint.id);
     expect(ref.current).toBe(slider);
     expect(ref.current?.disabled).toBe(true);
+
+    fireEvent.change(slider, { target: { value: '75' } });
+    expect(onValueChange).not.toHaveBeenCalled();
 
     const root = container.firstElementChild as HTMLElement;
     expect(root.classList.contains('custom-slider')).toBe(true);
