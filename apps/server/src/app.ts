@@ -16,6 +16,7 @@ import {
   noLiveSessions,
   registerLiveSessionsRoute,
 } from './internal/live-sessions';
+import { registerInviteRoutes } from './invites/routes';
 import type { AppLogger } from './logger';
 import { registerPreferencesRoutes } from './preferences/routes';
 import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
@@ -83,6 +84,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerMeRoute(scope, guardDeps);
       registerPreferencesRoutes(scope, guardDeps);
       registerCampaignRoutes(scope, guardDeps);
+      await registerInviteRoutes(scope, guardDeps);
     },
     { prefix: '/api' },
   );
