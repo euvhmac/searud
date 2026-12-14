@@ -112,6 +112,7 @@ Onde achar cada valor (todos os comandos são somente leitura):
 | `github_repository_id` | ID numérico do repositório | `gh api repos/euvhmac/searud --jq .id` |
 | `google_oauth_client_id` | Client ID do OAuth (não é segredo) | deixe `""` até a S0-09 criar o cliente; depois cole o valor que termina em `.apps.googleusercontent.com`, do console (Google Auth Platform, Clientes) |
 | `enable_startup_probe` | liga o probe de inicialização do Cloud Run | `false` até o primeiro deploy (S0-18); depois `true` e um novo `apply` |
+| `auth_open_signup` | abre o login a qualquer conta Google com e-mail verificado, sem consultar a lista (padrão `false`) | opcional; `true` só enquanto o dono quiser o login aberto, depois `plan` e `apply`. Veja a seção 7 de `docs/runbooks/whitelist.md` |
 
 As demais variáveis (`project_id`, `region`, `zone`, `domain_name`, `github_owner`, `github_repo`, `budget_amount_brl`, `db_deletion_protection` e `postgres_image`) têm valor padrão público em `infra/variables.tf` e não entram no arquivo. O `terraform plan` recusa valores com formato errado, como um ID de faturamento com `billingAccounts/` na frente.
 
