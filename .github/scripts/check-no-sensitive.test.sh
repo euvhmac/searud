@@ -117,7 +117,7 @@ new_case placeholders
 add_file examples.txt "a user@example.com b ana@example.org c bo@example.net d 000000-000000-000000"
 add_file accounts.txt "searud-deploy@rpg-mesa-prod.iam.gserviceaccount.com and postgres://u:p@host.docker.internal:5432/db"
 add_file lookalikes.txt "pacote@1.0 react@19.3.1 postgres://searud:searud@localhost:5432/searud uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
-add_file authors.txt "Co-Authored-By: Claude <noreply@anthropic.com> and noreply@github.com and 12345+ana@users.noreply.github.com"
+add_file authors.txt "Co-Authored-By: Bot <noreply@anthropic.com> and noreply@github.com and 12345+ana@users.noreply.github.com"
 run_guard 0
 says 'No sensitive data'
 pass

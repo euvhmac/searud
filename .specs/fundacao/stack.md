@@ -1,7 +1,7 @@
 # Stack técnica (proposta v2)
-Atualizado em: 2026-12-12 · status: **aprovada pelo usuário em 2026-12-12** (aderiu ao parecer do Fable). Região e banco: ver `grill.md`
+Atualizado em: 2026-12-12 · status: **aprovada pelo usuário em 2026-12-12** (aderiu ao parecer técnico). Região e banco: ver `grill.md`
 
-Origem: proposta do Claude (v1) revisada pelo Fable, com consulta às versões no npm em 12/12/2026. Versões marcadas com "?" não foram verificadas.
+Origem: proposta v1 revisada, com consulta às versões no npm em 12/12/2026. Versões marcadas com "?" não foram verificadas.
 
 ## Princípios técnicos que saíram da revisão
 1. **A memória do servidor é cache, nunca a verdade.** Cada evento é persistido no Postgres **antes** de ser transmitido. `UNIQUE (session_id, seq)` garante um único escritor. Ao subir, a instância se reidrata por snapshot + eventos. O Cloud Run pode matar a instância a qualquer momento (SIGTERM com ~10 s), e um deploy durante a sessão abriria duas revisões com estados diferentes.

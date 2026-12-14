@@ -20,7 +20,7 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 
 - **D12** · **IaC com Terraform** (estado remoto num bucket do GCS) · firme
 
-- **D13** · **Stack v2 aprovada** (`.specs/fundacao/stack.md`): TypeScript em tudo, pnpm workspaces, React 19 + Vite (sem Next.js), PixiJS imperativo, Fastify + WebSocket próprio, Postgres + Drizzle, openid-client, Biome, Vitest. Adesão ao parecer do Fable: memória é cache (persistir antes de transmitir), sem deploy durante sessão ao vivo, motor de regras com vocabulário fechado, RNG e visibilidade só no servidor · firme
+- **D13** · **Stack v2 aprovada** (`.specs/fundacao/stack.md`): TypeScript em tudo, pnpm workspaces, React 19 + Vite (sem Next.js), PixiJS imperativo, Fastify + WebSocket próprio, Postgres + Drizzle, openid-client, Biome, Vitest. Adesão ao parecer técnico: memória é cache (persistir antes de transmitir), sem deploy durante sessão ao vivo, motor de regras com vocabulário fechado, RNG e visibilidade só no servidor · firme
 - **D14** · **Projeto GCP `rpg-mesa-prod`** (nome de exibição "RPG Mesa") criado em 2026-12-12 na organização GCP do dono, ligado à conta de faturamento, com **alerta de orçamento de R$ 150/mês** (50%, 90%, 100% e previsão de 100%). Criados via gcloud no bootstrap; o alerta será importado no Terraform · firme
 
 - **D15** · **Opção B de infra:** tudo em `us-central1`; Postgres em Docker na VM e2-micro Always Free (a vaga era do `chatbot-db`, VM **parada** em 2026-12-12, não apagada; o chatbot é projeto antigo de portfólio e o usuário religa quando precisar). Troca consciente: ~US$ 0–3/mês e ~150 ms de latência, com o Postgres sob nossa responsabilidade (snapshots + `pg_dump` no GCS). Revoga a região São Paulo e o Cloud SQL da proposta · firme
@@ -36,7 +36,7 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D22** · **Licença MIT** no repo público · deixa claro o que vale para PRs dos amigos · firme
 - **D23** · **Spec da S0 aprovada como está** (`.specs/sprint-00/`, com as 41 decisões propostas DP-01 a DP-41); os agentes trabalham pelo `tarefas.md` e o que se mostrar excessivo é cortado na execução · firme
 - ~~**D24** · **Repositório git iniciado** na pasta do projeto em 2026-12-13, branch `main`; ainda sem remoto no GitHub · firme~~ (revogada pela D26)
-- **D25** · **Revisão independente antes do PR:** o agente executor só faz push da branch e deixa a descrição do PR num arquivo da própria worktree; um agente revisor (Opus) revisa a branch contra a tarefa e a spec e pode corrigir defeitos claros; depois disso a sessão principal (Claude) abre o PR. Com a autorização do dono ("vai seguindo sem parar", 2026-12-13), a sessão principal também faz o merge por squash dos PRs revisados e roda os `apply` previstos na spec, mostrando o `plan` antes. Cada agente usa nomes de arquivo exclusivos (o scratchpad é compartilhado) · pedido do dono · firme
+- **D25** · **Revisão independente antes do PR:** o agente executor só faz push da branch e deixa a descrição do PR num arquivo da própria worktree; um agente revisor independente revisa a branch contra a tarefa e a spec e pode corrigir defeitos claros; depois disso a sessão principal abre o PR. Com a autorização do dono ("vai seguindo sem parar", 2026-12-13), a sessão principal também faz o merge por squash dos PRs revisados e roda os `apply` previstos na spec, mostrando o `plan` antes. Cada agente usa nomes de arquivo exclusivos (o scratchpad é compartilhado) · pedido do dono · firme
 - ~~**D26** · **Remoto `euvhmac/searud` no GitHub, privado por enquanto** (revoga a D24). A D4 (repositório público) continua valendo: o repo vira público depois da revisão pré-público (R17 da S0: licença, pesquisa, imagens geradas, e-mail dos commits). Desde 2026-12-13 os commits usam o e-mail `noreply` do GitHub; os anteriores ainda têm o e-mail pessoal · firme~~ (revogada pela D27)
 - **D27** · **Repositório `euvhmac/searud` público desde 2026-12-13** (revoga a D26; cumpre a D4). Com o repo privado no plano gratuito, CodeQL, dependency review e rulesets não funcionavam. Revisão pré-público (R17) feita nos itens (a), (b) e (d): licença MIT, pesquisa sem trecho de livro, nome da org fora dos logs. ~~O item (c), termos de uso das imagens geradas, segue em aberto.~~ O item (c) foi fechado pela exploração D29. Secret scanning, push protection e alertas do Dependabot ligados. Os commits das branches usam o e-mail `noreply` do GitHub; ~~os squash merges na `main` passam a usar o mesmo e-mail a partir do PR #10 (ver Em aberto)~~ (revogado pela D29) · decisão do dono · firme
 - **D28** · **Modo automático na S0** (detalha a D25): o dono deixou a sessão principal seguir sozinha (2026-12-13): merge dos PRs revisados e os `apply` previstos na spec, sempre com o `plan` conferido antes e registrado no log. Passos que exigem a conta do dono (console do Google, e-mails reais, aceites legais) continuam com ele · pedido do dono · firme
@@ -52,9 +52,9 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?
 
 ## Estacionamento (ideias para depois)
-- Critério de "pronto" do MVP: uma sessão real de SotDL do começo ao fim no sistema, só com o Discord ao lado · sugestão do Claude
-- Log estruturado de eventos desde o início, para alimentar a IA depois · sugestão do Claude (absorvida pela D10)
-- Replay da sessão e "previously on…" gerados a partir do log de eventos · sugestão do Claude
+- Critério de "pronto" do MVP: uma sessão real de SotDL do começo ao fim no sistema, só com o Discord ao lado · sugestão
+- Log estruturado de eventos desde o início, para alimentar a IA depois · sugestão (absorvida pela D10)
+- Replay da sessão e "previously on…" gerados a partir do log de eventos · sugestão
 - Self-host com um botão para outros grupos (opção b da P2) · descartado por ora, mas o design single-tenant não impede
 
 ## Fora de escopo

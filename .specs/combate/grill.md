@@ -32,11 +32,11 @@ Como o combate funciona. A referência é o Baldur's Gate ("bem igual, mas difer
 - Fim de combate: automático (todos os inimigos fora de combate) ou o mestre encerra?
 
 ## Estacionamento (ideias para depois)
-- Barra de ações (hotbar) na parte de baixo: Atacar (arma equipada), Poderes, Itens da bolsa, Mover, Evadir, Fugir, Esconder-se. Os indicadores de recurso (ação, movimento) acendem e apagam · sugestão do Claude
-- Ao passar o mouse sobre um alvo: **chance de acerto em %** (d20 + mod + boons/banes vs Defesa), como no BG3 · sugestão do Claude
-- Transição para combate: vinheta na borda da tela, faixa "Combate!", barra de ordem dos turnos deslizando no topo e troca de música · sugestão do Claude
-- Retratos dos participantes do encontro na lateral, com Health e efeitos · sugestão do Claude
-- Texto flutuante de combate sobre o alvo: dano em números, "Crítico!", "Desvio", "Resistiu", cura em verde · sugestão do Claude
-- Dado do alvo pequeno, flutuando sobre ele (transparência), com opção do mestre de esconder · sugestão do Claude
+- Barra de ações (hotbar) na parte de baixo: Atacar (arma equipada), Poderes, Itens da bolsa, Mover, Evadir, Fugir, Esconder-se. Os indicadores de recurso (ação, movimento) acendem e apagam · sugestão
+- Ao passar o mouse sobre um alvo: **chance de acerto em %** (d20 + mod + boons/banes vs Defesa), como no BG3 · sugestão
+- Transição para combate: vinheta na borda da tela, faixa "Combate!", barra de ordem dos turnos deslizando no topo e troca de música · sugestão
+- Retratos dos participantes do encontro na lateral, com Health e efeitos · sugestão
+- Texto flutuante de combate sobre o alvo: dano em números, "Crítico!", "Desvio", "Resistiu", cura em verde · sugestão
+- Dado do alvo pequeno, flutuando sobre ele (transparência), com opção do mestre de esconder · sugestão
 
 ## Fora de escopo
