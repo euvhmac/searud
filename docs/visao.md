@@ -295,7 +295,7 @@ Perguntas sem resposta nos logs, agrupadas por tema. Nada aqui é decisão. Onde
 - **Regras de PR:** quantas aprovações exigir (fundação). O CODEOWNERS de `.github/` e `infra/` já está previsto (stack; roadmap S0).
 - **Áreas do produto além da sessão:** hub da campanha, criação de personagem, ficha e inventário, grimório, compêndio, lore e mapa-múndi, diário… quais existem? (domínio)
 - **Conteúdo para começar:** o lado do jogador precisa de conteúdo (mapa, criaturas, classes) antes de as ferramentas do mestre existirem; a proposta é uma campanha de demonstração por JSON (seed), já prevista na S3 (produto; roadmap).
-- **Licença das imagens geradas** pelos modelos de imagem (termos de uso dos provedores) para o repo público: verificar (exploração).
+- ~~**Licença das imagens geradas** pelos modelos de imagem (termos de uso dos provedores) para o repo público: verificar (exploração).~~ Liberado (exploração D29).
 - **Outros mestres:** os áudios transcritos de outros amigos mestres ainda não foram registrados nos logs (mestre).
 
 ### Motor, Regras e Conteúdo
