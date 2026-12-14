@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 // Messages of the diagnostic WebSocket channel (`GET /ws`, spec 2.9). It only proves the path
 // domain -> Cloud Run -> WebSocket and is replaced by the real session protocol in S2.

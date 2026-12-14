@@ -86,7 +86,7 @@ describe('login screen (no session)', () => {
     renderApp('/?auth_error=not_allowed');
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Este e-mail não tem acesso. Peça ao dono do servidor para liberar.',
+      'E-mail sem acesso. Peça ao dono para liberar.',
     );
   });
 
