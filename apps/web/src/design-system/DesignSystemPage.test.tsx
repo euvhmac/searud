@@ -159,6 +159,41 @@ describe('the brand and the image credits', () => {
     expect(brand.textContent).toContain('160 px');
   });
 
+  it('shows each frame of favicon.ico, 16, 32 and 48 px, and the 180 px apple touch icon', () => {
+    render(<DesignSystemPage />);
+
+    const brand = screen.getByRole('region', { name: 'Marca' });
+    expect(within(brand).getByRole('heading', { name: 'Favicon e ícone do app' })).toBeTruthy();
+    const captions = [...brand.querySelectorAll('.ds-favicon-figure figcaption')].map(
+      (caption) => caption.textContent,
+    );
+    expect(captions).toEqual([
+      'favicon.ico · 16 px',
+      'favicon.ico · 32 px',
+      'favicon.ico · 48 px',
+      'apple-touch-icon.png · 180 px',
+      '16 px a 800%',
+      '32 px a 800%',
+      '48 px a 800%',
+    ]);
+    // The frames come out of the ICO itself, one PNG each, on the dark and on the light tab.
+    const frames = [...brand.querySelectorAll<HTMLImageElement>('.ds-favicon-tab img')];
+    expect(frames).toHaveLength(12);
+    for (const frame of frames) {
+      expect(frame.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    }
+    const zoomed = [...brand.querySelectorAll<HTMLImageElement>('.ds-favicon-zoom')];
+    expect(zoomed.map((frame) => frame.getAttribute('width'))).toEqual([
+      '128',
+      '128',
+      '256',
+      '256',
+      '384',
+      '384',
+    ]);
+    expect(brand.querySelector('img[src="/apple-touch-icon.png"]')).toBeTruthy();
+  });
+
   it('credits every raw image with its model and date and links to provenance.json', () => {
     render(<DesignSystemPage />);
 
@@ -170,6 +205,15 @@ describe('the brand and the image credits', () => {
     expect(credits.textContent).toContain('botao-estados.png · Gemini, 2026-12-13');
     expect(credits.textContent).toContain('ui/button-hover.webp');
     expect(credits.textContent).toContain('brand/wordmark.webp');
+  });
+
+  it('lists the browser icons by their place in the repository, not by a relative path', () => {
+    render(<DesignSystemPage />);
+
+    const credits = screen.getByRole('region', { name: 'Créditos' });
+    expect(credits.textContent).toContain('logo-emblema-2.png · Gemini');
+    expect(credits.textContent).toContain('public/favicon.ico, public/apple-touch-icon.png');
+    expect(credits.textContent).not.toContain('../');
   });
 });
 
