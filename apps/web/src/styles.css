@@ -1,55 +1,38 @@
 /*
- * Provisional screen of the S0 (spec 2.12, DP-28): readable, with no design system. The game's
- * look arrives with I2/S1. Colors come from the art bible (docs/arte/biblia-v1.md, section 3.1)
- * so the page does not look like a generic app; system fonts only, no third-party assets.
+ * Entry of the global styles. The tokens, the fonts and the base come from styles/. The classes
+ * below are the provisional screen of the S0 (spec 2.12, DP-28), now written with the semantic
+ * tokens; I2-08 replaces them with the design system components and removes what is left unused.
  */
-:root {
-  color-scheme: dark;
-  --ink: #0e0a08;
-  --panel: #1c1919;
-  --panel-raised: #2c2721;
-  --text: #c9af98;
-  --text-muted: #ad8d70;
-  --title: #ecb165;
-  --accent: #db7431;
-  --dried-blood: #69352a;
-}
-
-* {
-  box-sizing: border-box;
-}
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
 
 body {
-  margin: 0;
   min-height: 100vh;
   /* Padding, not a margin on .shell: that margin would collapse and make the page scroll. */
   padding-top: 12vh;
-  background: var(--ink);
-  color: var(--text);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  line-height: 1.5;
 }
 
 .shell {
   width: min(26rem, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 2rem;
-  background: var(--panel);
-  border: 1px solid var(--panel-raised);
+  padding: var(--space-8);
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-raised);
 }
 
 .title {
-  margin: 0 0 1.5rem;
-  color: var(--title);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 2.25rem;
-  font-weight: 600;
+  margin: 0 0 var(--space-6);
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
   letter-spacing: 0.04em;
 }
 
 .greeting {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: var(--text-lg);
 }
 
 .muted {
@@ -57,10 +40,10 @@ body {
 }
 
 .notice {
-  margin: 0 0 1.5rem;
-  padding: 0.75rem 1rem;
-  background: var(--panel-raised);
-  border-left: 3px solid var(--dried-blood);
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent-danger);
 }
 
 .button {
@@ -69,7 +52,7 @@ body {
   border: 1px solid var(--accent);
   border-radius: 2px;
   background: var(--accent);
-  color: var(--ink);
+  color: var(--surface-page);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -77,13 +60,8 @@ body {
 }
 
 .button:hover {
-  border-color: var(--title);
-  background: var(--title);
-}
-
-.button:focus-visible {
-  outline: 2px solid var(--title);
-  outline-offset: 2px;
+  border-color: var(--text-title);
+  background: var(--text-title);
 }
 
 .button:disabled {
@@ -93,22 +71,22 @@ body {
 
 .button-quiet {
   background: transparent;
-  color: var(--text);
+  color: var(--text-body);
   border-color: var(--text-muted);
 }
 
 .button-quiet:hover {
-  background: var(--panel-raised);
-  border-color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--text-body);
 }
 
 .connection {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 1rem 0 1.5rem;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 var(--space-6);
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .connection-dot {
@@ -125,9 +103,9 @@ body {
 
 /* Small, quiet text at the foot of a screen, such as the link to the privacy policy. */
 .fine-print {
-  margin: 1.5rem 0 0;
+  margin: var(--space-6) 0 0;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .fine-print a {
@@ -135,7 +113,7 @@ body {
 }
 
 .fine-print a:hover {
-  color: var(--title);
+  color: var(--text-title);
 }
 
 /* A page of text (the privacy policy): the shell widens so lines stay readable. */
@@ -144,22 +122,22 @@ body {
 }
 
 .legal-title {
-  margin: 0 0 0.25rem;
-  color: var(--title);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.5rem;
-  font-weight: 600;
+  margin: 0 0 var(--space-1);
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
 }
 
 .legal h3 {
-  margin: 1.75rem 0 0.5rem;
-  color: var(--title);
+  margin: 1.75rem 0 var(--space-2);
+  color: var(--text-title);
   font-size: 1.05rem;
 }
 
 .legal p,
 .legal ul {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
 }
 
 .legal ul {
@@ -172,5 +150,5 @@ body {
 }
 
 .legal .button {
-  margin-top: 1rem;
+  margin-top: var(--space-4);
 }

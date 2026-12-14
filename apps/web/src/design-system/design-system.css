@@ -1,0 +1,415 @@
+/*
+ * Styles of the /design-system page only (loaded with its route, so the title screen never pays
+ * for them). Like everything else, they read the semantic tokens. The page sets --font-display
+ * and --font-serif on .ds-page when the owner picks another font, so the font-family has to be
+ * declared here again: the body resolved the old value at :root.
+ */
+
+/* The S0 shell pushes the body down 12vh; this page has no shell. */
+body:has(.ds-page) {
+  padding-top: 0;
+}
+
+.ds-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "nav"
+    "main";
+  gap: var(--space-6);
+  max-width: 84rem;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4) var(--space-16);
+  font-family: var(--font-serif);
+}
+
+@media (min-width: 64rem) {
+  .ds-page {
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-areas:
+      "header header"
+      "nav main";
+    gap: var(--space-8);
+  }
+}
+
+.ds-header {
+  grid-area: header;
+}
+
+.ds-header h1 {
+  margin: 0 0 var(--space-2);
+  color: var(--text-title);
+  font-size: var(--text-3xl);
+  line-height: 1.1;
+}
+
+.ds-header p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Before the nav links, so the order of the selectors follows their specificity. */
+.ds-section a {
+  color: var(--text-title);
+}
+
+.ds-nav {
+  grid-area: nav;
+  align-self: start;
+}
+
+.ds-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 64rem) {
+  .ds-nav {
+    position: sticky;
+    top: var(--space-6);
+  }
+
+  .ds-nav ul {
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+.ds-nav a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-body);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+}
+
+.ds-nav a:hover {
+  color: var(--text-title);
+  border-left-color: var(--accent);
+}
+
+.ds-main {
+  display: grid;
+  grid-area: main;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ds-section {
+  scroll-margin-top: var(--space-6);
+  min-width: 0;
+  padding: var(--space-6);
+  background: var(--surface-panel);
+  border: 1px solid var(--surface-raised);
+}
+
+.ds-section h2 {
+  margin: 0 0 var(--space-4);
+  color: var(--text-title);
+  font-size: var(--text-xl);
+}
+
+.ds-section h3 {
+  margin: var(--space-8) 0 var(--space-2);
+  color: var(--text-title);
+  font-size: var(--text-lg);
+}
+
+.ds-section h3:first-child {
+  margin-top: 0;
+}
+
+.ds-section h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.ds-section p {
+  margin: 0 0 var(--space-3);
+}
+
+.ds-section code {
+  color: var(--text-body);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  font-size: 0.875em;
+}
+
+.ds-muted {
+  color: var(--text-muted);
+}
+
+.ds-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ds-list + p {
+  margin-top: var(--space-4);
+}
+
+/* Tables */
+
+.ds-table-wrap {
+  overflow-x: auto;
+}
+
+.ds-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.ds-table th,
+.ds-table td {
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--surface-raised);
+}
+
+.ds-table thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ds-table tbody th {
+  font-weight: 400;
+}
+
+.ds-swatch {
+  display: block;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--text-muted);
+}
+
+.ds-pair {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--surface-raised);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.ds-rarity-name {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.ds-seal {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ds-seal[data-passes="false"] {
+  border-color: var(--text-error);
+  color: var(--text-error);
+}
+
+/* Forms and buttons of the page itself (the real components arrive with I2-05) */
+
+.ds-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.ds-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 14rem;
+}
+
+.ds-field select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--text-muted);
+  border-radius: 2px;
+  background: var(--surface-raised);
+  color: var(--text-body);
+  font: inherit;
+}
+
+.ds-button {
+  padding: var(--space-2) var(--space-6);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-title);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ds-button:hover {
+  background: var(--surface-raised);
+}
+
+.ds-notice {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent);
+}
+
+/* Typography */
+
+.ds-font-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.ds-font-card {
+  padding: var(--space-4);
+  background: var(--surface-raised);
+}
+
+.ds-font-card p {
+  margin: 0 0 var(--space-2);
+}
+
+/*
+ * Two classes, so it wins over `.ds-section h4`: in a gothic card the name is set in the gothic
+ * face, which must not drop below --text-lg. Weight 500 like .font-display: Pirata One has only
+ * 400, and asking for 600 would make the browser fake a bold.
+ */
+.ds-font-card .ds-font-name {
+  color: var(--text-title);
+  font-family: inherit;
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+/* Small text never uses the gothic face, even inside the card of a gothic candidate. */
+.ds-font-meta,
+.ds-font-note {
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+}
+
+.ds-font-title {
+  color: var(--text-title);
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+}
+
+.ds-font-accents,
+.ds-font-numbers {
+  font-size: var(--text-lg);
+}
+
+/* Spacing, shadows and motion */
+
+.ds-space-row {
+  display: grid;
+  grid-template-columns: 7rem auto 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.ds-space-bar {
+  display: block;
+  block-size: 0.75rem;
+  background: var(--accent);
+}
+
+.ds-shadow-grid {
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-6);
+}
+
+.ds-shadow-item {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ds-shadow-box {
+  display: block;
+  inline-size: 100%;
+  block-size: 4rem;
+  margin-bottom: var(--space-2);
+  background: var(--surface-raised);
+}
+
+.ds-motion-row {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.ds-motion-track {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  block-size: 1.25rem;
+  background: var(--surface-raised);
+}
+
+.ds-motion-ball {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 0;
+  inline-size: 1rem;
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform var(--ds-duration, var(--duration-base)) var(--ds-ease, var(--ease-out));
+}
+
+.ds-motion-ball[data-on="true"] {
+  transform: translateX(calc(100cqw - 1rem));
+}
+
+/* Voice and tone */
+
+.ds-rules {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+}
+
+.ds-rule {
+  counter-increment: rule;
+}
+
+.ds-rule h3::before {
+  content: counter(rule) ". ";
+}
+
+.ds-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.ds-example {
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-raised);
+  border-left: 3px solid var(--accent);
+}
+
+.ds-example[data-kind="bad"] {
+  border-left-color: var(--accent-danger);
+}
+
+.ds-example ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
