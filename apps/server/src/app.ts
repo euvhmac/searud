@@ -15,6 +15,7 @@ import {
   registerLiveSessionsRoute,
 } from './internal/live-sessions';
 import type { AppLogger } from './logger';
+import { registerPreferencesRoutes } from './preferences/routes';
 import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
 
 /**
@@ -69,6 +70,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerHealthRoutes(app, { appVersion: config.appVersion, pool: database.pool });
   await registerAuth(app, { config, database, oidc, now });
+  registerPreferencesRoutes(app, { isProduction: config.isProduction, database, now });
   registerLiveSessionsRoute(app, {
     publicUrl: config.publicUrl,
     deploySaEmail: config.deploySaEmail,

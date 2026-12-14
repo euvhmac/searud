@@ -119,8 +119,13 @@ export interface StartedLogin {
 export async function startLogin(
   testApp: TestApp,
   cookieNames: CookieNames = DEV_COOKIES,
+  options: { readonly returnTo?: string } = {},
 ): Promise<StartedLogin> {
-  const response = await request(testApp.app, { url: '/auth/login' });
+  const url =
+    options.returnTo === undefined
+      ? '/auth/login'
+      : `/auth/login?returnTo=${encodeURIComponent(options.returnTo)}`;
+  const response = await request(testApp.app, { url });
   const flowCookie = cookiePair(response, cookieNames.flow);
   if (response.statusCode !== 302 || flowCookie === undefined) {
     throw new Error(`login did not start: ${response.statusCode} ${response.body}`);
@@ -152,8 +157,9 @@ export interface LoggedIn {
 export async function logIn(
   testApp: TestApp,
   cookieNames: CookieNames = DEV_COOKIES,
+  options: { readonly returnTo?: string } = {},
 ): Promise<LoggedIn> {
-  const login = await startLogin(testApp, cookieNames);
+  const login = await startLogin(testApp, cookieNames, options);
   const response = await callback(testApp, {
     flowCookie: login.flowCookie,
     query: `code=fake-code&state=${login.state}`,

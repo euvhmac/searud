@@ -1,13 +1,14 @@
 import { timingSafeEqual } from 'node:crypto';
 import fastifyCookie from '@fastify/cookie';
 import rateLimit from '@fastify/rate-limit';
-import type { ApiError, AuthErrorCode, MeResponse } from '@searud/shared';
+import type { AuthErrorCode, MeResponse } from '@searud/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { ServerConfig } from '../config';
 import type { Database } from '../db/client';
 import { maskEmail, normalizeEmail } from '../whitelist/parse';
 import { isAllowed } from '../whitelist/repo';
 import { type AuthCookies, authCookies, FLOW_COOKIE_MAX_AGE_SECONDS } from './cookies';
+import { requireSessionUser } from './guard';
 import {
   decodePending,
   encodePending,
@@ -15,12 +16,12 @@ import {
   type OidcIdentity,
   type OidcLoginRedirect,
   type OidcPending,
+  sanitizeReturnTo,
 } from './oidc';
 import { registerOriginCheck } from './origin';
 import {
   createSession,
   deleteExpiredSessions,
-  findSessionUser,
   revokeSession,
   SESSION_TTL_SECONDS,
 } from './session';
@@ -65,7 +66,7 @@ export async function registerAuth(app: FastifyInstance, deps: AuthDeps): Promis
   // force. It carries no e-mail: it is about the server, not about a login.
   if (config.openSignup) app.log.warn('auth.open_signup_enabled');
 
-  registerMeRoute(app, deps, cookies);
+  registerMeRoute(app, deps);
 
   // Its own scope, so the rate limit covers every route under /auth and nothing else.
   await app.register(
@@ -90,16 +91,15 @@ function sameText(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-function registerMeRoute(app: FastifyInstance, deps: AuthDeps, cookies: AuthCookies): void {
+function registerMeRoute(app: FastifyInstance, deps: AuthDeps): void {
+  const guardDeps = {
+    isProduction: deps.config.isProduction,
+    database: deps.database,
+    now: deps.now,
+  };
   app.get('/api/me', async (request, reply) => {
-    reply.header('cache-control', 'no-store');
-    const token = request.cookies[cookies.sessionName];
-    const user =
-      token === undefined ? undefined : await findSessionUser(deps.database.orm, token, deps.now());
-    if (user === undefined) {
-      const body: ApiError = { error: 'unauthenticated' };
-      return reply.code(401).send(body);
-    }
+    const user = await requireSessionUser(request, reply, guardDeps);
+    if (user === undefined) return;
     const body: MeResponse = { user };
     return body;
   });
@@ -119,7 +119,12 @@ function registerLoginRoute(scope: FastifyInstance, deps: AuthDeps, cookies: Aut
       return redirectWithError(reply, 'oidc_error');
     }
 
-    reply.setCookie(cookies.flowName, encodePending(login.pending), {
+    const query = request.query as Record<string, unknown>;
+    const returnTo = sanitizeReturnTo(query.returnTo);
+    const pending: OidcPending =
+      returnTo === undefined ? login.pending : { ...login.pending, returnTo };
+
+    reply.setCookie(cookies.flowName, encodePending(pending), {
       ...cookies.attributes,
       maxAge: FLOW_COOKIE_MAX_AGE_SECONDS,
       signed: true,
@@ -246,7 +251,8 @@ function registerCallbackRoute(scope: FastifyInstance, deps: AuthDeps, cookies: 
       maxAge: SESSION_TTL_SECONDS,
     });
     request.log.info({ userId: outcome.userId }, 'auth.login');
-    return reply.redirect('/', 302);
+    const destination = sanitizeReturnTo(pending?.returnTo) ?? '/';
+    return reply.redirect(destination, 302);
   });
 }
 

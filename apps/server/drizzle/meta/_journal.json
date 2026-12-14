@@ -8,6 +8,13 @@
       "when": 1797176919281,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797279654624,
+      "tag": "0001_s1_campaigns_and_prefs",
+      "breakpoints": true
     }
   ]
 }
