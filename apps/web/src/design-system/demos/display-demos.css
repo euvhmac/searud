@@ -1,0 +1,26 @@
+/* The few rules the demos of Bar, Orb, TextField and Notification need beyond design-system.css. */
+
+.ds-value-slider {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  margin: 0 0 var(--space-4);
+}
+
+.ds-value-slider label {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.ds-value-slider input {
+  flex: 1 1 10rem;
+  max-inline-size: 24rem;
+  accent-color: var(--accent);
+}
+
+.ds-value-slider__number {
+  min-inline-size: 4ch;
+  color: var(--text-body);
+  text-align: end;
+}
