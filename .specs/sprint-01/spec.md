@@ -128,7 +128,7 @@ apps/web/src/
   routes/
     index.tsx                                    carrega notificações e passa ao menu [S1-07]
     opcoes.tsx                                   [S1-07]
-    campanhas.tsx (ou campanhas/index.tsx)       [S1-08]
+    campanhas.index.tsx (ou campanhas/index.tsx) [S1-08]
     campanhas.nova.tsx                           [S1-08]
     campanhas.$campaignId.tsx                    [S1-09]
     notificacoes.tsx                             [S1-09]
@@ -165,26 +165,28 @@ Todos os schemas usam o `z` configurado com `jitless: true`.
 ### 2.2 Campanhas e ajustes de Regras (`campaigns.ts`) — S1 DP-05
 - `RulesetSchema = z.enum(['sotdl', 'free'])`
 - `CampaignRoleSchema = z.enum(['gm', 'player'])`
-- `SotdlSettingsSchema = z.object({ startingLevel: z.number().int().min(0).max(3).default(0), useCorruption: z.boolean().default(true), useInsanity: z.boolean().default(true), startingEquipment: z.enum(['standard', 'gm_defined']).default('standard'), diagonalRule: z.enum(['one_square', 'alternating_1_2']).default('one_square') })`
-  - Nota: os ajustes refletem escolhas reais de campanha sem invadir atributos fixos das Regras (produto D6). A regra de diagonal fica como ajuste de campanha (alinhada à pendência P36; a S5 lê esse campo).
-- `FreeSettingsSchema = z.object({ allowPlayerFreeRolls: z.boolean().default(true) })`
+- `SotdlSettingsSchema = z.strictObject({ startingLevel: z.number().int().min(0).max(3), useCorruption: z.boolean(), useInsanity: z.boolean(), startingEquipment: z.enum(['standard', 'gm_defined']), diagonalRule: z.enum(['one_square', 'alternating_1_2']) })`
+  - `DEFAULT_SOTDL_SETTINGS`: `{ startingLevel: 0, useCorruption: true, useInsanity: true, startingEquipment: 'standard', diagonalRule: 'one_square' }`
+  - Nota: os ajustes refletem escolhas reais de campanha sem invadir atributos fixos das Regras (produto D6). A regra de diagonal fica como ajuste de campanha (alinhada à pendência P36; a S5 lê esse campo). Usar `z.strictObject` sem `.default()` nos campos impede que um payload cruzado (`sotdl` × `free`) passe silenciosamente ou que `z.union` converta `free` em `sotdl`.
+- `FreeSettingsSchema = z.strictObject({ allowPlayerFreeRolls: z.boolean() })`
+  - `DEFAULT_FREE_SETTINGS`: `{ allowPlayerFreeRolls: true }`
 - `CampaignRulesConfigSchema = z.discriminatedUnion('ruleset', [ z.object({ ruleset: z.literal('sotdl'), rulesetSettings: SotdlSettingsSchema }), z.object({ ruleset: z.literal('free'), rulesetSettings: FreeSettingsSchema }) ])`
 - `CreateCampaignRequestSchema`:
   - `name`: `z.string().trim().min(2).max(80)`
   - `description`: `z.string().trim().max(500).default('')`
-  - mais a união discriminada `ruleset` + `rulesetSettings`.
+  - mais a união discriminada `ruleset` + `rulesetSettings` (`CampaignRulesConfigSchema`).
 - `UpdateCampaignRequestSchema`:
   - `name`: opcional (`min(2).max(80)`)
   - `description`: opcional (`max(500)`)
-  - `rulesetSettings`: opcional (validado no servidor contra o `ruleset` atual da campanha; `ruleset` nunca muda neste endpoint — produto D7).
+  - `rulesetSettings`: `z.union([SotdlSettingsSchema, FreeSettingsSchema]).optional()` (validado no servidor contra o schema exato do `ruleset` atual da campanha; `ruleset` nunca muda neste endpoint — produto D7).
 - `CampaignMemberSchema`: `{ userId: z.uuid(), displayName: z.string(), role: CampaignRoleSchema, joinedAt: z.iso.datetime(), email?: z.email() }` (`email` incluído só quando quem pede é o mestre ou o próprio membro).
 - `CampaignSummarySchema`: `{ id: z.uuid(), name: z.string(), description: z.string(), ruleset: RulesetSchema, role: CampaignRoleSchema, memberCount: z.number().int().min(1), nextSession: GameSessionSummarySchema.nullable(), createdAt: z.iso.datetime() }`
 - `CampaignListResponseSchema`: `{ campaigns: z.array(CampaignSummarySchema) }`
-- `CampaignDetailSchema`: inclui os campos de resumo + `rulesetLocked: z.boolean()`, `rulesetSettings: z.union([SotdlSettingsSchema, FreeSettingsSchema])`, `members: z.array(CampaignMemberSchema)`, `nextSession: GameSessionSummarySchema.nullable()`, `completedSessions: z.array(GameSessionSummarySchema)`, e (somente para o mestre, `undefined` para jogador): `pendingInvites?: z.array(CampaignEmailInviteSchema)`, `activeInviteLink?: InviteLinkSchema.nullable()`.
+- `CampaignDetailSchema`: união discriminada por `ruleset` (`sotdl` → `SotdlSettingsSchema`, `free` → `FreeSettingsSchema`) combinada com os campos de resumo + `rulesetLocked: z.boolean()`, `members: z.array(CampaignMemberSchema)`, `completedSessions: z.array(GameSessionSummarySchema)`, e (somente para o mestre, `undefined` para jogador): `pendingInvites?: z.array(CampaignEmailInviteSchema)`, `activeInviteLink?: InviteLinkSchema.nullable()`.
 
 ### 2.3 Convites e notificações (`invites.ts`)
 - `InviteStatusSchema = z.enum(['pending', 'accepted', 'declined', 'revoked'])`
-- `CreateEmailInviteRequestSchema = z.object({ email: z.string().trim().email().max(254) })`
+- `CreateEmailInviteRequestSchema = z.object({ email: z.string().trim().max(254).pipe(z.email()) })`
 - `CampaignEmailInviteSchema = z.object({ id: z.uuid(), email: z.email(), status: InviteStatusSchema, createdAt: z.iso.datetime() })`
 - `NotificationInviteSchema = z.object({ id: z.uuid(), campaignId: z.uuid(), campaignName: z.string(), ruleset: RulesetSchema, gmDisplayName: z.string(), createdAt: z.iso.datetime() })`
 - `NotificationsResponseSchema = z.object({ invites: z.array(NotificationInviteSchema) })`
@@ -267,7 +269,7 @@ Migração `0001_s1_campaigns_and_prefs.sql` gerada via `drizzle-kit generate` e
 | `revoked_at` | `timestamptz` NULL | ao gerar novo link, revoga o ativo anterior |
 | `created_at` | `timestamptz` NOT NULL DEFAULT now() | |
 
-**Por que guardar `code` e não hash (S1 DP-06):** diferente do cookie de sessão, um link de convite é um código revogável que o mestre precisa consultar e copiar de novo na tela da campanha (ex.: para mandar a outro amigo no Discord). A tabela guarda apenas 1 link ativo por campanha; ao gerar um novo ou revogar, o anterior deixa de valer imediatamente.
+**Por que guardar `code` e não hash (S1 DP-06):** diferente do cookie de sessão, um link de convite é um código revogável que o mestre precisa consultar e copiar de novo na tela da campanha (ex.: para mandar a outro amigo no Discord). Um índice parcial único `campaign_invite_links_one_active_idx` em `(campaign_id) WHERE revoked_at IS NULL` garante no banco no máximo 1 link não revogado por campanha; ao gerar um novo ou revogar, o anterior deixa de valer imediatamente.
 
 ### 3.6 `game_sessions`
 | Coluna | Tipo | Regra |
@@ -301,7 +303,7 @@ Todas as rotas sob `/api/*` devolvem `Cache-Control: no-store` e corpo JSON vali
 |---|---|---|
 | `GET /api/campaigns` | `200 CampaignListResponse` | Lista só campanhas com `campaign_members.status = 'active'`, ordenadas pela próxima sessão mais próxima (ou `created_at DESC`). |
 | `POST /api/campaigns` | `201 CampaignDetail` | Em transação: cria `campaigns` (`gm_user_id = user.id`) e `campaign_members` (`role = 'gm', status = 'active'`). |
-| `GET /api/campaigns/:campaignId` | `200 CampaignDetail` | `404` se UUID inválido, campanha inexistente ou usuário não for membro `active`. Inclui `pendingInvites` e `activeInviteLink` **apenas** se `role === 'gm'`. |
+| `GET /api/campaigns/:campaignId` | `200 CampaignDetail` | `404` se UUID inválido, campanha inexistente ou usuário não for membro `active`. Inclui `pendingInvites` (`status = 'pending'`) e `activeInviteLink` (`revoked_at IS NULL` e não expirado, ou `null`) **apenas** se `role === 'gm'`. |
 | `PATCH /api/campaigns/:campaignId` | `200 CampaignDetail` | Só `gm` ativo (`403` para jogador, `404` para fora). Valida `rulesetSettings` contra o `ruleset` da campanha. |
 | `POST /api/campaigns/:campaignId/leave` | `204` | Só `player` ativo. Se for `gm`, responde `409 { error: 'gm_cannot_leave', message: '...' }`. Marca `status = 'left', left_at = now()`. |
 | `POST /api/campaigns/:campaignId/sessions` | `201 GameSessionSummary` | Só `gm` ativo. Cria a próxima sessão `prepared` (`number = max(number) + 1`, começando em `1`) com `title` e `scheduledFor`. Se já existe uma `prepared`, responde `409 { error: 'session_already_scheduled' }` (usar `PATCH`). |
@@ -378,7 +380,7 @@ Três blocos claros dentro da janela:
 1. **Cabeçalho:** nome, descrição, `Badge` das Regras, `Badge` do papel (`Mestre` / `Jogador`) e botão voltar para Minhas campanhas.
 2. **Próxima sessão (bloco principal):**
    - Regra pura em `apps/web/src/lib/session-entry.ts` (`getSessionEntryState(session, now)` — **S1 DP-11**):
-     - Sem sessão agendada → `'none'`
+     - Sem sessão agendada (ou `scheduledFor === null`) → `'none'`
      - `scheduledFor` no futuro e `entryOpenedAt === null` → `'waiting_time_and_gm'` ("Falta chegar o horário e o mestre liberar a entrada.")
      - `scheduledFor` no futuro mas `entryOpenedAt !== null` → `'waiting_time'` ("O mestre já liberou; o botão ativa no horário marcado.")
      - `scheduledFor <= now` e `entryOpenedAt === null` → `'waiting_gm'` ("Horário atingido. Aguardando o mestre liberar a entrada.")
@@ -400,7 +402,7 @@ Três blocos claros dentro da janela:
 ### 6.6 Caixa de notificações (`/notificacoes`) e Link de convite (`/convite/$code`)
 - **`/notificacoes`:** lista os convites pendentes por e-mail; cada cartão tem **Aceitar** (entra na campanha e oferece/navega para `/campanhas/$campaignId`, com aviso se foi retorno: *"Você voltou para a campanha."*) e **Recusar**. Estado vazio: *"Nenhuma notificação pendente."*
 - **`/convite/$code`:**
-  - Deslogado: `PageShell` com título "Convite de campanha", explicação curta e `<LinkButton href={/auth/login?returnTo=/convite/${code}}>Entrar com Google</LinkButton>`.
+  - Deslogado: `PageShell` com título "Convite de campanha", explicação curta e `<LinkButton href={`/auth/login?returnTo=${encodeURIComponent(`/convite/${code}`)}`}>Entrar com Google</LinkButton>`.
   - Logado: consulta `GET /api/invite-links/:code`:
     - Link inválido/revogado → aviso claro + botão para voltar ao início.
     - Link expirado → *"Este link de convite expirou. Peça um novo ao mestre."*

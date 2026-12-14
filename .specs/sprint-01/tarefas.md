@@ -111,7 +111,7 @@ S1-01 ─┬─► S1-02 ─► S1-03 ─┬─► S1-04 ───────�
   - `game-sessions.ts` + `game-sessions.test.ts`
   - `campaigns.ts` + `campaigns.test.ts`
   - `invites.ts` + `invites.test.ts`
-  - `index.ts`: exportar todos os novos schemas, constantes (`DEFAULT_USER_PREFERENCES`) e tipos.
+  - `index.ts`: exportar todos os novos schemas, constantes (`DEFAULT_USER_PREFERENCES`, `DEFAULT_SOTDL_SETTINGS`, `DEFAULT_FREE_SETTINGS`) e tipos.
 - **Pronto quando:**
   - [ ] exemplos válidos aceitos e inválidos rejeitados (incluindo limites de volume 0–100, tamanho de nome/descrição, `ruleset` × `rulesetSettings` cruzado rejeitado, e-mail inválido rejeitado, código de convite fora do tamanho rejeitado);
   - [ ] todos os módulos usam `z` de `./zod` (`jitless: true`);
@@ -151,12 +151,12 @@ S1-01 ─┬─► S1-02 ─► S1-03 ─┬─► S1-04 ───────�
 - **Objetivo:** entregar todo o ciclo de campanhas e agendamento de sessão no servidor, com isolamento estrito de autorização.
 - **Criar / alterar (`apps/server`):**
   - `src/campaigns/repo.ts`, `src/campaigns/routes.ts`, `src/campaigns/routes.int.test.ts` (e unitários onde couber).
-  - Endpoints: `GET /api/campaigns`, `POST /api/campaigns`, `GET /api/campaigns/:campaignId`, `PATCH /api/campaigns/:campaignId`, `POST /api/campaigns/:campaignId/leave`, `POST /api/campaigns/:campaignId/sessions`, `PATCH /api/campaigns/:campaignId/sessions/:sessionId`.
+  - Endpoints: `GET /api/campaigns`, `POST /api/campaigns`, `GET /api/campaigns/:campaignId` (já consultando `campaign_invites` pendentes e o link ativo não expirado em `campaign_invite_links` para `role === 'gm'`, pois ambas as tabelas já existem na S1-03), `PATCH /api/campaigns/:campaignId`, `POST /api/campaigns/:campaignId/leave`, `POST /api/campaigns/:campaignId/sessions`, `PATCH /api/campaigns/:campaignId/sessions/:sessionId`.
   - Registrar em `src/app.ts`.
 - **Pronto quando:**
   - [ ] criar campanha (`sotdl` e `free`) cria campanha + membro `gm` ativo numa transação;
   - [ ] usuário fora da campanha (ou que já saiu com `status = 'left'`) recebe `404` em `GET`/`PATCH`/`POST`;
-  - [ ] jogador ativo vê a campanha sem receber `pendingInvites`, `activeInviteLink` nem e-mail de outros membros, e recebe `403` ao tentar editar ajustes ou agendar/liberar sessão;
+  - [ ] mestre vê `pendingInvites` e `activeInviteLink` no detalhe da campanha; jogador ativo vê a campanha sem receber `pendingInvites`, `activeInviteLink` nem e-mail de outros membros, e recebe `403` ao tentar editar ajustes ou agendar/liberar sessão;
   - [ ] `POST .../leave` muda `status` para `'left'` e grava `left_at` sem apagar a linha; mestre tentando sair recebe `409`;
   - [ ] `POST .../sessions` cria a próxima sessão `prepared` (recusa `409` se já houver uma `prepared`) e `PATCH .../sessions/:id` atualiza data/hora/título e `entryOpen` (`entryOpenedAt`);
   - [ ] `pnpm check` verde com Postgres real.
@@ -174,7 +174,7 @@ S1-01 ─┬─► S1-02 ─► S1-03 ─┬─► S1-04 ───────�
   - `src/invites/repo.ts`, `src/invites/routes.ts`, `src/invites/routes.int.test.ts` (e unitários para geração/validação de código).
   - Endpoints: `GET /api/notifications`, `POST /api/campaigns/:campaignId/invites`, `DELETE /api/campaigns/:campaignId/invites/:inviteId`, `POST /api/invites/:inviteId/accept`, `POST /api/invites/:inviteId/decline`, `POST /api/campaigns/:campaignId/invite-link`, `DELETE /api/campaigns/:campaignId/invite-link`, `GET /api/invite-links/:code`, `POST /api/invite-links/:code/accept`.
   - Rate limit dedicado (`30/min` por IP) no escopo de `/api/invite-links/*`.
-  - Registrar em `src/app.ts` (e se S1-04 já estiver na `main`, conectar `pendingInvites` e `activeInviteLink` no `GET /api/campaigns/:campaignId` para o mestre — ou já deixar a query pronta em `repo` para o detalhe da campanha).
+  - Registrar em `src/app.ts`.
 - **Pronto quando:**
   - [ ] convite por e-mail normaliza caixa, impede duplicata pendente (`409`), impede convidar membro já ativo (`409`), permite reconvidar ex-membro (`left`), e mascara e-mail nos logs;
   - [ ] `GET /api/notifications` lista só convites `pending` do e-mail do usuário logado; aceitar cria ou reativa (`rejoined: true`, `left_at = null`) o registro em `campaign_members`;
