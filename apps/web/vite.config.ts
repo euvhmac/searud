@@ -14,7 +14,14 @@ const toServer = (options: ProxyOptions = {}): ProxyOptions => ({
 
 export default defineConfig({
   // The router plugin generates src/routeTree.gen.ts and must run before the React plugin.
-  plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
+  plugins: [
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true,
+      routeFileIgnorePattern: '\\.test\\.tsx?$',
+    }),
+    react(),
+  ],
   build: {
     // No asset becomes a data: URL: the server's CSP (font-src falls back to default-src 'self')
     // would block a font inlined that way (I2 spec, 1.3 and 4.5). The one exception is explicit:

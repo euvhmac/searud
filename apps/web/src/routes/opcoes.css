@@ -1,0 +1,91 @@
+/*
+ * Options screen layout (/opcoes, S1 spec 6.3 / DP-10).
+ * Semantic tokens only; single column that scales cleanly down to 360 px.
+ */
+.options-page,
+.options-page__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.options-page__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.options-page__heading {
+  margin: 0;
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.2;
+}
+
+.options-page__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.options-page__note {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.options-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.options-page__account-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.options-page__account-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid var(--surface-raised);
+}
+
+.options-page__account-row dt {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-caps: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.options-page__account-row dd {
+  margin: 0;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.options-page__account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.options-page__privacy-link {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  padding-block: var(--space-2);
+}
+
+.options-page__privacy-link:hover {
+  color: var(--text-title);
+}

@@ -1,9 +1,19 @@
 import { act, fireEvent, render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { applyGraphicsQuality } from '../../lib/preferences';
 import { stubReducedMotion } from '../../test/media';
 import { MAX_EMBERS, TitleScene } from './TitleScene';
 
 describe('TitleScene', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    delete document.documentElement.dataset.graphicsQuality;
+  });
+
+  afterEach(() => {
+    window.localStorage.clear();
+    delete document.documentElement.dataset.graphicsQuality;
+  });
   it('is decoration: hidden from assistive technology, with an image that has no text', () => {
     stubReducedMotion(false);
     const { container } = render(<TitleScene />);
@@ -67,5 +77,44 @@ describe('TitleScene', () => {
     });
 
     expect(image.getAttribute('data-loaded')).toBe('true');
+  });
+
+  it('adapts fog and embers immediately when graphics quality changes (low / medium / high)', () => {
+    stubReducedMotion(false);
+    const { container } = render(<TitleScene />);
+
+    const scene = container.querySelector('.title-scene');
+    expect(scene?.getAttribute('data-quality')).toBe('high');
+    expect(container.querySelectorAll('.title-scene__fog')).toHaveLength(2);
+    expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(14);
+
+    act(() => {
+      applyGraphicsQuality('medium');
+    });
+    expect(scene?.getAttribute('data-quality')).toBe('medium');
+    expect(container.querySelectorAll('.title-scene__fog')).toHaveLength(1);
+    expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(6);
+
+    act(() => {
+      applyGraphicsQuality('low');
+    });
+    expect(scene?.getAttribute('data-quality')).toBe('low');
+    expect(container.querySelectorAll('.title-scene__fog')).toHaveLength(0);
+    expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
+  });
+
+  it('always lets prefers-reduced-motion win over medium and high graphics quality', () => {
+    stubReducedMotion(true);
+    applyGraphicsQuality('medium');
+    const { container } = render(<TitleScene />);
+
+    expect(container.querySelector('.title-scene')?.getAttribute('data-quality')).toBe('medium');
+    expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
+
+    act(() => {
+      applyGraphicsQuality('high');
+    });
+    expect(container.querySelector('.title-scene')?.getAttribute('data-quality')).toBe('high');
+    expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
   });
 });

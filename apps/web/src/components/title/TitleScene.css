@@ -214,3 +214,13 @@
     transform: translate3d(var(--ember-drift), var(--ember-rise), 0);
   }
 }
+
+/* Low graphics quality: static scene with no camera push-in or lantern flicker (S1 spec, 7.3). */
+.title-scene[data-quality="low"] .title-scene__camera {
+  animation: none;
+  will-change: auto;
+}
+
+.title-scene[data-quality="low"] .title-scene__lantern {
+  animation: none;
+}

@@ -21,6 +21,7 @@ function jsonResponse(status: number, body: unknown): Response {
 
 const noSession = () => jsonResponse(401, { error: 'unauthenticated' });
 const loggedIn = () => jsonResponse(200, { user });
+const noNotifications = () => jsonResponse(200, { invites: [] });
 
 /** A server double: each handler answers one `METHOD /path`; anything else fails the test. */
 function stubServer(handlers: Record<string, () => Response>) {
@@ -167,22 +168,79 @@ describe('privacy policy (public page)', () => {
 });
 
 describe('greeting (with a session)', () => {
-  it('greets the user and shows the connection and the logout button', async () => {
+  it('greets the user and shows the full signed-in menu, connection and logout button', async () => {
     const sockets = stubWebSocket();
-    stubServer({ 'GET /api/me': loggedIn });
+    stubServer({
+      'GET /api/me': loggedIn,
+      'GET /api/notifications': noNotifications,
+    });
 
     renderApp();
 
     expect((await screen.findByText('Olá, Baldo')).tagName).toBe('P');
     expect(screen.getByRole('status').textContent).toBe('Conectando…');
+    expect(screen.getByRole('link', { name: 'Minhas campanhas' }).getAttribute('href')).toBe(
+      '/campanhas',
+    );
+    expect(screen.getByRole('link', { name: 'Criar campanha' }).getAttribute('href')).toBe(
+      '/campanhas/nova',
+    );
+    expect(screen.getByRole('link', { name: 'Notificações' }).getAttribute('href')).toBe(
+      '/notificacoes',
+    );
+    expect(screen.getByRole('link', { name: 'Opções' }).getAttribute('href')).toBe('/opcoes');
     expect(screen.getByRole('button', { name: 'Sair' })).toBeTruthy();
     expect(screen.queryByRole('link', { name: 'Entrar com Google' })).toBeNull();
     expect(sockets).toHaveLength(1);
   });
 
+  it('shows an ember badge on Notificações when pending invites exist', async () => {
+    stubWebSocket();
+    stubServer({
+      'GET /api/me': loggedIn,
+      'GET /api/notifications': () =>
+        jsonResponse(200, {
+          invites: [
+            {
+              id: '11111111-1111-4111-8111-111111111111',
+              campaignId: '22222222-2222-4222-8222-222222222222',
+              campaignName: 'Sombras de Rûl',
+              ruleset: 'sotdl',
+              gmDisplayName: 'Mestre',
+              createdAt: '2026-12-14T18:00:00.000Z',
+            },
+          ],
+        }),
+    });
+
+    renderApp();
+
+    const notifLink = await screen.findByRole('link', { name: /Notificações/ });
+    const badge = notifLink.querySelector('.ui-badge');
+    expect(badge?.textContent).toBe('1');
+    expect(badge?.getAttribute('data-tone')).toBe('ember');
+  });
+
+  it('still loads the signed-in title screen when /api/notifications is unavailable', async () => {
+    stubWebSocket();
+    stubServer({
+      'GET /api/me': loggedIn,
+      'GET /api/notifications': () => jsonResponse(404, { error: 'not_found' }),
+    });
+
+    renderApp();
+
+    expect(await screen.findByText('Olá, Baldo')).toBeTruthy();
+    const notifLink = screen.getByRole('link', { name: 'Notificações' });
+    expect(notifLink.querySelector('.ui-badge')).toBeNull();
+  });
+
   it('falls back to the e-mail when Google gave no name', async () => {
     stubWebSocket();
-    stubServer({ 'GET /api/me': () => jsonResponse(200, { user: { ...user, name: null } }) });
+    stubServer({
+      'GET /api/me': () => jsonResponse(200, { user: { ...user, name: null } }),
+      'GET /api/notifications': noNotifications,
+    });
 
     renderApp();
 
@@ -191,7 +249,10 @@ describe('greeting (with a session)', () => {
 
   it('ignores a stale ?auth_error once there is a session', async () => {
     stubWebSocket();
-    stubServer({ 'GET /api/me': loggedIn });
+    stubServer({
+      'GET /api/me': loggedIn,
+      'GET /api/notifications': noNotifications,
+    });
 
     renderApp('/?auth_error=not_allowed');
 
@@ -206,6 +267,7 @@ describe('logout', () => {
     let session = true;
     const requests = stubServer({
       'GET /api/me': () => (session ? loggedIn() : noSession()),
+      'GET /api/notifications': noNotifications,
       'POST /auth/logout': () => {
         session = false;
         return new Response(null, { status: 204 });
@@ -216,7 +278,12 @@ describe('logout', () => {
 
     await screen.findByRole('link', { name: 'Entrar com Google' });
 
-    expect(requests).toEqual(['GET /api/me', 'POST /auth/logout', 'GET /api/me']);
+    expect(requests).toEqual([
+      'GET /api/me',
+      'GET /api/notifications',
+      'POST /auth/logout',
+      'GET /api/me',
+    ]);
     expect(socketAt(sockets, 0).closedByClientWith).toBe(1000);
     expect(screen.queryByText('Olá, Baldo')).toBeNull();
   });
@@ -225,6 +292,7 @@ describe('logout', () => {
     stubWebSocket();
     stubServer({
       'GET /api/me': loggedIn,
+      'GET /api/notifications': noNotifications,
       'POST /auth/logout': () => jsonResponse(500, { error: 'internal' }),
     });
     renderApp();
