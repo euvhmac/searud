@@ -1,0 +1,69 @@
+/*
+ * Create Campaign screen layout (/campanhas/nova, S1 spec 6.4 / DP-05).
+ * Semantic tokens only; single column that scales cleanly down to 360 px.
+ */
+.create-campaign,
+.create-campaign__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.create-campaign__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.create-campaign__heading {
+  margin: 0;
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.2;
+}
+
+.create-campaign__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.create-campaign__lock-notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--surface-raised);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 2px;
+  background-color: var(--surface-panel);
+  color: var(--text-body);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.create-campaign__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.create-campaign__cancel {
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  padding-block: var(--space-2);
+}
+
+.create-campaign__cancel:hover {
+  color: var(--text-title);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

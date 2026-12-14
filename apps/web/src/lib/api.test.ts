@@ -1,8 +1,14 @@
-import { DEFAULT_USER_PREFERENCES } from '@searud/shared';
+import {
+  DEFAULT_FREE_SETTINGS,
+  DEFAULT_SOTDL_SETTINGS,
+  DEFAULT_USER_PREFERENCES,
+} from '@searud/shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
   ApiRequestError,
   apiFetchVoid,
+  createCampaign,
+  fetchCampaigns,
   fetchMe,
   fetchNotifications,
   fetchPreferences,
@@ -199,6 +205,139 @@ describe('S1 API helpers (preferences, notifications and ApiRequestError)', () =
     await expect(apiFetchVoid('/api/test', { method: 'DELETE' })).rejects.toMatchObject({
       status: 404,
       code: 'not_found',
+    });
+  });
+
+  it('fetches and validates active campaigns via GET /api/campaigns', async () => {
+    const payload = {
+      campaigns: [
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          name: 'Sombras no Vale',
+          description: 'Mesa semanal de exploração.',
+          ruleset: 'sotdl' as const,
+          role: 'gm' as const,
+          memberCount: 4,
+          nextSession: {
+            id: '33333333-3333-4333-8333-333333333333',
+            number: 1,
+            title: 'A Encruzilhada',
+            status: 'prepared' as const,
+            scheduledFor: '2026-12-20T22:00:00.000Z',
+            entryOpenedAt: null,
+          },
+          createdAt: '2026-12-14T18:00:00.000Z',
+        },
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          name: 'Crônicas do Porto',
+          description: '',
+          ruleset: 'free' as const,
+          role: 'player' as const,
+          memberCount: 2,
+          nextSession: null,
+          createdAt: '2026-12-10T18:00:00.000Z',
+        },
+      ],
+    };
+    const fetchMock = stubFetch(jsonResponse(200, payload));
+
+    const result = await fetchCampaigns();
+
+    expect(result).toEqual(payload);
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('/api/campaigns');
+    expect(init?.method).toBe('GET');
+    expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
+  });
+
+  it('throws when GET /api/campaigns returns an invalid contract payload', async () => {
+    stubFetch(jsonResponse(200, { campaigns: [{ id: 'not-a-uuid' }] }));
+
+    await expect(fetchCampaigns()).rejects.toThrow();
+  });
+
+  it('creates a SotDL campaign via POST /api/campaigns and returns validated detail', async () => {
+    const input = {
+      name: 'Cinzas da Torre',
+      description: 'Campanha inicial.',
+      ruleset: 'sotdl' as const,
+      rulesetSettings: { ...DEFAULT_SOTDL_SETTINGS, startingLevel: 1 },
+    };
+    const created = {
+      id: '55555555-5555-4555-8555-555555555555',
+      name: input.name,
+      description: input.description,
+      ruleset: 'sotdl' as const,
+      rulesetSettings: input.rulesetSettings,
+      rulesetLocked: false,
+      role: 'gm' as const,
+      memberCount: 1,
+      nextSession: null,
+      createdAt: '2026-12-14T19:00:00.000Z',
+      members: [
+        {
+          userId: user.id,
+          displayName: 'Baldo',
+          role: 'gm' as const,
+          joinedAt: '2026-12-14T19:00:00.000Z',
+          email: user.email,
+        },
+      ],
+      completedSessions: [],
+      pendingInvites: [],
+      activeInviteLink: null,
+    };
+    const fetchMock = stubFetch(jsonResponse(201, created));
+
+    const detail = await createCampaign(input);
+
+    expect(detail).toEqual(created);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('/api/campaigns');
+    expect(init?.method).toBe('POST');
+    expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
+    expect(init?.body).toBe(JSON.stringify(input));
+  });
+
+  it('creates a Free campaign via POST /api/campaigns and throws ApiRequestError on 400', async () => {
+    const input = {
+      name: 'Mesa Livre',
+      description: '',
+      ruleset: 'free' as const,
+      rulesetSettings: { ...DEFAULT_FREE_SETTINGS, allowPlayerFreeRolls: false },
+    };
+    const created = {
+      id: '66666666-6666-4666-8666-666666666666',
+      name: input.name,
+      description: '',
+      ruleset: 'free' as const,
+      rulesetSettings: input.rulesetSettings,
+      rulesetLocked: false,
+      role: 'gm' as const,
+      memberCount: 1,
+      nextSession: null,
+      createdAt: '2026-12-14T19:00:00.000Z',
+      members: [
+        {
+          userId: user.id,
+          displayName: 'Baldo',
+          role: 'gm' as const,
+          joinedAt: '2026-12-14T19:00:00.000Z',
+        },
+      ],
+      completedSessions: [],
+    };
+    stubFetch(jsonResponse(201, created));
+
+    await expect(createCampaign(input)).resolves.toEqual(created);
+
+    stubFetch(jsonResponse(400, { error: 'bad_request', message: 'Invalid campaign payload' }));
+    await expect(createCampaign(input)).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      status: 400,
+      code: 'bad_request',
     });
   });
 });

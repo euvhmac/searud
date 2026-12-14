@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as OpcoesRouteImport } from './routes/opcoes'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as CampanhasIndexRouteImport } from './routes/campanhas.index'
+import { Route as CampanhasNovaRouteImport } from './routes/campanhas.nova'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +36,32 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
   path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampanhasIndexRoute = CampanhasIndexRouteImport.update({
+  id: '/campanhas/',
+  path: '/campanhas/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CampanhasNovaRoute = CampanhasNovaRouteImport.update({
+  id: '/campanhas/nova',
+  path: '/campanhas/nova',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/nova': typeof CampanhasNovaRoute
+  '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/nova': typeof CampanhasNovaRoute
+  '/campanhas': typeof CampanhasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +69,34 @@ export interface FileRoutesById {
   '/design-system': typeof DesignSystemRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/nova': typeof CampanhasNovaRoute
+  '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/design-system' | '/opcoes' | '/privacidade'
+  fullPaths:
+    | '/'
+    | '/design-system'
+    | '/opcoes'
+    | '/privacidade'
+    | '/campanhas/nova'
+    | '/campanhas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/design-system' | '/opcoes' | '/privacidade'
-  id: '__root__' | '/' | '/design-system' | '/opcoes' | '/privacidade'
+  to:
+    | '/'
+    | '/design-system'
+    | '/opcoes'
+    | '/privacidade'
+    | '/campanhas/nova'
+    | '/campanhas'
+  id:
+    | '__root__'
+    | '/'
+    | '/design-system'
+    | '/opcoes'
+    | '/privacidade'
+    | '/campanhas/nova'
+    | '/campanhas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +104,8 @@ export interface RootRouteChildren {
   DesignSystemRoute: typeof DesignSystemRoute
   OpcoesRoute: typeof OpcoesRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  CampanhasNovaRoute: typeof CampanhasNovaRoute
+  CampanhasIndexRoute: typeof CampanhasIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +138,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campanhas/': {
+      id: '/campanhas/'
+      path: '/campanhas'
+      fullPath: '/campanhas/'
+      preLoaderRoute: typeof CampanhasIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/campanhas/nova': {
+      id: '/campanhas/nova'
+      path: '/campanhas/nova'
+      fullPath: '/campanhas/nova'
+      preLoaderRoute: typeof CampanhasNovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +160,8 @@ const rootRouteChildren: RootRouteChildren = {
   DesignSystemRoute: DesignSystemRoute,
   OpcoesRoute: OpcoesRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  CampanhasNovaRoute: CampanhasNovaRoute,
+  CampanhasIndexRoute: CampanhasIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
