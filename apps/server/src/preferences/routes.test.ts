@@ -5,6 +5,7 @@ import {
   UserPreferencesSchema,
 } from '@searud/shared';
 import { afterEach, describe, expect, it } from 'vitest';
+import { API_RATE_LIMIT_MAX } from '../app';
 import { generateSessionToken } from '../auth/session';
 import { createTestApp, request, type TestApp } from '../test/app';
 import { DEV_COOKIES, OWN_ORIGIN } from '../test/auth';
@@ -213,5 +214,30 @@ describe('PUT /api/preferences', () => {
       CUSTOM_PREFERENCES.graphicsQuality,
       app.clock.now().toISOString(),
     ]);
+  });
+});
+
+describe('/api rate limit', () => {
+  it('allows API_RATE_LIMIT_MAX requests per minute across /api/* and answers the next with 429', async () => {
+    const { app } = await startApp();
+    const ip = { 'x-forwarded-for': '203.0.113.50' };
+
+    expect(API_RATE_LIMIT_MAX).toBe(120);
+    for (let i = 0; i < API_RATE_LIMIT_MAX; i += 1) {
+      const url = i % 2 === 0 ? '/api/me' : '/api/preferences';
+      const response = await request(app.app, { url, headers: ip });
+      expect(response.statusCode, `${url} #${i}`).toBe(401);
+    }
+
+    const blocked = await request(app.app, { url: '/api/preferences', headers: ip });
+    expect(blocked.statusCode).toBe(429);
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
+    expect(ApiErrorSchema.parse(blocked.json()).error).toBe('too_many_requests');
+
+    const otherIp = await request(app.app, {
+      url: '/api/preferences',
+      headers: { 'x-forwarded-for': '203.0.113.51' },
+    });
+    expect(otherIp.statusCode).toBe(401);
   });
 });

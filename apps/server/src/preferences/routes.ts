@@ -10,19 +10,20 @@ import { getUserPreferences, upsertUserPreferences } from './repo';
 export type PreferencesDeps = SessionGuardDeps;
 
 /**
- * Registers `GET /api/preferences` and `PUT /api/preferences` (S1 spec 4.1).
+ * Registers `GET /preferences` and `PUT /preferences` inside the rate-limited `/api` scope
+ * (resolving to `GET /api/preferences` and `PUT /api/preferences`, S1 spec 4.1).
  * Both require a live session (`401`) and return `Cache-Control: no-store`.
  * `PUT` is also protected by the global CSRF `Origin` check (`registerOriginCheck`).
  */
-export function registerPreferencesRoutes(app: FastifyInstance, deps: PreferencesDeps): void {
-  app.get('/api/preferences', async (request, reply) => {
+export function registerPreferencesRoutes(scope: FastifyInstance, deps: PreferencesDeps): void {
+  scope.get('/preferences', async (request, reply) => {
     const user = await requireSessionUser(request, reply, deps);
     if (user === undefined) return;
     const preferences: UserPreferences = await getUserPreferences(deps.database.orm, user.id);
     return preferences;
   });
 
-  app.put('/api/preferences', async (request, reply) => {
+  scope.put('/preferences', async (request, reply) => {
     const user = await requireSessionUser(request, reply, deps);
     if (user === undefined) return;
 

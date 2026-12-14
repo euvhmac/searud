@@ -1,7 +1,9 @@
 import fastifyCookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
 import { ApiErrorSchema } from '@searud/shared';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { afterEach, describe, expect, it } from 'vitest';
+import { API_RATE_LIMIT_MAX } from '../app';
 import { DEV_COOKIES, PROD_COOKIES } from '../test/auth';
 import { type Responder, scriptedDatabase } from '../test/recording';
 import { requireSessionUser } from './guard';
@@ -25,6 +27,7 @@ async function buildGuardedApp(options: {
   const scripted = scriptedDatabase(options.respond ?? (() => []));
   const instance = Fastify();
   await instance.register(fastifyCookie, { secret: 'test-secret-0123456789-0123456789' });
+  await instance.register(rateLimit, { max: API_RATE_LIMIT_MAX, timeWindow: '1 minute' });
 
   let handlerRuns = 0;
   instance.get('/api/protected', async (request, reply) => {

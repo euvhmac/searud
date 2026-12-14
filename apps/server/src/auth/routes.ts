@@ -8,7 +8,7 @@ import type { Database } from '../db/client';
 import { maskEmail, normalizeEmail } from '../whitelist/parse';
 import { isAllowed } from '../whitelist/repo';
 import { type AuthCookies, authCookies, FLOW_COOKIE_MAX_AGE_SECONDS } from './cookies';
-import { requireSessionUser } from './guard';
+import { requireSessionUser, type SessionGuardDeps } from './guard';
 import {
   decodePending,
   encodePending,
@@ -66,8 +66,6 @@ export async function registerAuth(app: FastifyInstance, deps: AuthDeps): Promis
   // force. It carries no e-mail: it is about the server, not about a login.
   if (config.openSignup) app.log.warn('auth.open_signup_enabled');
 
-  registerMeRoute(app, deps);
-
   // Its own scope, so the rate limit covers every route under /auth and nothing else.
   await app.register(
     async (scope) => {
@@ -91,14 +89,10 @@ function sameText(a: string, b: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-function registerMeRoute(app: FastifyInstance, deps: AuthDeps): void {
-  const guardDeps = {
-    isProduction: deps.config.isProduction,
-    database: deps.database,
-    now: deps.now,
-  };
-  app.get('/api/me', async (request, reply) => {
-    const user = await requireSessionUser(request, reply, guardDeps);
+/** Registers `GET /me` inside the rate-limited `/api` scope (resolves to `GET /api/me`). */
+export function registerMeRoute(scope: FastifyInstance, deps: SessionGuardDeps): void {
+  scope.get('/me', async (request, reply) => {
+    const user = await requireSessionUser(request, reply, deps);
     if (user === undefined) return;
     const body: MeResponse = { user };
     return body;
