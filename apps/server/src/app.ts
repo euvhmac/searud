@@ -4,6 +4,7 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { JWTVerifyGetKey } from 'jose';
 import type { OidcClient } from './auth/oidc';
 import { registerAuth, registerMeRoute } from './auth/routes';
+import { registerCampaignRoutes } from './campaigns/routes';
 import type { ServerConfig } from './config';
 import type { Database } from './db/client';
 import { registerErrorHandling } from './http/errors';
@@ -81,6 +82,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       const guardDeps = { isProduction: config.isProduction, database, now };
       registerMeRoute(scope, guardDeps);
       registerPreferencesRoutes(scope, guardDeps);
+      registerCampaignRoutes(scope, guardDeps);
     },
     { prefix: '/api' },
   );
