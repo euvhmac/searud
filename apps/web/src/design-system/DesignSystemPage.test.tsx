@@ -222,14 +222,24 @@ describe('the brand and the image credits', () => {
 });
 
 describe('the components and the icons', () => {
-  it('shows the five base components, each under a heading of its own', () => {
+  it('shows each component under a heading of its own', () => {
     render(<DesignSystemPage />);
 
     const components = screen.getByRole('region', { name: 'Componentes' });
     const headings = within(components)
       .getAllByRole('heading', { level: 3 })
       .map((heading) => heading.textContent);
-    expect(headings).toEqual(['Frame', 'Panel', 'Button e LinkButton', 'Divider', 'Icon']);
+    expect(headings).toEqual([
+      'Frame',
+      'Panel',
+      'Button e LinkButton',
+      'Divider',
+      'Icon',
+      'Bar',
+      'Orb',
+      'TextField',
+      'Notification',
+    ]);
   });
 
   it('shows the frame, the panel and the buttons in three sizes, with the real components', () => {

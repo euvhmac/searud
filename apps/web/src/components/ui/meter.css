@@ -1,0 +1,47 @@
+/*
+ * What the Bar and the Orb share (I2 spec, 5.2): the color of the fill by tone and the slow pulse
+ * of the low state. The pulse is opacity only. Under prefers-reduced-motion base.css turns every
+ * animation off, so a low gauge simply stays at full opacity: `data-level` and the text still say
+ * it is low.
+ */
+.ui-bar,
+.ui-orb {
+  --ui-meter-color: var(--fill-life);
+  /* What sits on the face of the gauge: --text-body over a dark plate. The fill alone would not
+     do (--text-body over --fill-life is 2.8:1, over --fill-resource 2.3:1); over the plate it is
+     above 7:1 on both. meter.test.ts recomputes it from these tokens. */
+  --ui-meter-plate: var(--surface-overlay);
+  --ui-meter-sheen: color-mix(in srgb, var(--text-body) 16%, transparent);
+}
+
+.ui-bar[data-tone="resource"],
+.ui-orb[data-tone="resource"] {
+  --ui-meter-color: var(--fill-resource);
+}
+
+.ui-bar__value,
+.ui-orb__value {
+  background: var(--ui-meter-plate);
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@keyframes ui-meter-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.ui-bar[data-level="low"] .ui-bar__fill,
+.ui-orb[data-level="low"] .ui-orb__fill {
+  animation: ui-meter-pulse 1.6s var(--ease-in-out) infinite;
+}

@@ -1,9 +1,13 @@
 import type { ComponentType } from 'react';
+import { BarDemo } from '../demos/BarDemo';
 import { ButtonDemo } from '../demos/ButtonDemo';
 import { DividerDemo } from '../demos/DividerDemo';
 import { FrameDemo } from '../demos/FrameDemo';
 import { IconDemo } from '../demos/IconDemo';
+import { NotificationDemo } from '../demos/NotificationDemo';
+import { OrbDemo } from '../demos/OrbDemo';
 import { PanelDemo } from '../demos/PanelDemo';
+import { TextFieldDemo } from '../demos/TextFieldDemo';
 import { BackdropSwitch, type DemoProps, useBackdrop } from '../specimen';
 
 /**
@@ -16,6 +20,10 @@ const DEMOS: ReadonlyArray<{ id: string; Demo: ComponentType<DemoProps> }> = [
   { id: 'button', Demo: ButtonDemo },
   { id: 'divider', Demo: DividerDemo },
   { id: 'icon', Demo: IconDemo },
+  { id: 'bar', Demo: BarDemo },
+  { id: 'orb', Demo: OrbDemo },
+  { id: 'text-field', Demo: TextFieldDemo },
+  { id: 'notification', Demo: NotificationDemo },
 ];
 
 export function Components() {
