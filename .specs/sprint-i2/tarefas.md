@@ -1,6 +1,6 @@
 # Tarefas da I2 · Marca e design system
 
-Status: **rascunho para aprovação do dono** · Atualizado em: 2026-12-13 · Spec: `.specs/sprint-i2/spec.md` (todas as seções citadas aqui são dela)
+Status: **aprovada pelo dono em 2026-12-13** · Atualizado em: 2026-12-13 · Spec: `.specs/sprint-i2/spec.md` (todas as seções citadas aqui são dela)
 
 São **9 tarefas ordenadas**. Cada uma cabe em **um PR revisável** ou é um **passo do dono**, marcado **[dono]**. Um agente deve conseguir pegar, por exemplo, a `I2-06`, ler as seções que ela cita e executá-la sem perguntas de arquitetura: o que os logs não decidiam está na spec como **decisão proposta (DP-nn)**. Nenhuma tarefa começa antes de o dono aprovar a spec (fundação D18).
 

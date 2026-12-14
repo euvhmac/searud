@@ -1,5 +1,5 @@
 # Spec da I2 · Marca e design system
-Status: **rascunho para aprovação do dono** (fundação D18: nenhum agente executa sem spec aprovada) · Atualizado em: 2026-12-13
+Status: **aprovada pelo dono em 2026-12-13** (fundação D18: nenhum agente executa sem spec aprovada) · Atualizado em: 2026-12-13
 
 Tarefas: `.specs/sprint-i2/tarefas.md`. Fontes lidas: `AGENTS.md`, `.specs/roadmap.md` (I2), `.specs/produto/grill.md` (D10 a D12, D17, D22), `.specs/exploracao/grill.md` (D23, D24, D27, D28 e "Em aberto"), `.specs/fundacao/grill.md` (D25 a D32), `.specs/fundacao/stack.md`, `docs/arte/biblia-v1.md` (seções 3, 9, 10, 11 e 12), `docs/arte/prompts-i2/` (README e prompts 01 a 16), o `apps/web` atual e `apps/server/src/http/static.ts` e `security.ts`.
 
