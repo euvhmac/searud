@@ -1,4 +1,31 @@
+import provenance from '../../assets/provenance.json';
 import { FONTS } from '../fonts';
+
+const PROVENANCE_URL =
+  'https://github.com/euvhmac/searud/blob/main/apps/web/src/assets/provenance.json';
+
+interface RawImage {
+  readonly source: string;
+  readonly model: string;
+  readonly generatedAt: string;
+  readonly files: string[];
+}
+
+/** The raw images, one line each, with what came out of them: the single source is provenance.json. */
+const SOURCES = provenance.assets.reduce<RawImage[]>((sources, asset) => {
+  const known = sources.find((item) => item.source === asset.source);
+  if (known) {
+    known.files.push(asset.file);
+  } else {
+    sources.push({
+      source: asset.source,
+      model: asset.model,
+      generatedAt: asset.generatedAt,
+      files: [asset.file],
+    });
+  }
+  return sources;
+}, []);
 
 export function Credits() {
   return (
@@ -39,6 +66,26 @@ export function Credits() {
           </tbody>
         </table>
       </div>
+
+      <h3>Imagens</h3>
+      <p>
+        Todas as imagens do projeto foram geradas com um modelo de imagem a partir dos prompts de{' '}
+        <code>docs/arte/prompts-i2/</code>, sem alteração do texto, e passaram pelo pipeline do
+        projeto (recorte, limpeza da borda, redução e WebP). Modelo, data, prompt, hash do original
+        e parâmetros de cada arquivo estão no{' '}
+        <a href={PROVENANCE_URL} rel="noreferrer">
+          provenance.json
+        </a>
+        .
+      </p>
+      <ul className="ds-list ds-credit-images">
+        {SOURCES.map(({ source, model, generatedAt, files }) => (
+          <li key={source}>
+            <code>{source}</code> · {model}, <span className="numeric">{generatedAt}</span>
+            <span className="ds-muted"> → {files.join(', ')}</span>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

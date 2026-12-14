@@ -1,0 +1,632 @@
+{
+  "pipeline": { "tool": "tools/art/build_ui_assets.py", "pillow": "12.2.0", "numpy": "2.4.3" },
+  "assets": [
+    {
+      "file": "ui/button-normal.webp",
+      "kind": "ui",
+      "source": "botao-estados.png",
+      "sourceSha256": "cb00b74ab9caf50d91f7b1e085bc7b368ce42e59ef1496b169ad8ddeb50cb802",
+      "prompt": "docs/arte/prompts-i2/07-botao-estados.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [148, 91, 1604, 581],
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 213, "right": 1133, "top": 196, "bottom": 297 },
+          "tile": {
+            "top": { "start": 213, "length": 115, "from": 558 },
+            "bottom": { "start": 213, "length": 115, "from": 788 },
+            "left": { "start": 196, "length": 101 },
+            "right": { "start": 196, "length": 101 }
+          },
+          "bounds": [0, 0, 1456, 490]
+        },
+        "resize": { "scale": 0.2, "width": 131, "height": 98 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 39, "right": 65, "bottom": 39, "left": 43, "fill": true },
+      "notes": "Os quatro estados saem da mesma folha com a mesma grade (recorte de 1456 × 490 px e `bounds` fixa): trocar o estado não muda as medidas. Período dos rebites de 115 px no bruto. A borda esquerda e a direita são um trecho reto só (101 px, com um rebite) entre as garras, então a altura é fixa: 98 px de arquivo (49 px CSS) e só a largura varia; tamanho mínimo 66 × 49 px CSS. Os ladrilhos de cima e de baixo vêm de períodos sem a trinca em X do primeiro."
+    },
+    {
+      "file": "ui/button-hover.webp",
+      "kind": "ui",
+      "source": "botao-estados.png",
+      "sourceSha256": "cb00b74ab9caf50d91f7b1e085bc7b368ce42e59ef1496b169ad8ddeb50cb802",
+      "prompt": "docs/arte/prompts-i2/07-botao-estados.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [148, 647, 1604, 1137],
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 213, "right": 1133, "top": 196, "bottom": 297 },
+          "tile": {
+            "top": { "start": 213, "length": 115, "from": 558 },
+            "bottom": { "start": 213, "length": 115, "from": 788 },
+            "left": { "start": 196, "length": 101 },
+            "right": { "start": 196, "length": 101 }
+          },
+          "bounds": [0, 0, 1456, 490]
+        },
+        "resize": { "scale": 0.2, "width": 131, "height": 98 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 39, "right": 65, "bottom": 39, "left": 43, "fill": true },
+      "notes": "Mesma grade do botão normal; as runas dos cantos ficam acesas na arte. Entra por cima do normal com transição de opacidade (spec 5.2)."
+    },
+    {
+      "file": "ui/button-pressed.webp",
+      "kind": "ui",
+      "source": "botao-estados.png",
+      "sourceSha256": "cb00b74ab9caf50d91f7b1e085bc7b368ce42e59ef1496b169ad8ddeb50cb802",
+      "prompt": "docs/arte/prompts-i2/07-botao-estados.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [148, 1203, 1604, 1693],
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 213, "right": 1133, "top": 196, "bottom": 297 },
+          "tile": {
+            "top": { "start": 213, "length": 115, "from": 558 },
+            "bottom": { "start": 213, "length": 115, "from": 788 },
+            "left": { "start": 196, "length": 101 },
+            "right": { "start": 196, "length": 101 }
+          },
+          "bounds": [0, 0, 1456, 490]
+        },
+        "resize": { "scale": 0.2, "width": 131, "height": 98 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 39, "right": 65, "bottom": 39, "left": 43, "fill": true },
+      "notes": "Mesma grade do botão normal; arte mais escura e sem brilho nas runas."
+    },
+    {
+      "file": "ui/button-disabled.webp",
+      "kind": "ui",
+      "source": "botao-estados.png",
+      "sourceSha256": "cb00b74ab9caf50d91f7b1e085bc7b368ce42e59ef1496b169ad8ddeb50cb802",
+      "prompt": "docs/arte/prompts-i2/07-botao-estados.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [148, 1759, 1604, 2249],
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 213, "right": 1133, "top": 196, "bottom": 297 },
+          "tile": {
+            "top": { "start": 213, "length": 115, "from": 558 },
+            "bottom": { "start": 213, "length": 115, "from": 788 },
+            "left": { "start": 196, "length": 101 },
+            "right": { "start": 196, "length": 101 }
+          },
+          "bounds": [0, 0, 1456, 490]
+        },
+        "resize": { "scale": 0.2, "width": 131, "height": 98 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 39, "right": 65, "bottom": 39, "left": 43, "fill": true },
+      "notes": "Mesma grade do botão normal; miolo cinza (a mediana do próprio estado), para o rótulo desabilitado continuar legível."
+    },
+    {
+      "file": "ui/frame.webp",
+      "kind": "ui",
+      "source": "moldura-janela.png",
+      "sourceSha256": "f4d244c29a7f938dfc3417009e2d09a9e976f038baefd2e3da8bc05a21c2caa9",
+      "prompt": "docs/arte/prompts-i2/05-moldura-janela.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 481, "right": 2167, "top": 478, "bottom": 1125 },
+          "tile": {
+            "top": { "start": 481, "length": 169, "from": 650 },
+            "bottom": { "start": 481, "length": 169, "from": 1829 },
+            "left": { "start": 478, "length": 162, "from": 802 },
+            "right": { "start": 478, "length": 162, "from": 802 }
+          }
+        },
+        "resize": { "scale": 0.25, "width": 222, "height": 217 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "titleBand": { "top": 222, "bottom": 415 }
+      },
+      "slice": { "top": 97, "right": 99, "bottom": 80, "left": 81, "fill": true },
+      "notes": "Faixa de título: o vão entre o filete de cima e a faixa de ferro (linhas 222 a 415 do bruto) fica na borda de cima, que termina abaixo da faixa (linha 478); `titleBand` dá o topo e a altura desse vão em px do arquivo, para posicionar o `h2`. Período dos rebites de 169 px no bruto (162 px nas bordas laterais); o corte da direita repete a fase do da esquerda (a mesma distância até o rebite mais próximo), por isso os cantos têm larguras diferentes e `right` é maior que `left`. Cada ladrilho vem de um período sem trinca (`from`). Escala 0,25: bordas de uso de 40 a 50 px CSS; tamanho mínimo 111 × 109 px CSS.",
+      "titleBand": { "top": 33, "height": 48 }
+    },
+    {
+      "file": "ui/tooltip.webp",
+      "kind": "ui",
+      "source": "tooltip.png",
+      "sourceSha256": "aa21f664c1f1416b23e639e48241f632951a9376b77045ecd45196344a5722fb",
+      "prompt": "docs/arte/prompts-i2/09-tooltip.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 448, "right": 1192, "top": 590, "bottom": 1743 },
+          "tile": {
+            "top": { "start": 448, "length": 189, "from": 637 },
+            "bottom": { "start": 448, "length": 191, "from": 639 },
+            "left": { "start": 590, "length": 189, "from": 1165 },
+            "right": { "start": 590, "length": 189, "from": 1551 }
+          }
+        },
+        "resize": { "scale": 0.13, "width": 133, "height": 156 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "titleBand": { "top": 247, "bottom": 505 }
+      },
+      "slice": { "top": 65, "right": 61, "bottom": 66, "left": 47, "fill": true },
+      "notes": "Mesma construção da moldura, mais leve (escala 0,13). A borda de cima termina abaixo da faixa de ferro (linha 590 do bruto); `titleBand` é o vão do título, acima dela. Os rebites de cima e de baixo têm espaçamento irregular de até 3% (189 e 191 px): o ladrilho de baixo foi reamostrado para o período de cima. Tamanho mínimo 66 × 78 px CSS.",
+      "titleBand": { "top": 20, "height": 34 }
+    },
+    {
+      "file": "ui/item-slot.webp",
+      "kind": "ui",
+      "source": "slot-item.png",
+      "sourceSha256": "c8bbaa15bf06bdb096473b578f8b2a674459a3a65cb294cdabdc34b70ac55bcd",
+      "prompt": "docs/arte/prompts-i2/08-slot-item.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 527, "right": 1383, "top": 614, "bottom": 1482 },
+          "tile": {
+            "top": { "start": 527, "length": 218, "from": 745 },
+            "bottom": { "start": 527, "length": 219, "from": 746 },
+            "left": { "start": 614, "length": 217, "from": 1048 },
+            "right": { "start": 614, "length": 217, "from": 1048 }
+          }
+        },
+        "resize": { "scale": 0.09, "width": 106, "height": 105 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 45, "right": 49, "bottom": 40, "left": 37, "fill": true },
+      "notes": "Escala 0,09, para o slot de 56 a 64 px CSS caber (mínimo 53 × 53 px CSS). Os rebites de cima e de baixo variam cerca de 2% (214 px em média): o ladrilho de baixo foi reamostrado de 219 para 218 px. Bordas laterais com 217 px de período."
+    },
+    {
+      "file": "ui/bar-frame.webp",
+      "kind": "ui",
+      "source": "barra-moldura.png",
+      "sourceSha256": "fbc5555bd1ce86191e06061c4872e12da4dde9b77f8f9fa24ce98d6c5958a705",
+      "prompt": "docs/arte/prompts-i2/10-barra-vida.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 276, "right": 2305, "top": 757, "bottom": 773 },
+          "tile": {
+            "top": { "start": 276, "length": 169, "from": 445 },
+            "bottom": { "start": 276, "length": 169, "from": 445 },
+            "left": { "start": 757, "length": 16 },
+            "right": { "start": 757, "length": 16 }
+          },
+          "fill": "transparent"
+        },
+        "resize": { "scale": 0.175, "width": 122, "height": 65 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 31, "right": 58, "bottom": 31, "left": 34, "fill": false },
+      "notes": "Miolo transparente: sem `fill`, o preenchimento é um elemento por baixo. Altura fixa (65 px de arquivo, 32 px CSS): as garras dos dois cantos quase se encontram e sobra um trecho reto de 16 px do bruto, na esquerda e na direita (placa de runas), que `round` repete. Período dos rebites de 169 px, com a mesma fase em cima e embaixo. Tamanho mínimo 61 × 33 px CSS."
+    },
+    {
+      "file": "ui/orb-ring.webp",
+      "kind": "ui",
+      "source": "orbe-moldura.png",
+      "sourceSha256": "ad0cd1abcd52106871f7118615f6d0f6d2087735ae06171a860d03dcfc33a39f",
+      "prompt": "docs/arte/prompts-i2/11-orbe.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "trim": 0,
+        "resize": { "maxSide": 256, "width": 256, "height": 256 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": null,
+      "notes": "Imagem fixa e quadrada, com miolo transparente (o círculo de preenchimento entra por baixo, em CSS). Uso de 96 a 128 px CSS; o arquivo tem 256 px."
+    },
+    {
+      "file": "ui/text-field.webp",
+      "kind": "ui",
+      "source": "campo-formulario.png",
+      "sourceSha256": "e9a8d697849fea42dc0ef7a161ab62099bd8d18f401b6fc7af6c0c93b732c7a1",
+      "prompt": "docs/arte/prompts-i2/12-campo-formulario.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 350, "right": 2301, "top": 748, "bottom": 783 },
+          "tile": {
+            "top": { "start": 350, "length": 139, "from": 1325 },
+            "bottom": { "start": 350, "length": 139, "from": 768 },
+            "left": { "start": 748, "length": 35 },
+            "right": { "start": 748, "length": 35 }
+          }
+        },
+        "resize": { "scale": 0.263, "width": 167, "height": 95 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 43, "right": 74, "bottom": 43, "left": 56, "fill": true },
+      "notes": "Altura fixa de 48 px CSS (95 px de arquivo); a esquerda e a direita há um trecho reto de 35 px do bruto entre as garras (placa de runas). Período dos rebites de 139 px. Tamanho mínimo 84 × 48 px CSS."
+    },
+    {
+      "file": "ui/notification.webp",
+      "kind": "ui",
+      "source": "notificacao.png",
+      "sourceSha256": "37a95f04a8889fb664ec17b092f99d593cc82619ee068d682c0fc0f2f85748c5",
+      "prompt": "docs/arte/prompts-i2/13-notificacao.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "compact": {
+          "periods": 1,
+          "cut": { "left": 933, "right": 2205, "top": 655, "bottom": 877 },
+          "tile": {
+            "top": { "start": 933, "length": 254, "from": 1951 },
+            "bottom": { "start": 933, "length": 254, "from": 1696 },
+            "left": { "start": 655, "length": 222 },
+            "right": { "start": 655, "length": 222 }
+          }
+        },
+        "resize": { "scale": 0.2, "width": 296, "height": 156 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": { "top": 56, "right": 79, "bottom": 56, "left": 166, "fill": true },
+      "notes": "Slice assimétrico: o soquete do ícone ocupa o lado esquerdo e as garras, o direito. Altura fixa de 78 px CSS (156 de arquivo): o soquete é um círculo e vira oval se a altura mudar, então o componente usa a altura do arquivo. O interior do soquete tem cerca de 52 px CSS (cabe o Icon de 48). Período dos rebites de 254 px. Tamanho mínimo 148 × 78 px CSS."
+    },
+    {
+      "file": "ui/divider.webp",
+      "kind": "ui",
+      "source": "divisor.png",
+      "sourceSha256": "0cf462d59b5f4514cb5e395b587e08ab67fed4f50e6e891bffbefdb8340d7174",
+      "prompt": "docs/arte/prompts-i2/14-divisor.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "trim": 0,
+        "resize": { "maxSide": 768, "width": 768, "height": 45 },
+        "quality": 90,
+        "alphaQuality": 95
+      },
+      "slice": null,
+      "notes": "O divisor tem ornamento central e pontas de lança, que não se repetem: fica como imagem inteira e centrada, com largura de 384 px CSS (768 px no arquivo, o teto de `ui/`). Acima disso, as linhas podem continuar em CSS (proposta para a I2-05)."
+    },
+    {
+      "file": "ui/leather.webp",
+      "kind": "ui",
+      "source": "painel-couro.jpeg",
+      "sourceSha256": "e6f466e5f98121d8f155aa8a6fe845d62d76876c5562c156f6549abd7699f31b",
+      "prompt": "docs/arte/prompts-i2/06-painel-couro.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "tile": { "blend": 0.5 },
+        "resize": { "maxSide": 512, "width": 512, "height": 512 },
+        "quality": 85
+      },
+      "slice": null,
+      "notes": "Ladrilho de 512 px (uso de 256 px CSS). O bruto já fechava quase sem emenda; o deslocamento e a mistura (blend 0,5) deixaram a diferença entre as bordas no nível do ruído (2,35 contra 2,34 entre colunas vizinhas). Mosaico 3×3 sem linha nem repetição óbvia. Percentil 95 da luminância relativa (WCAG) do ladrilho: 0,0416 (luma 57 de 255), para ajustar o véu do Panel (I2-05)."
+    },
+    {
+      "file": "icons/gear.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [91, 155, 589, 654],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/bell.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [857, 129, 1183, 672],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/door.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [1488, 143, 1911, 683],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/books.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [2119, 211, 2643, 632],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/letter.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [82, 941, 600, 1346],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/mask.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [775, 852, 1266, 1436],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/candle.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [1491, 895, 1948, 1393],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "icons/arrow.webp",
+      "kind": "icons",
+      "source": "icones-interface.png",
+      "sourceSha256": "8db29a284d43d46495fd7a1cc9a99e1b8b3def260c4b631bec80b96901df0368",
+      "prompt": "docs/arte/prompts-i2/15-icones-interface.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": [2108, 1032, 2652, 1259],
+        "defringe": true,
+        "trim": 0,
+        "fit": { "size": 128, "margin": 4 },
+        "quality": 90,
+        "alphaQuality": 95,
+        "resize": { "width": 128, "height": 128 }
+      },
+      "slice": null,
+      "notes": "Recorte da folha do prompt 15, ajustado a 128 × 128 px com 4 px de margem. O nome é do objeto, não da função (a função muda por tela)."
+    },
+    {
+      "file": "brand/emblem.webp",
+      "kind": "brand",
+      "source": "logo-emblema-1.png",
+      "sourceSha256": "44fe9363926f4bccc3bd6630917936fa88222b032b025cde0aa77389983531a8",
+      "prompt": "docs/arte/prompts-i2/03-logo-emblema.md",
+      "promptNotes": "prompt do arquivo, sem alteração; variação escolhida entre as geradas na mesma conversa",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "trim": 8,
+        "resize": { "maxSide": 512, "width": 391, "height": 512 },
+        "quality": 85,
+        "alphaQuality": 90
+      },
+      "slice": null,
+      "notes": "Logo principal: emblema com chifres e coroa e um d20 com runa. Cortado rente ao contorno (mais 8 px); maior lado 512 px. Só sobre fundo escuro."
+    },
+    {
+      "file": "brand/emblem-hex.webp",
+      "kind": "brand",
+      "source": "logo-emblema-2.png",
+      "sourceSha256": "73ec13ad0120dfdcf14fbb80eca971fa535b58627ef555d1bc57aa75e539f1fe",
+      "prompt": "docs/arte/prompts-i2/03-logo-emblema.md",
+      "promptNotes": "prompt do arquivo, sem alteração; variação escolhida entre as geradas na mesma conversa",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "trim": 8,
+        "resize": { "maxSide": 512, "width": 442, "height": 512 },
+        "quality": 85,
+        "alphaQuality": 90
+      },
+      "slice": null,
+      "notes": "Emblema hexagonal: versão compacta e base do favicon e do ícone do app (I2-04). Cortado rente ao contorno (mais 8 px); maior lado 512 px."
+    },
+    {
+      "file": "brand/wordmark.webp",
+      "kind": "brand",
+      "source": "logo-letreiro.png",
+      "sourceSha256": "950d7b68c8bdde46943f7995a8528f327e18f00a1129e4bef262b79cc944bd9b",
+      "prompt": "docs/arte/prompts-i2/04-logo-letreiro.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "defringe": true,
+        "trim": 8,
+        "resize": { "maxSide": 1000, "width": 1000, "height": 246 },
+        "quality": 85,
+        "alphaQuality": 90
+      },
+      "slice": null,
+      "notes": "Letreiro \"SEARUD\". Maior lado 1000 px: a coluna da tela inicial chega a 448 px CSS (896 px a 2×). Largura mínima de uso: 160 px CSS."
+    },
+    {
+      "file": "scene/title-background.webp",
+      "kind": "scene",
+      "source": "tela-inicial.jpeg",
+      "sourceSha256": "ae9427bfb1aabb03e53a77edbdf67b6710425e3976bae050ff1535771c01e3d9",
+      "prompt": "docs/arte/prompts-i2/16-tela-inicial.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-13",
+      "approvedAt": "2026-12-13",
+      "processing": {
+        "crop": null,
+        "resize": { "maxSide": 1920, "width": 1920, "height": 1080 },
+        "quality": 82
+      },
+      "slice": null,
+      "notes": "Fundo da tela inicial, em 1920 × 1080. Qualidade 82: com 75 o grão do céu ficava liso demais. A separação em camadas (parallax) fica para a S1."
+    }
+  ]
+}

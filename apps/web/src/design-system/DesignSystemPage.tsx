@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import './design-system.css';
+import { Brand } from './sections/Brand';
 import { Colors } from './sections/Colors';
 import { Credits } from './sections/Credits';
 import { Foundations } from './sections/Foundations';
@@ -19,6 +20,7 @@ interface DesignSystemSection {
  * (brand, components, icons, title screen) adds its own entry here.
  */
 const SECTIONS: readonly DesignSystemSection[] = [
+  { id: 'marca', title: 'Marca', Component: Brand },
   { id: 'cores', title: 'Cores', Component: Colors },
   { id: 'raridade', title: 'Raridade', Component: Rarity },
   { id: 'tipografia', title: 'Tipografia', Component: Typography },
