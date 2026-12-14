@@ -2,8 +2,10 @@ import type { ComponentType } from 'react';
 import './design-system.css';
 import { Brand } from './sections/Brand';
 import { Colors } from './sections/Colors';
+import { Components } from './sections/Components';
 import { Credits } from './sections/Credits';
 import { Foundations } from './sections/Foundations';
+import { Icons } from './sections/Icons';
 import { Rarity } from './sections/Rarity';
 import { Typography } from './sections/Typography';
 import { Voice } from './sections/Voice';
@@ -25,6 +27,8 @@ const SECTIONS: readonly DesignSystemSection[] = [
   { id: 'raridade', title: 'Raridade', Component: Rarity },
   { id: 'tipografia', title: 'Tipografia', Component: Typography },
   { id: 'fundamentos', title: 'Espaçamento, sombras e movimento', Component: Foundations },
+  { id: 'componentes', title: 'Componentes', Component: Components },
+  { id: 'icones', title: 'Ícones', Component: Icons },
   { id: 'voz', title: 'Voz e tom', Component: Voice },
   { id: 'creditos', title: 'Créditos', Component: Credits },
 ];

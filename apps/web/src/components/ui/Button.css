@@ -1,0 +1,138 @@
+/*
+ * Button (I2 spec, 5.2 and DP-07). The four states share one grid (ui/button-*.webp, 131 x 98 px
+ * at 2x), so swapping the art never moves a pixel. The numbers are the `slice` of those entries in
+ * assets/provenance.json: change them together.
+ *
+ *   slice   39 65 39 43 (top right bottom left)  ->  borders of 19.5, 32.5, 19.5 and 21.5 CSS px
+ *   height  98 px of the file                    ->  fixed at 49 CSS px (the claws of the two
+ *                                                    corners nearly meet: only the width grows)
+ *   period  23 px of the file                    ->  11.5 CSS px: minimum width 65.5 CSS px
+ *
+ * Layers: the element draws the normal art (or the disabled one). ::before draws the hover art and
+ * ::after the pressed art, both at opacity 0 until their state, so the runes light up by a
+ * transition of opacity and all of that art is already loaded at the first hover (no flash).
+ * The disabled art is requested up front with a zero-size background below, for the same reason.
+ */
+.ui-button {
+  --ns-source: url("../../assets/ui/button-normal.webp");
+  --ns-hover: url("../../assets/ui/button-hover.webp");
+  --ns-pressed: url("../../assets/ui/button-pressed.webp");
+  --ns-disabled: url("../../assets/ui/button-disabled.webp");
+  --ns-slice: 39 65 39 43 fill;
+  --ns-top: 19.5px;
+  --ns-right: 32.5px;
+  --ns-bottom: 19.5px;
+  --ns-left: 21.5px;
+
+  position: relative;
+  /* The layers sit at z-index 0 inside the button; the label at 1. */
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  block-size: calc(49px * var(--ui-scale));
+  min-inline-size: calc(65.5px * var(--ui-scale));
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background-color: transparent;
+  /* Zero size: draws nothing, but makes the browser fetch the disabled art with the page. */
+  background-image: var(--ns-disabled);
+  background-repeat: no-repeat;
+  background-size: 0 0;
+  cursor: pointer;
+  font: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-instant) var(--ease-forge);
+}
+
+/* The label is taller than the middle row of the art (10 CSS px): it overflows the content box
+   equally up and down, which is exactly the center of the button. */
+.ui-button__label {
+  position: relative;
+  z-index: 1;
+  /* The right corner is wider than the left (spec 3.3: the cuts repeat the rivet phase), so the
+     content box is off-center by half the difference; the extra start padding puts it back. */
+  padding-inline: calc(var(--space-1) + (var(--ns-right) - var(--ns-left)) * var(--ui-scale))
+    var(--space-1);
+  color: var(--text-title);
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* A button with no label is only art, down to the minimum width. */
+.ui-button__label:empty {
+  display: none;
+}
+
+/* The two layers of art above the normal one: same box, same borders, same slice. */
+.ui-button::before,
+.ui-button::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--ns-top) * var(--ui-scale) * -1) calc(var(--ns-right) * var(--ui-scale) * -1)
+    calc(var(--ns-bottom) * var(--ui-scale) * -1) calc(var(--ns-left) * var(--ui-scale) * -1);
+  z-index: 0;
+  box-sizing: border-box;
+  border-style: solid;
+  border-color: transparent;
+  border-width: inherit;
+  border-image-slice: inherit;
+  border-image-width: 1;
+  border-image-repeat: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ui-button::before {
+  border-image-source: var(--ns-hover);
+}
+
+.ui-button::after {
+  border-image-source: var(--ns-pressed);
+}
+
+/*
+ * `data-state` forces a state so the design system page can show it on screen; the real states
+ * come from :hover, :active, :focus-visible and :disabled.
+ */
+.ui-button:focus-visible,
+.ui-button[data-state="focus"] {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: var(--glow-active);
+}
+
+/* Disabled: another art and a quieter label, still 3:1 against the gray middle of the art. */
+.ui-button:disabled {
+  --ns-source: var(--ns-disabled);
+
+  cursor: not-allowed;
+}
+
+.ui-button:disabled .ui-button__label {
+  color: var(--text-muted);
+}
+
+.ui-button:not(:disabled):hover::before,
+.ui-button[data-state="hover"]::before {
+  opacity: 1;
+}
+
+.ui-button:not(:disabled):active::after,
+.ui-button[data-state="pressed"]::after {
+  opacity: 1;
+}
+
+.ui-button:not(:disabled):active,
+.ui-button[data-state="pressed"] {
+  transform: translateY(1px);
+}

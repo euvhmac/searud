@@ -5,6 +5,19 @@
 
 :root {
   color-scheme: dark;
+
+  /*
+   * Scale of the nine-slice art (I2 spec, 3.5): the borders of Frame, Button and the other pieces
+   * are multiplied by it, so on a phone the corners do not swallow the content. See
+   * components/ui/nine-slice.css.
+   */
+  --ui-scale: 1;
+}
+
+@media (max-width: 480px) {
+  :root {
+    --ui-scale: 0.75;
+  }
 }
 
 *,

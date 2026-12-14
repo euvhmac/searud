@@ -1,0 +1,31 @@
+/*
+ * Base of the nine-slice pieces (I2 spec, section 3). One file per piece: the CSS slices it with
+ * border-image, the four corners stay fixed, the four edges repeat and the middle stretches.
+ *
+ * A piece sets five things (the numbers come from provenance.json, entry `slice`, and are written
+ * once, in the CSS of the component):
+ *   --ns-source   url() of the piece in assets/ui/
+ *   --ns-slice    "top right bottom left" of the file, in px of the file, plus `fill` when the
+ *                 middle of the art is opaque (the middle then stretches under the content)
+ *   --ns-top, --ns-right, --ns-bottom, --ns-left
+ *                 width of each border in CSS px: half the slice, because the files are saved at 2x
+ *
+ * The pipeline already rewrote each piece as corner + one period + corner (spec 3.3), so `round`
+ * repeats a whole number of periods and only nudges the scale by a few percent: the rivets stay
+ * round and no half rivet shows at a seam.
+ *
+ * Every piece also declares a minimum size (corners + one period): below it the art would break.
+ */
+
+.ui-nine-slice {
+  border-style: solid;
+  border-color: transparent;
+  border-width: calc(var(--ns-top) * var(--ui-scale)) calc(var(--ns-right) * var(--ui-scale))
+    calc(var(--ns-bottom) * var(--ui-scale)) calc(var(--ns-left) * var(--ui-scale));
+  border-image-source: var(--ns-source);
+  border-image-slice: var(--ns-slice);
+  /* 1 = the border-width itself */
+  border-image-width: 1;
+  border-image-repeat: round;
+  background-clip: padding-box;
+}

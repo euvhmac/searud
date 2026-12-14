@@ -1,0 +1,72 @@
+/*
+ * Frame: the window (I2 spec, 5.2). ui/frame.webp, 222 x 217 px at 2x. The numbers below are the
+ * `slice` and `titleBand` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice      97 99 80 81 (top right bottom left)  ->  borders of 48.5, 49.5, 40 and 40.5 CSS px
+ *   titleBand  top 33, height 48 (px of the file)   ->  16.5 and 24 CSS px, inside the top border
+ *   period     42 px of the file                    ->  21 CSS px: the middle row and column
+ *
+ * The right corner is wider than the left one (99 against 81): the right cut repeats the phase of
+ * the rivets of the left cut (art-assets runbook, section 7). The art itself is symmetric.
+ */
+.ui-frame {
+  --ns-source: url("../../assets/ui/frame.webp");
+  --ns-slice: 97 99 80 81 fill;
+  --ns-top: 48.5px;
+  --ns-right: 49.5px;
+  --ns-bottom: 40px;
+  --ns-left: 40.5px;
+  --frame-title-top: 16.5px;
+  --frame-title-height: 24px;
+  /* Distance from each outer edge to where the title may start: the wider corner, so the title
+     is centered on the whole frame and never touches a claw. */
+  --frame-title-gutter: 49.5px;
+
+  position: relative;
+  /* Corners + one period. Below this the art would break. */
+  min-inline-size: calc((var(--ns-left) + var(--ns-right) + 21px) * var(--ui-scale));
+  min-block-size: calc((var(--ns-top) + var(--ns-bottom) + 20px) * var(--ui-scale));
+  padding: var(--space-4);
+  /* Under the art (background-clip: padding-box): the same dark as its middle, so a frame whose
+     image is still loading does not flash the page color. */
+  background-color: var(--surface-window);
+  color: var(--text-body);
+}
+
+/*
+ * The title lives in the gap of the top border, between the rivet strip and the iron band. The
+ * absolute box is measured from the padding edge, so it reaches back over the border: the top by
+ * the middle of the band minus the border (a negative number), the sides by the gutter minus the
+ * border, which centers the box on the whole frame instead of on its padding box.
+ *
+ * The line box is centered on the band but never shorter than 1.3em: the band shrinks with
+ * --ui-scale and the font does not, and Pirata One needs 1.285em (ascent 1.006, descent 0.279)
+ * or `overflow: hidden` cuts the accent of a capital (Í, Á) and the tail of a g on a phone. The
+ * text sits at the same height either way: only the clip grows.
+ */
+.ui-frame__title {
+  --frame-title-line: max(calc(var(--frame-title-height) * var(--ui-scale)), 1.3em);
+  /* Middle of the band, from the padding edge (negative: it is inside the top border). */
+  --frame-title-middle: calc(
+    (var(--frame-title-top) + var(--frame-title-height) / 2 - var(--ns-top)) *
+    var(--ui-scale)
+  );
+
+  position: absolute;
+  inset-block-start: calc(var(--frame-title-middle) - var(--frame-title-line) / 2);
+  inset-inline: calc((var(--frame-title-gutter) - var(--ns-left)) * var(--ui-scale))
+    calc((var(--frame-title-gutter) - var(--ns-right)) * var(--ui-scale));
+  block-size: var(--frame-title-line);
+  margin: 0;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: var(--frame-title-line);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
