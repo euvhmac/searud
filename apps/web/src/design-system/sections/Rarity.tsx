@@ -1,18 +1,17 @@
+import { RARITIES, type RarityId } from '../../lib/rarity';
+import { RaritySamples } from '../demos/RaritySamples';
 import { Ratio, Swatch } from '../parts';
 import { ratioBetween, tokenValue } from '../tokens-data';
 
-const RARITIES = [
-  { id: 'common', label: 'Comum', note: 'cinza quente, o mais neutro' },
-  { id: 'uncommon', label: 'Incomum', note: 'verde de musgo e bile' },
-  { id: 'rare', label: 'Raro', note: 'azul-aço' },
-  { id: 'epic', label: 'Épico', note: 'roxo de ameixa machucada' },
-  {
-    id: 'legendary',
-    label: 'Lendário',
-    note: 'ouro velho; conferir que não se confunde com a chama',
-  },
-  { id: 'mythic', label: 'Mítico', note: 'carmesim' },
-] as const;
+/** The notes of the art bible (3.3) on each color. */
+const NOTES: Record<RarityId, string> = {
+  common: 'cinza quente, o mais neutro',
+  uncommon: 'verde de musgo e bile',
+  rare: 'azul-aço',
+  epic: 'roxo de ameixa machucada',
+  legendary: 'ouro velho; conferir que não se confunde com a chama',
+  mythic: 'carmesim',
+};
 
 export function Rarity() {
   return (
@@ -20,7 +19,7 @@ export function Rarity() {
       <p>
         A raridade tem seis níveis e a cor dela vive só na interface: no nome, na borda do slot e no
         tooltip, nunca na arte do objeto (domínio D17 e D18). A cor nunca é o único sinal: o nome da
-        raridade sempre aparece por extenso.
+        raridade sempre aparece por extenso e o slot cheio mostra de 0 a 5 losangos.
       </p>
       <div className="ds-table-wrap">
         <table className="ds-table">
@@ -37,7 +36,7 @@ export function Rarity() {
           </thead>
           <tbody>
             {RARITIES.map((rarity) => {
-              const token = `--rarity-${rarity.id}`;
+              const token = rarity.token;
               return (
                 <tr key={rarity.id}>
                   <td>
@@ -48,7 +47,7 @@ export function Rarity() {
                       {rarity.label}
                     </span>
                     <br />
-                    <span className="ds-muted">{rarity.note}</span>
+                    <span className="ds-muted">{NOTES[rarity.id]}</span>
                   </th>
                   <td>
                     <code>{token}</code>
@@ -68,6 +67,7 @@ export function Rarity() {
           </tbody>
         </table>
       </div>
+      <RaritySamples />
     </>
   );
 }

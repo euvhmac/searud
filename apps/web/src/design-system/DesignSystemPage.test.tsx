@@ -76,7 +76,8 @@ describe('DesignSystemPage', () => {
   it('lists the six rarities with their contrast', () => {
     render(<DesignSystemPage />);
 
-    const rarity = screen.getByRole('region', { name: 'Raridade' });
+    // The table of the colors: the slots and tooltips below it write the same names.
+    const rarity = within(screen.getByRole('region', { name: 'Raridade' })).getByRole('table');
     for (const label of ['Comum', 'Incomum', 'Raro', 'Épico', 'Lendário', 'Mítico']) {
       expect(within(rarity).getByText(label)).toBeTruthy();
     }
@@ -239,6 +240,9 @@ describe('the components and the icons', () => {
       'Orb',
       'TextField',
       'Notification',
+      'Tooltip',
+      'ItemSlot',
+      'Modal',
     ]);
   });
 
