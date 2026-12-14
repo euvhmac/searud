@@ -1,0 +1,145 @@
+/*
+ * Notification (I2 spec, 5.2 and risk R13). ui/notification.webp, 296 x 156 px at 2x. The numbers
+ * below are the `slice` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice   56 79 56 166 (top right bottom left)  ->  borders of 28, 39.5, 28 and 83 CSS px
+ *   height  156 px of the file                    ->  fixed at 78 CSS px: the socket is a circle
+ *                                                     and would turn into an oval at any other
+ *   period  51 px of the file                     ->  25.5 CSS px: minimum width 148 CSS px
+ *
+ * The slice is asymmetric on purpose: the socket takes the left side (a corner of 83 CSS px that
+ * holds a circle 51 across) and the claws take the right one. The measures below, in CSS px from
+ * the edges of the box, were taken on the file: the center of the socket is at 39.5 from the left
+ * and 38.75 from the top; the dark panel starts 68.5 from the left, 13.5 from the right, and 20
+ * from the top and from the bottom (38 CSS px high).
+ */
+.ui-notification {
+  --ns-source: url("../../assets/ui/notification.webp");
+  --ns-slice: 56 79 56 166 fill;
+  --ns-top: 28px;
+  --ns-right: 39.5px;
+  --ns-bottom: 28px;
+  --ns-left: 83px;
+  /* Never scaled down on a phone, unlike the other pieces (I2 DP-08): what the scale protects is
+     the content, and here it would shrink the panel (38 to 28.5 CSS px) while the text does not
+     shrink, so two lines would no longer fit. The art is 78 px high and 148 wide at the least:
+     it fits a 320 px screen. */
+  --ui-scale: 1;
+
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  /* The art is 78 CSS px high and never any other height. */
+  block-size: calc(78px * var(--ui-scale));
+  /* Corners + one period. Below this the art would break. */
+  min-inline-size: calc(148px * var(--ui-scale));
+  margin: 0;
+  /* Under the art (background-clip: padding-box), for the instant before the image arrives. */
+  background-color: var(--surface-window);
+  color: var(--text-body);
+  animation: ui-notification-in var(--duration-base) var(--ease-out) both;
+}
+
+/* In with a short slide and a fade; base.css turns it off under prefers-reduced-motion. */
+@keyframes ui-notification-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The icon sits in the middle of the socket, 40 CSS px in a hole of 44 to 51. */
+.ui-notification__icon {
+  position: absolute;
+  inset-block-start: calc((38.75px - 20px - var(--ns-top)) * var(--ui-scale));
+  inset-inline-start: calc((39.5px - 20px - var(--ns-left)) * var(--ui-scale));
+  inline-size: calc(40px * var(--ui-scale));
+  block-size: calc(40px * var(--ui-scale));
+}
+
+/*
+ * The dark panel is the body: it starts 84 from the left (a little inside the panel, clear of the
+ * spikes of the socket) and ends 6 before the right wall. The offsets are measured from the padding edge, so
+ * they reach back over the border: (distance from the edge of the box - border) is negative.
+ */
+.ui-notification__body {
+  position: absolute;
+  inset-block: calc((20px - var(--ns-top)) * var(--ui-scale));
+  inset-inline-start: calc((84px - var(--ns-left)) * var(--ui-scale));
+  inset-inline-end: calc((19.5px - var(--ns-right)) * var(--ui-scale));
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/*
+ * Two lines and an ellipsis, like the art asks. The line box is 1.15em, so two lines are 2.3em:
+ * 32 CSS px, inside the 38 of the panel. The body centers it.
+ */
+.ui-notification__text {
+  display: -webkit-box;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-sm);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.ui-notification__close {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--surface-raised);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+
+.ui-notification__close:hover {
+  background: var(--surface-raised);
+  color: var(--text-title);
+}
+
+/*
+ * The error: a red ring just inside the dark panel, over the art, the same way the text field
+ * does it (corners cut at 45 degrees, to run between the claws). The message keeps --text-body:
+ * --text-error over the panel is 4.7:1, a thin margin for text, and the ring plus the role
+ * already say it is an error.
+ */
+.ui-notification[data-tone="error"]::after {
+  --ui-notification-cut: 6px;
+
+  content: "";
+  position: absolute;
+  inset: calc((20px - var(--ns-top)) * var(--ui-scale))
+    calc((13.5px - var(--ns-right)) * var(--ui-scale))
+    calc((20px - var(--ns-bottom)) * var(--ui-scale))
+    calc((68.5px - var(--ns-left)) * var(--ui-scale));
+  box-shadow: inset 0 0 0 2px var(--text-error);
+  clip-path: polygon(
+    var(--ui-notification-cut) 0,
+    calc(100% - var(--ui-notification-cut)) 0,
+    100% var(--ui-notification-cut),
+    100% calc(100% - var(--ui-notification-cut)),
+    calc(100% - var(--ui-notification-cut)) 100%,
+    var(--ui-notification-cut) 100%,
+    0 calc(100% - var(--ui-notification-cut)),
+    0 var(--ui-notification-cut)
+  );
+  pointer-events: none;
+}

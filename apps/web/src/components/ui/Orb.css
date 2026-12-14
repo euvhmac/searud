@@ -1,0 +1,77 @@
+/*
+ * Orb (I2 spec, 5.2). ui/orb-ring.webp, 256 x 256 px at 2x: a ring with claws and a transparent
+ * circle in the middle, used at a fixed size (96 or 128 CSS px) and never sliced.
+ *
+ * Measured on the file: the transparent circle is 161 px across, 62.9% of the ring, centered. The
+ * liquid goes under the ring (the ring is painted over it), so it is made a little bigger than
+ * the hole, 66%, and the ring's own inner edge covers the difference: no seam of the page shows.
+ */
+.ui-orb {
+  /* Set by the component from its `size` prop; 128 if the prop is missing. */
+  --ui-orb-size: 128px;
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--ui-orb-size);
+  block-size: var(--ui-orb-size);
+  margin: 0;
+}
+
+.ui-orb__well {
+  position: absolute;
+  inset: 17%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-page);
+}
+
+/* A soft sheen at the upper left, over the liquid, so the circle reads as glass. */
+.ui-orb__well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 34% 28%, var(--ui-meter-sheen), transparent 46%);
+  pointer-events: none;
+}
+
+/*
+ * The liquid fills the whole well and is pushed down by (1 - ratio) of its height: translateY and
+ * nothing else moves. The line along its top edge is the surface.
+ */
+.ui-orb__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-meter-color);
+  transform: translateY(calc((1 - var(--ui-fill, 0)) * 100%));
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.ui-orb__fill::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 3px;
+  background: var(--ui-meter-sheen);
+}
+
+/* The ring: the art over the well. It takes no click and no focus. */
+.ui-orb__ring {
+  position: absolute;
+  inset: 0;
+  background-image: url("../../assets/ui/orb-ring.webp");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* The number sits in the middle of the liquid, on a dark plate (see meter.css). */
+.ui-orb__value {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  padding: var(--space-1) var(--space-2);
+  transform: translate(-50%, -50%);
+}

@@ -1,0 +1,195 @@
+/*
+ * TextField (I2 spec, 5.2). ui/text-field.webp, 167 x 95 px at 2x. The numbers below are the
+ * `slice` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice   43 74 43 56 (top right bottom left)  ->  borders of 21.5, 37, 21.5 and 28 CSS px
+ *   height  95 px of the file                    ->  fixed at 47.5 CSS px (the claws of the two
+ *                                                    corners nearly meet: only the width grows)
+ *   period  35 px of the file                    ->  17.5 CSS px (the top and bottom tile: 139
+ *                                                    px of the original is 36.6 of the file)
+ *                                                    minimum width 83.5 CSS px
+ *
+ * The corners have different widths (28 on the left, 37 on the right: the right cut repeats the
+ * rivet phase of the left one, art-assets runbook, section 7), but the dark middle of the art is
+ * symmetric. So the input does not live in the content box of the border: it sits in the hole,
+ * measured on the file, 12.5 CSS px from the top, the right and the left edges and 13.5 from the
+ * bottom. The box has only 4.5 CSS px of content height, which is why the input is positioned
+ * (the way Frame positions its title).
+ */
+.ui-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: calc(83.5px * var(--ui-scale));
+  color: var(--text-body);
+}
+
+.ui-text-field__label {
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.ui-text-field__box {
+  --ns-source: url("../../assets/ui/text-field.webp");
+  --ns-slice: 43 74 43 56 fill;
+  --ns-top: 21.5px;
+  --ns-right: 37px;
+  --ns-bottom: 21.5px;
+  --ns-left: 28px;
+  /* Distance from each edge of the box to the dark hole of the art. */
+  --ui-field-hole-top: 12.5px;
+  --ui-field-hole-right: 12.5px;
+  --ui-field-hole-bottom: 13.5px;
+  --ui-field-hole-left: 12.5px;
+  /* Where the inner ring is drawn (hover, focus, error). Transparent until a state asks for it. */
+  --ui-field-ring: transparent;
+
+  position: relative;
+  /* The art is 47.5 CSS px high and never any other height. */
+  block-size: calc(47.5px * var(--ui-scale));
+  margin: 0;
+  /* Under the art (background-clip: padding-box): the dark of its middle, so a field whose image
+     is still loading does not flash the page color. */
+  background-color: var(--surface-window);
+}
+
+/*
+ * The well is the dark hole: the input's box. Its height is the hole's, but never less than 1.3em:
+ * the art shrinks with --ui-scale and the font does not, and a text box shorter than the line
+ * cuts the accents and the tails of the letters (the same rule as the Frame title). It stays
+ * centered on the hole either way. The offsets are measured from the padding edge, so they reach
+ * back over the border: (hole offset - border) is a negative number.
+ */
+.ui-text-field__well {
+  --ui-field-line: max(
+    calc((47.5px - var(--ui-field-hole-top) - var(--ui-field-hole-bottom)) * var(--ui-scale)),
+    1.3em
+  );
+
+  position: absolute;
+  inset-block-start: calc(
+    (var(--ui-field-hole-top) - var(--ns-top)) *
+    var(--ui-scale) +
+    (
+      (47.5px - var(--ui-field-hole-top) - var(--ui-field-hole-bottom)) *
+      var(--ui-scale) -
+      var(--ui-field-line)
+    ) /
+    2
+  );
+  inset-inline: calc((var(--ui-field-hole-left) - var(--ns-left)) * var(--ui-scale))
+    calc((var(--ui-field-hole-right) - var(--ns-right)) * var(--ui-scale));
+  block-size: var(--ui-field-line);
+}
+
+.ui-text-field__input {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  padding: 0 var(--space-3);
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  caret-color: var(--text-title);
+  color: var(--text-body);
+  /* 16 px (--text-md) on purpose: a smaller text makes iOS zoom the page on focus. */
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.ui-text-field__input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* The focus is drawn on the box (the outline and the ring below): this is the replacement. */
+.ui-text-field__input:focus-visible {
+  outline: none;
+}
+
+/*
+ * The inner ring: a thin line just inside the dark hole, over the art, for hover, focus and
+ * error. The corners are cut at 45 degrees, like the claws of the art, so the line runs between
+ * the claws and never across them.
+ */
+.ui-text-field__box::after {
+  --ui-field-cut: 6px;
+
+  content: "";
+  position: absolute;
+  inset: calc((var(--ui-field-hole-top) - var(--ns-top)) * var(--ui-scale))
+    calc((var(--ui-field-hole-right) - var(--ns-right)) * var(--ui-scale))
+    calc((var(--ui-field-hole-bottom) - var(--ns-bottom)) * var(--ui-scale))
+    calc((var(--ui-field-hole-left) - var(--ns-left)) * var(--ui-scale));
+  box-shadow: inset 0 0 0 2px var(--ui-field-ring);
+  clip-path: polygon(
+    var(--ui-field-cut) 0,
+    calc(100% - var(--ui-field-cut)) 0,
+    100% var(--ui-field-cut),
+    100% calc(100% - var(--ui-field-cut)),
+    calc(100% - var(--ui-field-cut)) 100%,
+    var(--ui-field-cut) 100%,
+    0 calc(100% - var(--ui-field-cut)),
+    0 var(--ui-field-cut)
+  );
+  pointer-events: none;
+}
+
+/*
+ * States. `data-state` on the input forces one on screen so the design system page can show it;
+ * the real ones come from :hover, :focus-within and the invalid and disabled flags. Each state
+ * only sets the ring color, and the later rule wins: error over focus over hover (the :where()
+ * keeps the hover rule from outweighing the other two).
+ */
+:where(.ui-text-field:not([data-disabled])) .ui-text-field__box:hover,
+.ui-text-field__box:has([data-state="hover"]) {
+  --ui-field-ring: var(--glow-ember);
+}
+
+.ui-text-field__box:focus-within,
+.ui-text-field__box:has([data-state="focus"]) {
+  --ui-field-ring: var(--focus-ring);
+
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: var(--glow-active);
+}
+
+/* An invalid field keeps its red ring while focused; the outline above still shows the focus. */
+.ui-text-field[data-invalid] .ui-text-field__box {
+  --ui-field-ring: var(--text-error);
+}
+
+.ui-text-field__hint,
+.ui-text-field__error {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.ui-text-field__hint {
+  color: var(--text-muted);
+}
+
+.ui-text-field__error {
+  color: var(--text-error);
+}
+
+/* Disabled: the art has no such state, so it fades (and says no with the cursor). */
+.ui-text-field[data-disabled] .ui-text-field__box {
+  opacity: 0.6;
+}
+
+.ui-text-field__input:disabled {
+  cursor: not-allowed;
+}

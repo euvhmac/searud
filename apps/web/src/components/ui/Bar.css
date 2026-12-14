@@ -1,0 +1,77 @@
+/*
+ * Bar (I2 spec, 5.2). ui/bar-frame.webp, 122 x 65 px at 2x, with a transparent middle. The numbers
+ * below are the `slice` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice   31 58 31 34 (top right bottom left), no `fill`  ->  borders of 15.5, 29, 15.5 and 17
+ *                                                               CSS px
+ *   height  65 px of the file                               ->  fixed at 32.5 CSS px (the claws of
+ *                                                               the two corners nearly meet: only
+ *                                                               the width grows)
+ *   period  30 px of the file                               ->  15 CSS px: minimum width 61 CSS px
+ *
+ * The middle of the art is transparent, so the fill has to sit UNDER the frame, and a child is
+ * painted over its parent's border. Hence three layers in one box: the well (a dark void with the
+ * fill inside), the frame (the art, on top, alone in its own element) and the value (on top of
+ * everything). Measured on the file, the transparent hole is 8.5 CSS px from each edge; the well
+ * goes 1 px under the art on every side, so no seam of the page shows between the two.
+ */
+.ui-bar {
+  --ns-source: url("../../assets/ui/bar-frame.webp");
+  --ns-slice: 31 58 31 34;
+  --ns-top: 15.5px;
+  --ns-right: 29px;
+  --ns-bottom: 15.5px;
+  --ns-left: 17px;
+  /* Distance from the edge of the bar to the transparent hole of the art. */
+  --ui-bar-hole: 8.5px;
+
+  position: relative;
+  display: block;
+  /* The art is 32.5 CSS px high and never any other height (the claws nearly meet). */
+  block-size: calc(32.5px * var(--ui-scale));
+  /* Corners + one period. Below this the art would break. */
+  min-inline-size: calc(61px * var(--ui-scale));
+  inline-size: 100%;
+  margin: 0;
+}
+
+.ui-bar__well {
+  position: absolute;
+  inset: calc((var(--ui-bar-hole) - 1px) * var(--ui-scale));
+  overflow: hidden;
+  background: var(--surface-page);
+}
+
+/*
+ * The fill always has the width of the well and is scaled from the left: scaleX moves the right
+ * edge and nothing else (no layout, only `transform`). A hard-edged sheen on the top third, the
+ * way the art is shaded, instead of a soft gradient.
+ */
+.ui-bar__fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--ui-meter-sheen) 0 34%, transparent 34%), var(--ui-meter-color);
+  transform: scaleX(var(--ui-fill, 0));
+  transform-origin: left center;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+/* The frame: the art over the well. It takes no click and no focus. */
+.ui-bar__frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* The number sits in the hole, on a dark plate so it reads over the fill (see meter.css). */
+.ui-bar__value {
+  position: absolute;
+  inset-block: calc(var(--ui-bar-hole) * var(--ui-scale));
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  inline-size: max-content;
+  padding-inline: var(--space-2);
+}
