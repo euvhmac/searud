@@ -7,7 +7,7 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 ## Decisões
 - **D1** · Projeto pessoal para usar nas sessões com o grupo de amigos · motivação do usuário · firme
 - **D2** · Aplicação web · acesso pelo navegador, sem instalar nada · firme
-- **D3** · Login com Google (SSO) + whitelist de e-mails dos amigos · acesso restrito sem gerenciar senhas · firme
+- **D3** · Login com Google (SSO) + whitelist de e-mails dos amigos · acesso restrito sem gerenciar senhas · firme (whitelist suspensa pela D32 enquanto o login estiver aberto)
 - **D4** · Repositório público no GitHub do usuário; os amigos (da área de tecnologia) contribuem por PR · colaboração aberta · firme
 - **D5** · Infraestrutura no GCP · o usuário já tem a nuvem · firme
 - **D6** · Todo PR passa por gates de qualidade e segurança; se algum gate falhar, o PR fica bloqueado · firme
@@ -43,9 +43,11 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D29** · **Merges com o e-mail da conta do GitHub** (2026-12-13; revoga a D27 na parte dos merges): o GitHub recusou o `noreply` no `--author-email` sem a opção de e-mail privado ligada, e o dono decidiu mesclar com o e-mail da conta, aceitando que ele apareça no histórico público (sem reescrever o que já foi publicado). Os commits das branches seguem com o `noreply` · decisão do dono · firme
 - **D30** · **Sonda de vivacidade em `/health`, não em `/healthz`**: o front-end do Google (GFE) reserva alguns caminhos terminados em `z` (Cloud Run, "known issues", "Reserved URL paths"), e `/healthz` devolveu um 404 do próprio Google no primeiro deploy. `/readyz` responde normalmente em produção (domínio e `run.app`) e continua sendo o caminho do startup probe; trocá-lo exigiria uma versão de transição que sirva os dois caminhos · achado do primeiro deploy · firme
 - **D31** · **Política de privacidade em `https://searud.vhmac.com/privacidade`**: o Google só publica o app OAuth com esse link; a página descreve exatamente o que o sistema guarda (PR #17) · exigência do Google · firme
+- **D32** · **Login aberto por ora** (2026-12-13; suspende a D3 na parte da whitelist enquanto a chave estiver ligada): qualquer conta Google com e-mail verificado entra, sem whitelist, pela chave `AUTH_OPEN_SIGNUP` (variável Terraform `auth_open_signup`, PR #23). A whitelist continua no banco e volta a valer quando a chave é desligada; quem entrou durante a abertura mantém conta e sessão. Consequência: a partir da S1, ter sessão não é ser do grupo, e toda autorização de campanha checa a participação · pedido do dono · provisória
 
 ## Em aberto
-- **Testes de aceite pendentes da S0:** A8 (WebSocket pelo domínio por 10 min ou mais) e o login do amigo da whitelist (S0-19).
+- **Canal de contato para pedidos de exclusão de cadastro** com o login aberto (D32): não pode ser um e-mail pessoal no repo público.
+- **Testes de aceite pendentes da S0:** A8 (WebSocket pelo domínio por 10 min ou mais) e o login de um amigo (S0-19; com a D32, qualquer conta Google verificada).
 - **Rede `default` do projeto `rpg-mesa-prod`:** criada pelo Google ao ativar o Compute (S0-06), com firewall aberto (SSH, RDP, ICMP de qualquer origem). Nada a usa; o Searud usa a VPC `searud`. Recomendação: apagar. Decisão do dono.
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?
 
