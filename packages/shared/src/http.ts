@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from './zod';
 
 // HTTP contracts shared by the server (which builds the bodies) and the web app (which parses
 // them). Source of truth: .specs/sprint-00/spec.md, sections 1.7, 2.3 and 2.8.

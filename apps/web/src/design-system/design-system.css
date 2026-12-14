@@ -436,6 +436,8 @@
 }
 
 .ds-favicon-figure {
+  min-inline-size: 0;
+  max-inline-size: 100%;
   margin: 0;
 }
 
@@ -454,6 +456,9 @@
 
 .ds-favicon-tab {
   display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   padding: var(--space-2);
   background: #202124;
 }
@@ -462,8 +467,13 @@
   background: #dee1e6;
 }
 
-/* Pixel by pixel: no smoothing when the 16 px frame is enlarged to 800%. */
+/* Pixel by pixel: no smoothing when the 16 px frame is enlarged to 800%. Scale down proportionally
+   on narrow viewports (e.g. 360 px) so the 48 px x 800% (384 px) frame never overflows. */
 .ds-favicon-zoom {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: auto;
   image-rendering: pixelated;
 }
 
