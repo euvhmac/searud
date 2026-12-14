@@ -1,0 +1,46 @@
+/*
+ * Badge (S1 spec, 5 / DP-08): compact iron/ember seal for counts, ruleset tags, roles and status.
+ * Uses only semantic tokens; every tone keeps its background at or darker than --surface-panel
+ * so text contrast stays >= 4.5:1.
+ */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: 1.5rem;
+  max-inline-size: 100%;
+  padding: 0.125rem var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--text-muted) 45%, var(--surface-raised));
+  border-radius: 2px;
+  background-color: var(--surface-panel);
+  box-shadow: var(--shadow-inset);
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-xs);
+  font-variant-caps: small-caps;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.ui-badge[data-tone="ember"] {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--glow-ember) 18%, var(--surface-page));
+  box-shadow: var(--shadow-inset), var(--glow-active);
+  color: var(--text-title);
+}
+
+.ui-badge[data-tone="success"] {
+  border-color: var(--fill-resource);
+  background-color: color-mix(in srgb, var(--fill-resource) 12%, var(--surface-page));
+  color: var(--rarity-uncommon);
+}
+
+.ui-badge[data-tone="danger"] {
+  border-color: var(--text-error);
+  background-color: color-mix(in srgb, var(--accent-danger) 24%, var(--surface-page));
+  color: var(--text-error);
+}

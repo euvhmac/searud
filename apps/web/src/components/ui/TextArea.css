@@ -1,0 +1,114 @@
+/*
+ * TextArea (S1 spec, 5 / DP-08): multi-line dark iron input aligned with TextField. Uses only
+ * semantic tokens, preserves >= 16 px font size to avoid iOS focus zoom, and supports `data-state`
+ * for design-system specimens.
+ */
+.ui-text-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  inline-size: 100%;
+  color: var(--text-body);
+}
+
+.ui-text-area__label {
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.ui-text-area__input {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 6.5rem;
+  margin: 0;
+  padding: var(--space-3);
+  appearance: none;
+  background-color: var(--surface-window);
+  border: 2px solid color-mix(in srgb, var(--text-muted) 35%, var(--surface-raised));
+  border-radius: 2px;
+  box-shadow: var(--shadow-inset);
+  caret-color: var(--text-title);
+  color: var(--text-body);
+  /* 16 px (--text-md) on purpose: smaller text triggers iOS zoom on focus. */
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.ui-text-area__input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+:where(.ui-text-area:not([data-disabled])) .ui-text-area__input:hover,
+.ui-text-area__input[data-state="hover"] {
+  border-color: var(--glow-ember);
+}
+
+.ui-text-area__input:focus-visible,
+.ui-text-area__input[data-state="focus"] {
+  border-color: var(--accent);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: var(--shadow-inset), var(--glow-active);
+}
+
+.ui-text-area[data-invalid] .ui-text-area__input {
+  border-color: var(--text-error);
+}
+
+.ui-text-area[data-disabled] .ui-text-area__input {
+  opacity: 0.6;
+  cursor: not-allowed;
+  resize: none;
+}
+
+.ui-text-area__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-1) var(--space-3);
+}
+
+.ui-text-area__messages {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.ui-text-area__hint,
+.ui-text-area__error,
+.ui-text-area__count {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+
+.ui-text-area__hint,
+.ui-text-area__count {
+  color: var(--text-muted);
+}
+
+.ui-text-area__count {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+
+.ui-text-area__count[data-limit="true"] {
+  color: var(--text-title);
+}
+
+.ui-text-area__error {
+  color: var(--text-error);
+}
