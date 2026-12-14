@@ -1,0 +1,21 @@
+/*
+ * Divider: ui/divider.webp, 768 x 45 px at 2x, so 384 x 22.5 CSS px. The central rune and the two
+ * spear tips do not repeat, so the piece is one centered image, not a nine-slice (provenance.json,
+ * `notes` of that entry). `contain` shrinks it, never stretches, in a container narrower than 384.
+ * A wider divider would continue the beam with CSS lines on both sides; nothing needs it yet.
+ */
+.ui-divider {
+  display: block;
+  box-sizing: border-box;
+  inline-size: min(100%, 384px);
+  block-size: 22.5px;
+  margin: var(--space-4) auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background-color: transparent;
+  background-image: url("../../assets/ui/divider.webp");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}

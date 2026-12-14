@@ -1,0 +1,27 @@
+/*
+ * Panel: leather texture (ui/leather.webp, 512 px at 2x, so 256 px of use) with a dark veil on
+ * top. The veil is what makes --text-body readable: the texture alone already reaches 4.58:1 on
+ * its brightest pixel, and 45% of --surface-page lifts that to 6.8:1 (and --text-muted to 4.6:1).
+ * Panel.test.tsx recomputes both from the value below, so a lighter veil breaks the test.
+ *
+ * Measured on the tile by the pipeline (provenance.json, `notes` of ui/leather.webp): 95th
+ * percentile of relative luminance 0.0416, which the I2-03 review proposed as the starting point;
+ * the brightest pixel of all measures 0.0598 and is the one the test uses.
+ */
+.ui-panel {
+  --ui-panel-veil: 45%;
+  --ui-panel-veil-color: color-mix(in srgb, var(--surface-page) var(--ui-panel-veil), transparent);
+
+  padding: var(--space-4);
+  /* Under the texture, for the instant before the image arrives. */
+  background-color: var(--surface-panel);
+  background-image:
+    linear-gradient(var(--ui-panel-veil-color), var(--ui-panel-veil-color)),
+    url("../../assets/ui/leather.webp");
+  background-repeat: repeat;
+  background-size:
+    auto,
+    256px 256px;
+  box-shadow: var(--shadow-inset);
+  color: var(--text-body);
+}
