@@ -1,0 +1,101 @@
+/*
+ * Design tokens of the Searud interface (I2 spec, section 4).
+ *
+ * Two layers, both custom properties on :root and nothing else in this file:
+ *   1. primitives: the colors measured in the art bible (docs/arte/biblia-v1.md, sections 3.1 and
+ *      3.3). The bible's name goes in the comment next to each one. Do not use them in components.
+ *   2. semantic: the role in the interface; each points to a primitive with var(). Components and
+ *      pages use only these (and the rarity colors).
+ *
+ * The page /design-system reads this file as text and shows every token with its computed
+ * contrast, and styles/tokens.test.ts breaks the build when a color change drops below the
+ * contrast the table in the spec asks for. Keep one declaration per line, with the bible's name
+ * in a comment on the same line.
+ */
+
+:root {
+  /* Primitives: colors (art bible, section 3.1) */
+  --color-ink: #0e0a08; /* tinta */
+  --color-void: #040404; /* vazio */
+  --color-iron-shadow: #1c1919; /* sombra-ferro */
+  --color-earth-shadow: #2c2721; /* sombra-terra */
+  --color-gray-shadow: #302e2e; /* sombra-cinza */
+  --color-leather-shadow: #3c2c21; /* sombra-couro */
+  --color-clay: #4c3c32; /* barro */
+  --color-wet-stone: #4b4540; /* pedra-umida */
+  --color-wood: #604432; /* madeira */
+  --color-stone: #69584b; /* pedra */
+  --color-plaster: #7d6c5c; /* reboco */
+  --color-bone: #ad8d70; /* osso */
+  --color-steel-light: #c9af98; /* aco-claro */
+  --color-dried-blood: #69352a; /* sangue-seco */
+  --color-ember: #ae663b; /* brasa */
+  --color-orange: #db7431; /* laranja */
+  --color-flame: #ecb165; /* chama */
+  --color-core: #faeaaf; /* nucleo */
+
+  /* Primitives: rarity (art bible, section 3.3; they live only in the interface) */
+  --rarity-common: #9a9086; /* comum */
+  --rarity-uncommon: #7c9a4e; /* incomum */
+  --rarity-rare: #5f8fb8; /* raro */
+  --rarity-epic: #a278b8; /* épico */
+  --rarity-legendary: #d4ae3a; /* lendário */
+  --rarity-mythic: #d85a5c; /* mítico */
+
+  /* Semantic: surfaces */
+  --surface-page: var(--color-ink);
+  --surface-panel: var(--color-iron-shadow);
+  --surface-raised: var(--color-earth-shadow);
+  --surface-window: #1b1817; /* measured in the middle of the frame art, so the CSS matches it */
+  --surface-overlay: rgb(4 4 4 / 0.72);
+
+  /* Semantic: text */
+  --text-body: var(--color-steel-light);
+  --text-muted: var(--color-bone);
+  --text-title: var(--color-flame);
+  --text-error: #d85a5c; /* same value as the mythic rarity, its own token */
+
+  /* Semantic: accent, focus and fill */
+  --accent: var(--color-orange);
+  --accent-danger: var(--color-dried-blood); /* stripe of a notice: decoration only */
+  --focus-ring: var(--color-flame);
+  --glow-ember: var(--color-ember);
+  --fill-life: #b23a30; /* proposal (I2 DP-19): "vermelho profundo" of the bible */
+  --fill-resource: #5f7d38; /* proposal (I2 DP-19): "verde doentio" of the bible */
+
+  /* Typography: the families are the provisional pair (I2 spec, section 4.5) */
+  --font-display: "Grenze Gotisch Variable", Georgia, "Times New Roman", serif;
+  --font-serif: "Alegreya Variable", Georgia, "Times New Roman", serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+
+  /* Spacing (4 px step) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Shadows and glows (the art has no outer shadow; this one is discreet and from the code) */
+  --shadow-raised: 0 6px 18px rgb(4 4 4 / 0.6);
+  --shadow-inset: inset 0 0 0 1px rgb(14 10 8 / 0.9), inset 0 2px 8px rgb(4 4 4 / 0.7);
+  --glow-active: 0 0 6px 1px rgb(174 102 59 / 0.55);
+
+  /* Motion: only transform and opacity animate */
+  --duration-instant: 80ms;
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 480ms;
+  --duration-scene: 40s;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-forge: cubic-bezier(0.3, 1.4, 0.5, 1);
+}
