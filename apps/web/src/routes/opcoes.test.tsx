@@ -226,4 +226,42 @@ describe('/opcoes route', () => {
 
     expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeTruthy();
   });
+
+  it('clears cached home data on logout from /opcoes so returning to / never flashes the old session', async () => {
+    const sockets = stubWebSocket();
+    let signedIn = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input, init) => {
+        const key = `${init?.method ?? 'GET'} ${String(input)}`;
+        if (key === 'GET /api/me') {
+          return signedIn
+            ? jsonResponse(200, { user })
+            : jsonResponse(401, { error: 'unauthenticated' });
+        }
+        if (key === 'GET /api/preferences') return jsonResponse(200, DEFAULT_USER_PREFERENCES);
+        if (key === 'GET /api/notifications') return jsonResponse(200, { invites: [] });
+        if (key === 'POST /auth/logout') {
+          signedIn = false;
+          return new Response(null, { status: 204 });
+        }
+        throw new Error(`unexpected request: ${key}`);
+      }),
+    );
+
+    renderAt('/');
+    await screen.findByText('Olá, Baldo');
+    expect(sockets).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Opções' }));
+    await screen.findByRole('heading', { level: 2, name: 'Opções' });
+
+    const banner = screen.getByRole('banner');
+    fireEvent.click(within(banner).getByRole('button', { name: 'Sair' }));
+
+    expect(await screen.findByRole('link', { name: 'Entrar com Google' })).toBeTruthy();
+    expect(screen.queryByText('Olá, Baldo')).toBeNull();
+    // Returning to / must not reopen a WebSocket with stale cached HomeLoaderData.
+    expect(sockets).toHaveLength(1);
+  });
 });

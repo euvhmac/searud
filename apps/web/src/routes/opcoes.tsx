@@ -126,6 +126,7 @@ function OptionsPage() {
     setLogoutState('pending');
     try {
       await logout();
+      router.clearCache();
       await router.navigate({ to: '/' });
     } catch {
       setLogoutState('failed');

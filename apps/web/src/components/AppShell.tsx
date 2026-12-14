@@ -41,6 +41,7 @@ export function AppShell({
         await onLogout();
       } else {
         await logout();
+        router.clearCache();
         await router.navigate({ to: '/' });
       }
       setLogoutState('idle');

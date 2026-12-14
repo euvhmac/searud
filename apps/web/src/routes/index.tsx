@@ -79,7 +79,8 @@ function UserMenu({ user, pendingInvitesCount }: { user: User; pendingInvitesCou
     setLogoutState('pending');
     try {
       await logout();
-      // Re-reads /api/me, which now answers 401, and the login menu takes over.
+      // Clear cached authenticated routes and re-read /api/me (now 401) so the login menu takes over.
+      router.clearCache();
       await router.invalidate();
     } catch {
       setLogoutState('failed');
