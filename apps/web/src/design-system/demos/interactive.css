@@ -48,13 +48,6 @@
   font-size: var(--text-sm);
 }
 
-.ds-rarity-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
-  gap: var(--space-4);
-  margin: 0 0 var(--space-4);
-}
-
 .ds-modal-actions {
   display: flex;
   flex-wrap: wrap;

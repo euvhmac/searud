@@ -60,8 +60,8 @@
   --accent-danger: var(--color-dried-blood); /* stripe of a notice: decoration only */
   --focus-ring: var(--color-flame);
   --glow-ember: var(--color-ember);
-  --fill-life: #b23a30; /* proposal (I2 DP-19): "vermelho profundo" of the bible */
-  --fill-resource: #5f7d38; /* proposal (I2 DP-19): "verde doentio" of the bible */
+  --fill-life: #b23a30; /* I2 DP-19, approved by the owner: "vermelho profundo" of the bible */
+  --fill-resource: #5f7d38; /* I2 DP-19, approved by the owner: "verde doentio" of the bible */
   --scene-fog: var(--color-plaster); /* fog of the title scene: a layer of the scene, never text */
 
   /* Typography: the pair the owner chose (product D23; I2 spec, section 4.5). Pirata One has a

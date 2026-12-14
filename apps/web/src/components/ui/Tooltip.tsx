@@ -47,32 +47,15 @@ export interface TooltipCardProps extends Omit<ComponentPropsWithRef<'div'>, 'ti
   title: ReactNode;
   /** Colors the name and writes the rarity under it. */
   rarity?: RarityId;
-  /**
-   * Paints the band with the color of the rarity. Only for the design system page, so the owner can
-   * compare it with the iron band (DP-12); the product uses the iron one.
-   */
-  bandTint?: boolean;
 }
 
 /**
  * The tooltip as a box (I2 spec, 5.2): the same art and layout the floating tooltip uses, with no
  * positioning. The design system page shows it in place; `Tooltip` floats it.
  */
-export function TooltipCard({
-  title,
-  rarity,
-  bandTint = false,
-  className,
-  children,
-  ...rest
-}: TooltipCardProps) {
+export function TooltipCard({ title, rarity, className, children, ...rest }: TooltipCardProps) {
   return (
-    <div
-      {...rest}
-      className={cx('ui-tooltip', 'ui-nine-slice', className)}
-      data-rarity={rarity}
-      data-band-tint={bandTint ? '' : undefined}
-    >
+    <div {...rest} className={cx('ui-tooltip', 'ui-nine-slice', className)} data-rarity={rarity}>
       <TooltipContent title={title} rarity={rarity}>
         {children}
       </TooltipContent>
