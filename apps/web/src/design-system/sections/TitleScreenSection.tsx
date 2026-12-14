@@ -20,12 +20,13 @@ export function TitleScreenSection() {
         A tela inicial é a própria <a href="/">página inicial</a>: a cena em tela cheia, o letreiro
         e o menu no terço esquerdo. Sem sessão, o menu tem “Entrar com Google” e o link da política
         de privacidade, com o aviso de erro quando a URL traz <code>?auth_error=</code>. Com sessão,
-        tem a saudação, o indicador de conexão e “Sair”. Num celular o letreiro sobe, o menu desce e
-        a cena desliza para o castelo.
+        tem a saudação, o indicador de conexão, os atalhos de campanhas, notificações e opções, e
+        “Sair”. Num celular o letreiro sobe, o menu desce e a cena desliza para o castelo.
       </p>
       <p>
         O movimento é sutil e de CSS: câmera lenta, duas faixas de névoa, a lanterna que treme e até
-        16 brasas. Com movimento reduzido nada se move e as brasas nem são montadas.
+        14 brasas. A qualidade gráfica escolhida em Opções reduz ou desliga os efeitos; com
+        movimento reduzido nada se move e as brasas nem são montadas.
       </p>
       <Button
         aria-expanded={signedIn}
@@ -42,6 +43,8 @@ export function TitleScreenSection() {
               <SignedInMenu
                 name="Baldo"
                 connection={<ConnectionBadge status="connected" />}
+                pendingInvitesCount={2}
+                preview
                 onLogout={() => {}}
               />
             </TitleScreen>

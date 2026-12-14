@@ -1,5 +1,6 @@
 import { type CSSProperties, useState } from 'react';
 import backgroundUrl from '../../assets/scene/title-background.webp';
+import { useGraphicsQuality } from '../../lib/preferences';
 import { usePrefersReducedMotion } from '../../lib/reduced-motion';
 import './TitleScene.css';
 
@@ -85,6 +86,9 @@ function makeEmbers(): readonly Ember[] {
 
 const EMBERS = makeEmbers();
 
+/** Balanced subset of 6 embers (3 lantern + 3 foreground) used in `medium` quality (S1 spec, 7.3). */
+const MEDIUM_EMBERS: readonly Ember[] = [...EMBERS.slice(0, 3), ...EMBERS.slice(6, 9)];
+
 /**
  * The place and the motion of one ember go in custom properties, read by TitleScene.css; the prop
  * `style` is CSSOM, which the CSP allows (I2 spec, 1.3).
@@ -102,14 +106,20 @@ function emberStyle(ember: Ember): CSSProperties {
 }
 
 export function TitleScene() {
-  // With reduced motion the embers are not even mounted (spec 7.2); the CSS stops the rest.
+  // `prefers-reduced-motion` always takes precedence over `graphicsQuality` (S1 spec, 7.3).
   const reducedMotion = usePrefersReducedMotion();
+  const quality = useGraphicsQuality();
   // Until the image arrives the stage shows the average color of the scene, then the image fades
   // in. The ref covers an image that is already in the cache when React attaches `onLoad`.
   const [loaded, setLoaded] = useState(false);
 
+  const visibleEmbers: readonly Ember[] =
+    reducedMotion || quality === 'low' ? [] : quality === 'medium' ? MEDIUM_EMBERS : EMBERS;
+  const showValleyFog = quality !== 'low';
+  const showCastleFog = quality === 'high';
+
   return (
-    <div className="title-scene" aria-hidden="true">
+    <div className="title-scene" aria-hidden="true" data-quality={quality}>
       <div className="title-scene__camera">
         <img
           ref={(image) => {
@@ -129,24 +139,22 @@ export function TitleScene() {
           data-loaded={loaded}
           onLoad={() => setLoaded(true)}
         />
-        <span className="title-scene__fog title-scene__fog--valley" />
-        <span className="title-scene__fog title-scene__fog--castle" />
+        {showValleyFog ? <span className="title-scene__fog title-scene__fog--valley" /> : null}
+        {showCastleFog ? <span className="title-scene__fog title-scene__fog--castle" /> : null}
         <span
           className="title-scene__lantern"
           style={
             { '--lantern-x': `${LANTERN.x}%`, '--lantern-y': `${LANTERN.y}%` } as CSSProperties
           }
         />
-        {reducedMotion
-          ? null
-          : EMBERS.map((ember) => (
-              <span
-                key={ember.id}
-                className="title-scene__ember"
-                data-tone={ember.tone}
-                style={emberStyle(ember)}
-              />
-            ))}
+        {visibleEmbers.map((ember) => (
+          <span
+            key={ember.id}
+            className="title-scene__ember"
+            data-tone={ember.tone}
+            style={emberStyle(ember)}
+          />
+        ))}
       </div>
     </div>
   );

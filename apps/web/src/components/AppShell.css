@@ -1,0 +1,154 @@
+/*
+ * Compact dark-fantasy top navigation shell for authenticated inner screens (S1 spec, 6.1 / DP-09).
+ * Semantic tokens only; no horizontal overflow down to 360 px.
+ */
+.app-shell {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-page);
+}
+
+.app-shell__header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 10;
+  border-block-end: 1px solid var(--surface-raised);
+  background-color: var(--surface-panel);
+  box-shadow: var(--shadow-raised);
+}
+
+.app-shell__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  inline-size: min(44rem, calc(100% - var(--space-6)));
+  margin-inline: auto;
+  padding-block: var(--space-3);
+}
+
+.app-shell__bar[data-wide] {
+  inline-size: min(56rem, calc(100% - var(--space-6)));
+}
+
+.app-shell__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--space-1) 0;
+  line-height: 0;
+  border-radius: 2px;
+}
+
+/* Brand rule: wordmark is at least 160 px wide, sits on a dark surface, with no filter or shadow. */
+.app-shell__wordmark {
+  display: block;
+  inline-size: 10rem;
+  min-inline-size: 160px;
+  max-inline-size: 100%;
+  block-size: auto;
+  user-select: none;
+}
+
+.app-shell__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-inline-size: 0;
+}
+
+.app-shell__link,
+.app-shell__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: 2.5rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  font-variant-caps: small-caps;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.app-shell__logout {
+  border-color: var(--surface-raised);
+  color: var(--text-muted);
+}
+
+.app-shell__logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.app-shell__link:hover {
+  color: var(--text-title);
+  background-color: var(--surface-raised);
+}
+
+.app-shell__link[data-active="true"],
+.app-shell__link[aria-current="page"] {
+  color: var(--text-title);
+  border-block-end-color: var(--accent);
+  background-color: var(--surface-raised);
+}
+
+.app-shell__logout:not(:disabled):hover {
+  border-color: var(--accent);
+  color: var(--text-title);
+  background-color: var(--surface-raised);
+}
+
+.app-shell__badge {
+  min-inline-size: 1.35rem;
+  padding-block: 0;
+}
+
+.app-shell__main {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  inline-size: min(44rem, calc(100% - var(--space-6)));
+  margin-inline: auto;
+  padding-block: var(--space-6) var(--space-16);
+}
+
+.app-shell__main[data-wide] {
+  inline-size: min(56rem, calc(100% - var(--space-6)));
+}
+
+.app-shell__frame {
+  inline-size: 100%;
+}
+
+/* On narrow phones (down to 360 px), brand + Sair share the first row and nav wraps cleanly below. */
+@media (max-width: 640px) {
+  .app-shell__nav {
+    order: 3;
+    flex-basis: 100%;
+    padding-block-start: var(--space-2);
+    border-block-start: 1px solid var(--surface-raised);
+    justify-content: space-between;
+  }
+
+  .app-shell__link {
+    padding-inline: var(--space-2);
+    font-size: var(--text-sm);
+  }
+}

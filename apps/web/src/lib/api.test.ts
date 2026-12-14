@@ -1,5 +1,14 @@
+import { DEFAULT_USER_PREFERENCES } from '@searud/shared';
 import { describe, expect, it, vi } from 'vitest';
-import { fetchMe, logout } from './api';
+import {
+  ApiRequestError,
+  apiFetchVoid,
+  fetchMe,
+  fetchNotifications,
+  fetchPreferences,
+  logout,
+  savePreferences,
+} from './api';
 
 const user = {
   id: 'f47ac10b-58cc-4372-a567-0e02b2c3d479',
@@ -94,5 +103,102 @@ describe('logout', () => {
     stubFetch(jsonResponse(status, { error: 'nope' }));
 
     await expect(logout()).rejects.toThrow(`HTTP ${status}`);
+  });
+});
+
+describe('S1 API helpers (preferences, notifications and ApiRequestError)', () => {
+  it('fetches and parses user preferences via GET /api/preferences', async () => {
+    const fetchMock = stubFetch(
+      jsonResponse(200, {
+        masterVolume: 70,
+        sfxVolume: 65,
+        musicVolume: 40,
+        muted: true,
+        graphicsQuality: 'medium',
+      }),
+    );
+
+    const prefs = await fetchPreferences();
+
+    expect(prefs).toEqual({
+      masterVolume: 70,
+      sfxVolume: 65,
+      musicVolume: 40,
+      muted: true,
+      graphicsQuality: 'medium',
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('/api/preferences');
+    expect(init?.method).toBe('GET');
+    expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
+  });
+
+  it('sends JSON body via PUT /api/preferences and returns validated preferences', async () => {
+    const payload = { ...DEFAULT_USER_PREFERENCES, graphicsQuality: 'low' as const, muted: true };
+    const fetchMock = stubFetch(jsonResponse(200, payload));
+
+    const saved = await savePreferences(payload);
+
+    expect(saved).toEqual(payload);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('/api/preferences');
+    expect(init?.method).toBe('PUT');
+    expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
+    expect(init?.body).toBe(JSON.stringify(payload));
+  });
+
+  it('fetches and validates pending notifications via GET /api/notifications', async () => {
+    const invite = {
+      id: '11111111-1111-4111-8111-111111111111',
+      campaignId: '22222222-2222-4222-8222-222222222222',
+      campaignName: 'Sombras de Rûl',
+      ruleset: 'sotdl' as const,
+      gmDisplayName: 'Mestre',
+      createdAt: '2026-12-14T18:00:00.000Z',
+    };
+    stubFetch(jsonResponse(200, { invites: [invite] }));
+
+    const result = await fetchNotifications();
+
+    expect(result.invites).toEqual([invite]);
+  });
+
+  it('throws ApiRequestError with server error code and message when response follows ApiErrorSchema', async () => {
+    stubFetch(jsonResponse(400, { error: 'bad_request', message: 'Invalid preferences payload' }));
+
+    await expect(savePreferences(DEFAULT_USER_PREFERENCES)).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      status: 400,
+      code: 'bad_request',
+      serverMessage: 'Invalid preferences payload',
+      message: 'Invalid preferences payload',
+    });
+  });
+
+  it('throws ApiRequestError with http_error fallback when error response is non-JSON', async () => {
+    stubFetch(new Response('Bad Gateway', { status: 502 }));
+
+    try {
+      await fetchPreferences();
+      expect.unreachable('should have thrown');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiRequestError);
+      const apiError = error as ApiRequestError;
+      expect(apiError.status).toBe(502);
+      expect(apiError.code).toBe('http_error');
+      expect(apiError.serverMessage).toBeUndefined();
+    }
+  });
+
+  it('supports void 204 responses via apiFetchVoid and throws structured errors on failure', async () => {
+    stubFetch(new Response(null, { status: 204 }));
+    await expect(apiFetchVoid('/api/test', { method: 'DELETE' })).resolves.toBeUndefined();
+
+    stubFetch(jsonResponse(404, { error: 'not_found' }));
+    await expect(apiFetchVoid('/api/test', { method: 'DELETE' })).rejects.toMatchObject({
+      status: 404,
+      code: 'not_found',
+    });
   });
 });
