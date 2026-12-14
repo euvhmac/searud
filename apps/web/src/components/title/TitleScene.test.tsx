@@ -28,6 +28,12 @@ describe('TitleScene', () => {
     for (const ember of embers) {
       expect(ember.style.getPropertyValue('--ember-duration')).toMatch(/^\d+(\.\d+)?s$/);
       expect(ember.style.getPropertyValue('--ember-rise')).toMatch(/cqh$/);
+      // Only custom properties: the CSS file decides what they move (no inline left or width).
+      const inline = Array.from({ length: ember.style.length }, (_, index) =>
+        ember.style.item(index),
+      );
+      expect(inline.length).toBeGreaterThan(0);
+      expect(inline.filter((name) => !name.startsWith('--'))).toEqual([]);
     }
   });
 

@@ -85,13 +85,15 @@ function makeEmbers(): readonly Ember[] {
 
 const EMBERS = makeEmbers();
 
-/** The motion of one ember goes in custom properties; the prop `style` is CSSOM, which the CSP allows. */
+/**
+ * The place and the motion of one ember go in custom properties, read by TitleScene.css; the prop
+ * `style` is CSSOM, which the CSP allows (I2 spec, 1.3).
+ */
 function emberStyle(ember: Ember): CSSProperties {
   return {
-    left: `${ember.x.toFixed(2)}%`,
-    top: `${ember.y.toFixed(2)}%`,
-    width: `${ember.size}px`,
-    height: `${ember.size}px`,
+    '--ember-x': `${ember.x.toFixed(2)}%`,
+    '--ember-y': `${ember.y.toFixed(2)}%`,
+    '--ember-size': `${ember.size}px`,
     '--ember-rise': `${(-ember.rise).toFixed(1)}cqh`,
     '--ember-drift': `${ember.drift.toFixed(1)}cqw`,
     '--ember-duration': `${ember.duration.toFixed(1)}s`,
@@ -131,7 +133,9 @@ export function TitleScene() {
         <span className="title-scene__fog title-scene__fog--castle" />
         <span
           className="title-scene__lantern"
-          style={{ left: `${LANTERN.x}%`, top: `${LANTERN.y}%` }}
+          style={
+            { '--lantern-x': `${LANTERN.x}%`, '--lantern-y': `${LANTERN.y}%` } as CSSProperties
+          }
         />
         {reducedMotion
           ? null

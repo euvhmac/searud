@@ -42,7 +42,7 @@ describe('AUTH_ERROR_MESSAGES', () => {
     }
   });
 
-  it('says what happened and what to do for an e-mail the Google has not verified', () => {
+  it('says what happened and what to do for an e-mail Google has not verified', () => {
     expect(AUTH_ERROR_MESSAGES.unverified_email).toBe(
       'E-mail não verificado. Confirme na sua conta Google e tente de novo.',
     );

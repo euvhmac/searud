@@ -124,6 +124,8 @@
 /* The lantern: a small warm glow that never settles, from --glow-ember to --accent. */
 .title-scene__lantern {
   position: absolute;
+  inset-inline-start: var(--lantern-x);
+  inset-block-start: var(--lantern-y);
   inline-size: 7%;
   /* The width is a % of the camera, so the ratio is what keeps the glow round. */
   aspect-ratio: 1;
@@ -178,6 +180,10 @@
 /* An ember: a speck of 2 to 4 px that climbs, drifts and goes out. No shadow, no neon. */
 .title-scene__ember {
   position: absolute;
+  inset-inline-start: var(--ember-x);
+  inset-block-start: var(--ember-y);
+  inline-size: var(--ember-size);
+  block-size: var(--ember-size);
   border-radius: 50%;
   pointer-events: none;
   background: var(--glow-ember);
