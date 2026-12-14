@@ -18,7 +18,7 @@ Como os jogadores exploram o mundo que o mestre montou. A referência é Baldur'
 - **D11** · **Animação:** começar no nível 2 (sprites com ciclos: andar, atacar, conjurar, levar dano, morrer), com plano de evoluir para o nível 3 (paper doll: equipamento aparece no boneco) · firme
 - **D12** · As ideias 1–8 do brainstorm de exploração foram aceitas: névoa por visão (explorado × visível), hex em camadas (terreno com custo, estrutura, interação, nota secreta), tipos de interação, transição animada para o local, saque animado, tempo de viagem + encontros aleatórios, marcador do jogador, editor do mestre com export para JSON · firme
 
-- **D13** · **Imagens são geradas por outros modelos** que o usuário já tem (Gemini, ChatGPT/Codex, agentes no Antigravity). O papel do Claude é escrever a direção de arte e os prompts; o usuário dispara os agentes lá · firme (substitui a P18)
+- **D13** · **Imagens são geradas por outros modelos** que o usuário já tem (Gemini, ChatGPT/Codex, agentes no Antigravity). O papel do agente é escrever a direção de arte e os prompts; o usuário dispara os agentes lá · firme (substitui a P18)
 
 - **D14** · **Câmera 3/4 inclinada, como em Civilization VI** (P23 b): vê o telhado e a fachada, bonecos de corpo inteiro, hexes regulares · firme
 - **D15** · **Processo de geração:** uma lista de coisas a gerar + um documento geral de direção de arte. Cada item (a foice mítica, a espada tal) fica a critério criativo do modelo, desde que siga o padrão visual do sistema, para nada destoar · firme
@@ -35,7 +35,7 @@ O usuário pediu para procurar modelos 3D open source (reabre parcialmente a D6 
 
 - **D17** · **Foco em 2D** (direção B: 2D pintado dark fantasy). O 3D sai de cena para mapa, cenário e criaturas; o spike com pipeline 3D e os packs CC0 3D ficam descartados. Exceção em discussão: personagens dos jogadores em 3D (ver `.specs/personagem/grill.md`) · firme
 - **D18** · **Criaturas do mestre via upload de PNG.** O mestre pode subir a imagem da criatura que criou, inclusive imagens que ele já tem (ex.: dos livros de Demon Lord e outros). Essas imagens são Conteúdo da campanha e nunca entram no repo público · firme
-- Proposta do Claude (provisória): **dois níveis de animação.** Catálogo do sistema (personagens dos jogadores e criaturas nossas) = pinturas em partes com animação por recorte, prontas para paper doll. PNG enviado pelo mestre = "miniatura viva" com animação procedural automática (desliza, inclina, pulsa, treme ao levar dano) + efeitos. Um "tratamento de token" uniforme (base, sombra, contorno, correção de cor da campanha) faz imagens de estilos diferentes parecerem do mesmo mundo
+- Proposta (provisória): **dois níveis de animação.** Catálogo do sistema (personagens dos jogadores e criaturas nossas) = pinturas em partes com animação por recorte, prontas para paper doll. PNG enviado pelo mestre = "miniatura viva" com animação procedural automática (desliza, inclina, pulsa, treme ao levar dano) + efeitos. Um "tratamento de token" uniforme (base, sombra, contorno, correção de cor da campanha) faz imagens de estilos diferentes parecerem do mesmo mundo
 
 - **D19** · **Referências visuais: Darkest Dungeon + Warhammer** (P26). Decadência, loucura, sujeira medieval, demônios. Próximo passo: moodboard em `docs/arte/moodboard-v0.md`, rodado no Gemini/ChatGPT · firme
 
@@ -80,12 +80,12 @@ O usuário trouxe https://github.com/YudiG12/lofi-lobby (outra proposta: uma cid
 - **Conformidade de estado por jogador** (deixar para depois, mas não esquecer): cada jogador só recebe atualizações do mapa onde está; ao entrar em outro mapa, carrega o estado atual dele (os bonecos já estão lá e aparecem quando a névoa do personagem chegar perto). Fluido, sem atraso, tudo atualizado para todos
 
 ## Estacionamento (ideias para depois)
-- Tempo de viagem a partir da distância em hexes + encontros aleatórios por tipo de terreno (tabela do mestre) · sugestão do Claude
-- Jogador marca um hex ("vamos para cá") como sugestão; o mestre decide · sugestão do Claude
-- Saque: o item "voa" do baú para a bolsa com animação · sugestão do Claude
-- Transição mapa → local com zoom animado na estrutura · sugestão do Claude
-- Editor do mestre: pintar terreno, arrastar estruturas da biblioteca e exportar de volta para JSON · sugestão do Claude
-- Paper doll: o equipamento do loadout aparece no boneco do mapa · sugestão do Claude
-- Clima e hora do dia (iluminação global) · sugestão do Claude, escala
+- Tempo de viagem a partir da distância em hexes + encontros aleatórios por tipo de terreno (tabela do mestre) · sugestão
+- Jogador marca um hex ("vamos para cá") como sugestão; o mestre decide · sugestão
+- Saque: o item "voa" do baú para a bolsa com animação · sugestão
+- Transição mapa → local com zoom animado na estrutura · sugestão
+- Editor do mestre: pintar terreno, arrastar estruturas da biblioteca e exportar de volta para JSON · sugestão
+- Paper doll: o equipamento do loadout aparece no boneco do mapa · sugestão
+- Clima e hora do dia (iluminação global) · sugestão, escala
 
 ## Fora de escopo

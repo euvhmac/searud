@@ -33,7 +33,7 @@ infra/           Terraform (GCP, tudo em `us-central1`)
 - **Ferramentas genéricas, que servem para tudo.** Nada de mecânica específica por tipo de lugar (casa, torre, caverna): um mecanismo só, como a tabela de encontros atrelada à localidade (mestre D7, D8).
 - **O mestre decide; o sistema sugere e automatiza a contabilidade** (efeitos, contadores, cálculos), sempre com a origem no log: "Baldo tomou 3 de dano, origem: sangramento". Um encontro, por exemplo, só é rolado e só vale quando o mestre manda (mestre D6, D10, D13).
 
-## Princípios técnicos (`.specs/fundacao/stack.md` e parecer do Fable)
+## Princípios técnicos (`.specs/fundacao/stack.md` e parecer técnico)
 - **TypeScript em tudo** (Node 26, pnpm workspaces). O motor de regras (`packages/rules`) é compartilhado entre cliente e servidor.
 - **Estado autoritativo no servidor + log de eventos append-only** (não é event sourcing puro). Tudo o que acontece na sessão é evento. **Comando ≠ evento**: o cliente envia comandos; o servidor valida e emite eventos numerados (`seq`), persistentes ou efêmeros (cursor, régua). O log nunca é editado: desfazer é um evento compensatório. UI otimista no cliente.
 - **A memória é cache, nunca a verdade.** Persistir no Postgres **antes** de transmitir; `UNIQUE (session_id, seq)` garante um único escritor; ao subir, reidratar por snapshot + eventos (o Cloud Run pode matar a instância a qualquer momento).

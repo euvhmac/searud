@@ -1,5 +1,5 @@
 # Spec P2 · CLAUDE.md e AGENTS.md
-Status: aprovada em 2026-12-12 · executor: agente Sonnet (esforço máximo)
+Status: aprovada em 2026-12-12 · executor: agente de IA
 
 ## Objetivo
 Criar as instruções que todo agente de IA (Claude Code, Codex, Cursor etc.) lê ao trabalhar no repo do Searud, para que qualquer sessão futura, do dono ou dos amigos, comece alinhada com os princípios e convenções do projeto.
@@ -26,7 +26,7 @@ Caminhos relativos a `C:\Users\Windows\Desktop\prj-rpg-mesa\`. Decisões revogad
    - feedback dos amigos mestres tem precedência sobre preferências do dono;
    - ferramentas genéricas que servem para tudo, nada específico por tipo de lugar;
    - o mestre decide; o sistema sugere e automatiza a contabilidade.
-4. **Princípios técnicos** (de `stack.md` e do parecer do Fable):
+4. **Princípios técnicos** (de `stack.md` e do parecer técnico):
    - TypeScript em tudo; motor de regras compartilhado entre cliente e servidor;
    - estado autoritativo no servidor + log de eventos append-only; comando ≠ evento;
    - memória é cache: persistir antes de transmitir, `UNIQUE (session_id, seq)`, reidratação;

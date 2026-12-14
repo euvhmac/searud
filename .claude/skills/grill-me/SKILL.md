@@ -72,7 +72,7 @@ Atualizado em: <AAAA-MM-DD>
 - <pergunta> (bloqueia: D?)
 
 ## Estacionamento (ideias para depois)
-- <ideia> · <origem: usuário | sugestão do Claude>
+- <ideia> · <origem: usuário | sugestão>
 
 ## Fora de escopo
 - <item> · <motivo>

@@ -1,5 +1,5 @@
 # Spec P5 · Spec da sprint S0 (fundação técnica)
-Status: aprovada em 2026-12-12 · executor: agente Sonnet (esforço máximo)
+Status: aprovada em 2026-12-12 · executor: agente de IA
 
 ## Objetivo
 Escrever a spec executável da **S0**, a primeira sprint de código do Searud, detalhada o bastante para que agentes implementem tarefa por tarefa, cada uma num PR, sem precisar redescobrir decisões. **Este pacote só escreve documentos:** nada de criar repo, rodar Terraform, `gcloud` ou instalar pacotes.

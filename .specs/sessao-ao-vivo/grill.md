@@ -15,7 +15,7 @@ Como a sessão funciona na mesa: o que os jogadores veem, como rolam dados, como
 
 - **D8** · **Qualquer ordem** dentro da fase dos jogadores: cada um age uma vez na rodada, na ordem que combinarem na call. A fase acaba quando todos tiverem agido e a vez volta para o mestre, que pode forçar o fim da fase se alguém sumir. A tela mostra quem já agiu e quem falta. (O usuário chegou a propor ordem fixa por nível de poder, mas mudou para esta opção) · firme
 - **D9** · **Turno conjunto:** o mestre libera a tela de mais de um jogador para que façam um turno juntos. Conta como o turno de cada um naquela rodada · firme
-- **D10** · **Pegar a vez:** um jogador de cada vez clica em "Meu turno", age e encerra; enquanto isso os outros aguardam. O turno conjunto (D9) é o mestre deixando dois ou mais pegarem a vez juntos · provisória (recomendação do Claude)
+- **D10** · **Pegar a vez:** um jogador de cada vez clica em "Meu turno", age e encerra; enquanto isso os outros aguardam. O turno conjunto (D9) é o mestre deixando dois ou mais pegarem a vez juntos · provisória (recomendação)
 - **D11** · Visual: **2D agora**, na pegada de **Baldur's Gate** (a melhor referência da "forma do sistema": UI, tooltips, ficha, inventário, rolagens). 3D com personagens andando é escala, para lá na frente. A palavra-chave `"modelo"` mantém a porta aberta · firme
 - ~~**D12** · Mapa em grid hexagonal~~ · **revogada** pela D22
 - **D22** · **Mapa top-down com grid quadrado** (feedback de um amigo mestre, que tem precedência: "é bem melhor assim"). Referência: battlemap clássico visto de cima, com interiores visíveis · firme
@@ -40,10 +40,10 @@ Como a sessão funciona na mesa: o que os jogadores veem, como rolam dados, como
 - Efeitos: o tique acontece no início ou no fim do turno do alvo?
 
 ## Estacionamento (ideias para depois)
-- Solicitação de rolagem com contexto: "Teste de Força · 1 bane (Frightened)", com boons/banes já calculados pelo sistema · sugestão do Claude
-- Solicitar rolagem de vários jogadores de uma vez (teste em grupo) · sugestão do Claude
-- Mestre "puxa a câmera" de todos para um ponto do mapa · sugestão do Claude
-- Modo "teatro da mente": imagem em tela cheia + ambiente, sem grid · sugestão do Claude (lacuna nº 6 da pesquisa)
-- Afflictions do SotDL (Frightened, Dazed…) vêm como efeitos prontos na biblioteca · sugestão do Claude
+- Solicitação de rolagem com contexto: "Teste de Força · 1 bane (Frightened)", com boons/banes já calculados pelo sistema · sugestão
+- Solicitar rolagem de vários jogadores de uma vez (teste em grupo) · sugestão
+- Mestre "puxa a câmera" de todos para um ponto do mapa · sugestão
+- Modo "teatro da mente": imagem em tela cheia + ambiente, sem grid · sugestão (lacuna nº 6 da pesquisa)
+- Afflictions do SotDL (Frightened, Dazed…) vêm como efeitos prontos na biblioteca · sugestão
 
 ## Fora de escopo
