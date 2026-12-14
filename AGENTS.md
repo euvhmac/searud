@@ -7,14 +7,16 @@ Searud é um VTT (mesa virtual de RPG) web para o grupo de amigos do dono, come�
 O diferencial não é o tabuleiro, e sim o motor de regras: o mestre escreve as regras como dados, e o sistema aplica efeitos e rolagens, cita a origem no log e guia o jogador, para o mestre gastar a sessão em ambientação e NPCs.
 São três camadas, **Motor** (nosso, genérico) · **Regras** (o mestre escolhe: SotDL ou Livre, esta sem automação de regras) · **Conteúdo** (100% do mestre), com cara de jogo dark fantasy em 2D, não de app.
 
-**Estado atual:** sprint **S0** (fundação técnica) em execução: o monorepo, o Terraform e os arquivos do repositório já existem; o app ainda é um esqueleto. Progresso nas tarefas em `.specs/sprint-00/tarefas.md` e ordem das sprints em `.specs/roadmap.md`.
+**Estado atual:** a sprint **S0** (fundação técnica) segue em **aceite**: o monorepo, o Terraform, o CI/CD e o login com Google já existem, e o fechamento dela é feito à parte (`.specs/sprint-00/tarefas.md`, S0-19). A **I2 (marca e design system) está concluída desde 2026-12-14**, aprovada pelo dono em produção (`.specs/sprint-i2/`); o app tem a tela inicial com cara de jogo e a página `/design-system`, e o resto ainda é esqueleto. Ordem das sprints em `.specs/roadmap.md`.
+
+Onde ficam as coisas da I2: tokens em `apps/web/src/styles/tokens.css`; componentes em `apps/web/src/components/ui/`; imagens otimizadas e `provenance.json` em `apps/web/src/assets/`; a página `/design-system` (pública) em `apps/web/src/design-system/`; o pipeline de imagem em `tools/art/build_ui_assets.py` e o runbook de arte em `docs/runbooks/art-assets.md`.
 
 ## Mapa do repo
 Documentação e memória do projeto:
 - `docs/`: visão do produto (`visao.md`), arte (`arte/`: imagem-mestre, moodboards, bíblia de arte `biblia-v1.md`) e a pesquisa de mercado de VTTs (contexto, não é decisão).
 - `.specs/`: memória do projeto. Um log de decisões por tema (`<tema>/grill.md`), `fundacao/stack.md`, `roadmap.md`, `planejamento/` (specs dos pacotes de planejamento) e, a partir da S0, `sprint-XX/` (spec e tarefas de cada sprint).
 - `.claude/skills/`: skills do Claude Code. A `grill-me` também define o formato dos logs.
-- `docs/adr/` (decisões de arquitetura) e `docs/runbooks/` (como operar: Terraform, banco, deploy).
+- `docs/adr/` (decisões de arquitetura) e `docs/runbooks/` (como operar: Terraform, banco, deploy, assets de arte).
 
 Estrutura do monorepo (criada na S0; o conteúdo de cada pacote cresce sprint a sprint):
 ```text
@@ -24,6 +26,7 @@ packages/rules   motor de regras (fórmulas → AST, efeitos, gatilhos)
 packages/shared  protocolo (comandos e eventos) e schemas Zod do Conteúdo
 packages/vision  visão e névoa, código compartilhado entre cliente e servidor
 infra/           Terraform (GCP, tudo em `us-central1`)
+tools/art        pipeline de imagem (Python + Pillow), rodado localmente, fora do `package.json` e do CI
 ```
 `.github/` tem CODEOWNERS e template de PR; os workflows de CI e deploy entram ao longo da S0.
 
@@ -93,9 +96,10 @@ Para um pacote só: `pnpm --filter @searud/server <script>`. Previstos, ainda n�
 ## Visual
 - A **imagem-mestre** (`docs/arte/moodboard/v1-cena-gemini.png`) define o **estilo**: traço de tinta grosso, dark fantasy e low fantasy pesado, toque cartunesco, silhueta clara. Não define o formato: ela mostra câmera 3/4 e hexágonos, ambos revogados; o mapa é top-down com grid quadrado (exploração D23, D24). Os prompts de cena de `moodboard-v0*.md` ainda pedem hexágonos: não reutilizar como estão.
 - Tudo é 2D por ora (produto D4): o 3D saiu do plano (personagem D6) e o HD-2D está estacionado (exploração D26). Personagem é ilustração por classe, pintada em partes e animada por recorte.
-- Itens **realistas e low fantasy**: uma espada encantada existe, uma espada de lava não. A raridade (6 níveis) aparece no trabalho, no material, na idade e na história do item; **a cor de raridade vive só na interface** (nome, borda do slot, tooltip), nunca na arte do objeto (domínio D17, D18).
-- Interface com **cara de jogo, não de app** (o primeiro protótipo ficou cru e desalinhado): pele dark fantasy "inferno forjado" (ferro enegrecido, couro, runas em brasa) sobre esqueleto de RPG clássico (hotbar, tooltip, painel de personagem, inventário), com muita animação (produto D10, D11; sessão D13).
-- Quem gera as imagens são os modelos do dono (Gemini, ChatGPT); o agente escreve a direção de arte e os **prompts em inglês, anexando a imagem-mestre, sem nunca citar jogos pelo nome**. Referências a outros jogos são internas: nada de tagline ou marca com nome de jogo (produto D12). A bíblia de arte fica em `docs/arte/` (`biblia-v1.md`). As imagens geradas pelo dono podem ir para o repo público (exploração D28, D29), otimizadas e com proveniência.
+- Itens **realistas e low fantasy**: uma espada encantada existe, uma espada de lava não. A raridade (6 níveis) aparece no trabalho, no material, na idade e na história do item; **a cor de raridade vive só na interface** (nome do tooltip e anel do slot), nunca na arte do objeto (domínio D17, D18). Na interface a raridade **nunca é só cor**: o tooltip a escreve por extenso e o slot cheio mostra de 0 a 5 marcas (produto D26).
+- Interface com **cara de jogo, não de app** (o primeiro protótipo ficou cru e desalinhado): pele dark fantasy "inferno forjado" (ferro enegrecido, couro, runas em brasa) sobre esqueleto de RPG clássico (hotbar, tooltip, painel de personagem, inventário), com muita animação (produto D10, D11; sessão D13). A base está pronta (I2, produto D24 a D29): fontes **Pirata One** (títulos) e **Crimson Pro** (textos e números), tokens, componentes em 9-slice e a página `/design-system`, que é a documentação viva.
+- **Como mexer na interface:** cor, fonte, espaçamento e movimento só por **tokens semânticos** (`styles/tokens.css`; cor primitiva fora dele quebra o teste). Componente novo vai em `components/ui/` (CSS puro com prefixo `ui-` e variantes por `data-*`; sem CSS-in-JS nem `<style>` injetado, por causa da CSP) e entra na `/design-system`. Respeitar `prefers-reduced-motion` e o teclado (foco visível). **Imagem nova:** o bruto fica fora do git (`docs/arte/i2/`), a entrada vai no `provenance.json` e o script gera o WebP, dentro do orçamento de peso (exploração D30, D31; passo a passo no runbook de arte).
+- Quem gera as imagens são os modelos do dono (Gemini, ChatGPT); o agente escreve a direção de arte e os **prompts em inglês, anexando a imagem-mestre, sem nunca citar jogos pelo nome**. Referências a outros jogos são internas: nada de tagline ou marca com nome de jogo (produto D12). A bíblia de arte fica em `docs/arte/` (`biblia-v1.md`). As imagens geradas pelo dono ficam no repo público (exploração D28, D29), como WebP otimizado e com proveniência em `provenance.json`; PNG e JPEG brutos nunca entram no git.
 
 ## Onde está cada coisa
 | Preciso de… | Leia |
@@ -111,5 +115,7 @@ Para um pacote só: `pnpm --filter @searud/server <script>`. Previstos, ainda n�
 | Classe, loadout, aparência do personagem | `.specs/personagem/grill.md` |
 | Encontros, regras ao vivo, IA, feedback dos mestres | `.specs/mestre/grill.md` |
 | Estilo visual e prompts de arte | `docs/arte/` (imagem-mestre; `biblia-v1.md`) |
+| Marca, tokens, fontes, componentes, raridade e tela inicial | `.specs/produto/grill.md` (D23 a D29), `.specs/sprint-i2/`, a página `/design-system` |
+| Pipeline de imagem, proveniência e orçamento de peso | `.specs/exploracao/grill.md` (D28 a D31), `docs/runbooks/art-assets.md` |
 | Formato dos logs e como grelhar | `.claude/skills/grill-me/SKILL.md` |
 | Contexto de mercado (VTTs, SotDL) | `docs/VTTs e Ferramentas de Mestre em 2026_...md` (pesquisa, não é decisão) |
