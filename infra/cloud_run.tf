@@ -44,6 +44,9 @@ locals {
     GOOGLE_CLIENT_ID = var.google_oauth_client_id # not a secret
     DEPLOY_SA_EMAIL  = google_service_account.deploy.email
     LOG_LEVEL        = "info"
+    # "true" or "false", exactly: the app refuses any other text at startup (config.ts). Only the
+    # service reads it; the job never checks who may log in.
+    AUTH_OPEN_SIGNUP = tostring(var.auth_open_signup)
   }
 
   # Environment variables read from Secret Manager (NAME => secret id). Always `latest`, so rotating a
