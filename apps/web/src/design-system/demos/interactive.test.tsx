@@ -33,16 +33,6 @@ describe('the rarity samples', () => {
     // The slots are real buttons, named by the item and the rarity.
     expect(within(rarity).getByRole('button', { name: 'Espada longa, mítico' })).toBeTruthy();
   });
-
-  it('shows the colored band variant beside the iron band', () => {
-    render(<DesignSystemPage />);
-
-    const rarity = screen.getByRole('region', { name: 'Raridade' });
-    expect(
-      within(rarity).getByRole('heading', { name: 'Variante: a faixa colorida' }),
-    ).toBeTruthy();
-    expect(rarity.querySelectorAll('.ui-tooltip[data-band-tint]')).toHaveLength(2);
-  });
 });
 
 describe('the Tooltip, ItemSlot and Modal demos', () => {

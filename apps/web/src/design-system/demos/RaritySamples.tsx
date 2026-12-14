@@ -13,8 +13,8 @@ function marksText(marks: number): string {
 }
 
 /**
- * The slot and the tooltip in each rarity (I2 spec, 4.3), on the dark stage, plus the variant with
- * the colored band beside the iron one, for the owner to compare (DP-12). No art of items exists
+ * The slot and the tooltip in each rarity (I2 spec, 4.3), on the dark stage. Only the name takes the
+ * color of the rarity and the band stays iron (DP-12, approved by the owner). No art of items exists
  * yet (S4): an icon of the interface stands in for it.
  */
 export function RaritySamples() {
@@ -49,28 +49,6 @@ export function RaritySamples() {
           ))}
         </ul>
       </TooltipProvider>
-
-      <h4>Variante: a faixa colorida</h4>
-      <p>
-        A maquete do HUD pinta a faixa inteira da cor da raridade. A proposta (DP-12) é só o nome
-        colorido, porque a faixa colorida puxa a cor para a área da arte e briga com o fogo. Aqui as
-        duas lado a lado, só para comparar; trocar é uma linha de CSS.
-      </p>
-      <div className="ds-rarity-pair">
-        {(['epic', 'legendary'] as const).map((id) => (
-          <figure key={id} className="ds-rarity-sample">
-            <Stage backdrop="dark">
-              <TooltipCard title={ITEM} rarity={id}>
-                <p>{BODY}</p>
-              </TooltipCard>
-              <TooltipCard title={ITEM} rarity={id} bandTint>
-                <p>{BODY}</p>
-              </TooltipCard>
-            </Stage>
-            <figcaption>Faixa de ferro (proposta) e faixa colorida, na mesma raridade</figcaption>
-          </figure>
-        ))}
-      </div>
     </>
   );
 }

@@ -45,12 +45,6 @@ describe('TooltipCard', () => {
     expect(container.querySelector('[data-rarity]')).toBeNull();
     expect(container.querySelector('.ui-tooltip__body')).toBeNull();
   });
-
-  it('marks the band tint for the comparison on the page', () => {
-    const { container } = render(<TooltipCard title="x" rarity="epic" bandTint />);
-
-    expect(container.firstElementChild?.hasAttribute('data-band-tint')).toBe(true);
-  });
 });
 
 describe('Tooltip', () => {

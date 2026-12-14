@@ -1,6 +1,8 @@
 # Tarefas da I2 · Marca e design system
 
-Status: **aprovada pelo dono em 2026-12-13** · Atualizado em: 2026-12-13 · Spec: `.specs/sprint-i2/spec.md` (todas as seções citadas aqui são dela)
+Status: **concluída em 2026-12-14** (spec e tarefas aprovadas pelo dono em 2026-12-13; página do design system e tela inicial aprovadas por ele em produção em 2026-12-14) · Atualizado em: 2026-12-14 · Spec: `.specs/sprint-i2/spec.md` (todas as seções citadas aqui são dela)
+
+Entregue pelos PRs: I2-01 #26 (e a escolha das fontes, que o #27 aplicou), I2-02 #25, I2-03 #28, I2-04 #30, I2-05 #31, I2-06 #32, I2-07 #33, I2-08 #34; a I2-09 é o PR de fechamento.
 
 São **9 tarefas ordenadas**. Cada uma cabe em **um PR revisável** ou é um **passo do dono**, marcado **[dono]**. Um agente deve conseguir pegar, por exemplo, a `I2-06`, ler as seções que ela cita e executá-la sem perguntas de arquitetura: o que os logs não decidiam está na spec como **decisão proposta (DP-nn)**. Nenhuma tarefa começa antes de o dono aprovar a spec (fundação D18).
 
@@ -265,10 +267,10 @@ I2-08 precisa de I2-05 (Button, Frame) e I2-06 (Notification); não precisa da I
   3. Documentação: promover as DPs aprovadas a decisões em `.specs/produto/grill.md` e `.specs/exploracao/grill.md`; atualizar a bíblia (9.1 fontes escolhidas, 9.3 e 13: HUD validado, segundo sinal de raridade, pendências fechadas pela I2, `[proposta]` que viraram `[regra]`); marcar a I2 como concluída no `.specs/roadmap.md`; atualizar a seção "Visual" e o "Estado atual" do `AGENTS.md` (onde ficam tokens, componentes, assets e o runbook de arte).
 - **Arquivos tocados:** `apps/web/package.json`, lock, `styles/fonts.css`, `styles/tokens.css` (se a escolha mudar o padrão), `design-system/sections/Typography.tsx`; `.specs/produto/grill.md`, `.specs/exploracao/grill.md`, `.specs/roadmap.md`, `docs/arte/biblia-v1.md`, `AGENTS.md`.
 - **Pronto quando:**
-  - [ ] A1 a A14 com evidência; nenhum item vermelho sem decisão registrada;
-  - [ ] só as duas fontes escolhidas instaladas; `/` e `/design-system` sem as candidatas;
-  - [ ] decisões, bíblia, roadmap e `AGENTS.md` atualizados;
-  - [ ] pendências para a S1 listadas no PR (camadas da tela inicial com novos prompts, itens de menu da S1, favicon simplificado se ficou pendente, Motion se a S1 precisar).
+  - [x] A1 a A14 com evidência; nenhum item vermelho sem decisão registrada;
+  - [x] só as duas fontes escolhidas instaladas; `/` e `/design-system` sem as candidatas;
+  - [x] decisões, bíblia, roadmap e `AGENTS.md` atualizados;
+  - [x] pendências para a S1 listadas no PR (camadas da tela inicial com novos prompts, itens de menu da S1, favicon simplificado se ficou pendente, Motion se a S1 precisar).
 - **Testes:** `pnpm check` verde; teste da página ajustado ao fim do seletor.
 - **Ação do dono:** **sim** (passos 1 a 3).
 
@@ -276,9 +278,9 @@ I2-08 precisa de I2-05 (Button, Frame) e I2-06 (Notification); não precisa da I
 
 ## 5. Checklist de fechamento da I2 (resumo)
 
-- [ ] Termos de uso decididos antes do primeiro commit de imagem; nenhum bruto no git.
-- [ ] `/design-system` e tela inicial aprovadas pelo dono em produção.
-- [ ] `pnpm check` e os gates do CI verdes; testes atuais intactos.
-- [ ] Assets dentro do orçamento; `/` ≤ 600 KB de imagens e fontes e ≤ 900 KB no total; Lighthouse desktop ≥ 90 e acessibilidade ≥ 95.
-- [ ] Contraste, teclado e movimento reduzido conferidos; nenhuma chamada a terceiros nem violação de CSP.
-- [ ] Fontes escolhidas; decisões promovidas; bíblia, roadmap e `AGENTS.md` atualizados.
+- [x] Termos de uso decididos antes do primeiro commit de imagem; nenhum bruto no git.
+- [x] `/design-system` e tela inicial aprovadas pelo dono em produção.
+- [x] `pnpm check` e os gates do CI verdes; testes atuais intactos (as poucas asserções alteradas foram justificadas nos PRs).
+- [x] Assets dentro do orçamento; `/` ≤ 600 KB de imagens e fontes e ≤ 900 KB no total; Lighthouse desktop ≥ 90 e acessibilidade ≥ 95.
+- [x] Contraste, teclado e movimento reduzido conferidos; nenhuma chamada a terceiros nem violação de CSP (exceto a sonda `Function("")` do Zod 4, anterior à I2, que está na lista da S1).
+- [x] Fontes escolhidas; decisões promovidas; bíblia, roadmap e `AGENTS.md` atualizados.

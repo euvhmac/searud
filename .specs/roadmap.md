@@ -1,5 +1,5 @@
 # Roadmap de sprints
-Atualizado em: 2026-12-12 · status: **proposta para aprovação**
+Atualizado em: 2026-12-14 · status: **proposta para aprovação**
 
 Ordem decidida (produto D20): identidade → fundação → telas iniciais → motor de regras → sessão e lado do jogador → combate → ferramentas do mestre.
 
@@ -27,6 +27,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 - **Pronto quando:** a página do design system e o protótipo da tela inicial estão aprovados
 - **Depende de:** I1 e o lote de arte da I2 aprovado no checklist da bíblia (produto D22)
 - **De você:** gerar as imagens de `docs/arte/prompts-i2/`
+- **Status: concluída em 2026-12-14**, aprovada pelo dono em produção (página do design system e tela inicial, deslogado e logado, no computador e no celular). Decisões em `.specs/produto/grill.md` (D23 a D29) e `.specs/exploracao/grill.md` (D29 a D31); spec e tarefas em `.specs/sprint-i2/`. Entregues: tokens, fontes (Pirata One e Crimson Pro), pipeline de imagem com proveniência (`docs/runbooks/art-assets.md`), componentes base em 9-slice (`apps/web/src/components/ui/`), a página `/design-system` e a tela inicial na `/`. Ficou para a S1 o que a I2 deixou de fora (ver a S1)
 
 ---
 
@@ -44,6 +45,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 - **Entregas:** tela inicial animada (design system aplicado) · Opções (áudio, qualidade gráfica, conta) · **Minhas campanhas** · **Criar campanha** (escolher Regras: SotDL ou Livre, ajustes expostos; quem cria é o mestre) · **convites + caixa de notificações** · **tela da campanha** (histórico vazio, próxima sessão com data/hora, botão que ativa na data e após o mestre liberar) · sair da campanha (o personagem fica salvo)
 - **Pronto quando:** você cria uma campanha, convida um amigo, ele aceita pela notificação e os dois veem a campanha com a próxima sessão agendada
 - **Depende de:** S0, I2
+- **Herdado da I2:** camadas de verdade da tela inicial (parallax), com prompts novos · itens do menu inicial conforme as telas nascerem (a I2 só tem os que funcionam) · Motion, só se a animação de layout pedir · corrigir a violação de CSP da sonda `Function("")` do Zod 4 (sugestão: `z.config({ jitless: true })`; PR à parte) · mensagens de erro de `?auth_error=` que passam de duas linhas a 320 px (4 de 5) · rolagem horizontal a 360 px na seção Marca da página do design system
 
 ### S2 · Núcleo de tempo real → **M2**
 - **Entregas:** protocolo de comandos e eventos (Zod) · log append-only com `UNIQUE (session_id, seq)` · **persistir antes de transmitir** · reidratação por snapshot + eventos · reconexão por `seq` com replay · heartbeat · projeção por jogador (o que cada um pode ver) · eventos efêmeros (cursor, régua) · desfazer como evento compensatório · ciclo da sessão (preparada → ao vivo ⇄ pausada → concluída) · **antessala**: jogadores entram, se veem, o mestre clica em "Abrir sessão" e todos passam juntos pela transição
@@ -107,7 +109,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 ## Trilha de arte (paralela, dirigida por você com os modelos de imagem)
 | Para a sprint | Assets |
 |---|---|
-| I2 | logo, molduras e texturas de UI |
+| I2 | logo, molduras e texturas de UI (feito em 2026-12-14) |
 | S1 | arte da tela inicial (fundo animado em camadas) |
 | S4 | bonecos de 3–4 classes em partes (cabeça, tronco, braços, pernas, arma), 2–3 armaduras cada · ícones de itens da demo |
 | S5 | um battlemap da vila no estilo da bíblia |

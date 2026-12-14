@@ -1,5 +1,5 @@
 # Bíblia de arte v1 · Searud
-Atualizada em: 2026-12-13 · status: **v1 aprovada pelo dono** (sprint I1; exploração D27) · base da I2 (marca e design system) e de toda a trilha de arte
+Atualizada em: 2026-12-14 · status: **v1 aprovada pelo dono** (sprint I1; exploração D27); a interface (seções 3.3 e 9) foi validada pela I2 em 2026-12-14 (produto D24 a D29) · base de toda a trilha de arte
 
 ## Para que serve
 Centenas de assets serão gerados **separadamente** por modelos de imagem (Gemini, ChatGPT e outros), disparados pelo dono do projeto (exploração D13, D15). Este guia existe para que todos pareçam ter saído da **mesma mão: a da imagem-mestre**, `docs/arte/moodboard/v1-cena-gemini.png`, aprovada pelo dono ("se a gente conseguir replicar essa imagem a nível de software, é sensacional, é exatamente o que eu pensei", exploração D23).
@@ -29,6 +29,8 @@ Cada regra vem de uma decisão vigente ou de uma **medição feita na própria i
 | personagem D5 a D7 | Boneco 2D por classe, pintado em partes, animado por recorte; 2 ou 3 armaduras por classe; cor por máscara; arma equipada aparece na mão |
 | domínio D17, D18 | 6 raridades com cor; itens realistas, low fantasy; cor de raridade só na interface |
 | produto D10, D11 | Interface dark fantasy "demoníaca": esqueleto de RPG clássico, pele de ferro forjado em brasa (M1) |
+| produto D23, D24, D26 | Fontes da interface (Pirata One e Crimson Pro), tokens e raridade com segundo sinal: ver 3.3 e 9 |
+| exploração D29 a D31 | As imagens geradas ficam no repo como WebP em `apps/web/src/assets/`, com proveniência em `provenance.json` e o pipeline em `tools/art/` (runbook `docs/runbooks/art-assets.md`) |
 | produto D12 | Outros jogos são referência interna e não vão na tagline; esta bíblia estende a regra aos prompts de imagem: **nunca** citar jogos pelo nome |
 | sessão D13, D18 | "Cara de jogo, não de app" e tudo muito animado: o que se anima (bonecos, criaturas) é pintado em peças e camadas |
 
@@ -38,7 +40,7 @@ Cada regra vem de uma decisão vigente ou de uma **medição feita na própria i
 
 | Sprint | Assets | Seções |
 |---|---|---|
-| I2 | logo, molduras e texturas de UI | 9 e 11 (peça de UI); logo fica fora da v1 |
+| I2 (feita em 2026-12-14) | logo, molduras e texturas de UI | 9 e 11 (peça de UI), validadas pela I2; o logo nasceu na I2 e não tem seção na v1 |
 | S1 | arte da tela inicial (fundo animado em camadas) | fora da v1 (seção 13) |
 | S4 | bonecos de 3 a 4 classes em partes, 2 a 3 armaduras cada; ícones de itens da demo | 6 e 8 |
 | S5 | um battlemap da vila no estilo da bíblia | 5 |
@@ -185,7 +187,7 @@ A coluna soma 96,5%; os 3,5% restantes são os dois tons abaixo.
 - **Nos prompts** vão de 6 a 10 hexadecimais (já nos templates). Os modelos tratam o código como dica, não como garantia: confira no checklist.
 
 ### 3.3 Cores de raridade (interface)
-**[proposta]** Estas seis **não foram medidas**: a imagem-mestre não tem verde, azul nem roxo. Foram calculadas para conviver com a paleta, com estes critérios: (a) contraste mínimo de 4,5:1 sobre o painel `sombra-ferro` (`#1c1919`), que é o fundo da UI; (b) croma (C*) entre cerca de 27 e 62, a faixa que vai do manto (C* 28) ao laranja do fogo (C* 64), para a cor aparecer na moldura sem competir com o fogo (o cinza comum, C* 7, é a exceção); (c) matiz puxado para o quente, para não "gritar" contra o marrom; (d) distância mínima entre pares (ΔE76) de 33 em visão normal. A I2 transforma em tokens e pode derivar variantes (hover, borda mais funda).
+**[regra]** Estas seis **não foram medidas**: a imagem-mestre não tem verde, azul nem roxo. Foram calculadas para conviver com a paleta, com estes critérios: (a) contraste mínimo de 4,5:1 sobre o painel `sombra-ferro` (`#1c1919`), que é o fundo da UI; (b) croma (C*) entre cerca de 27 e 62, a faixa que vai do manto (C* 28) ao laranja do fogo (C* 64), para a cor aparecer na moldura sem competir com o fogo (o cinza comum, C* 7, é a exceção); (c) matiz puxado para o quente, para não "gritar" contra o marrom; (d) distância mínima entre pares (ΔE76) de 33 em visão normal. A I2 as transformou em tokens `--rarity-*` (`apps/web/src/styles/tokens.css`), sem derivar variantes, e o dono as aprovou na página do design system em 2026-12-14 (produto D26).
 
 | Raridade | Hex | Matiz / S (HSV) | Contraste sobre `#1c1919` | Ajuste para a paleta |
 |---|---|---|---|---|
@@ -193,12 +195,12 @@ A coluna soma 96,5%; os 3,5% restantes são os dois tons abaixo.
 | Incomum (verde) | `#7c9a4e` | 84° / 0,49 | 5,5:1 | Verde de musgo e bile, puxado para o oliva; é o primeiro matiz "fora" do marrom |
 | Raro (azul) | `#5f8fb8` | 208° / 0,48 | 5,1:1 | Azul-aço, o de menor croma entre os coloridos (C* 27) |
 | Épico (roxo) | `#a278b8` | 279° / 0,35 | 4,9:1 | Ameixa machucada, dessaturada |
-| Lendário (amarelo) | `#d4ae3a` | 45° / 0,73 | 8,3:1 | Ouro velho. É a raridade mais próxima do fogo (ΔE 19 da `chama`, 37 do `laranja`): conferir na I2 que não se confunde com chama |
+| Lendário (amarelo) | `#d4ae3a` | 45° / 0,73 | 8,3:1 | Ouro velho. É a raridade mais próxima do fogo (ΔE 19 da `chama`, 37 do `laranja`): a página do design system a mostra ao lado das outras cinco, e o dono aprovou sem pedir ajuste |
 | Mítico (vermelho) | `#d85a5c` | 359° / 0,58 | 4,6:1 | Carmesim; ΔE 28 da `brasa`, 32 do `laranja` e 39 do `sangue-seco`. Precisa ser mais claro que o "vermelho profundo" do prompt 4 para passar em contraste |
 
-- **[proposta]** Sobre o painel mais claro da UI, `#2c2721` (`sombra-terra`), todas passam de 3,9:1 (a pior é a mítica); o mínimo para borda e componente gráfico é 3:1.
-- **[pendente]** Sob deuteranopia, azul × roxo ficam quase iguais (ΔE76 2,7; sob protanopia, 6,6) e verde × vermelho se aproximam (deuteranopia, 5,4). Por isso a cor **nunca é o único sinal**: o nome da raridade é escrito no tooltip e a I2 deve acrescentar um segundo sinal na moldura. Validar com simulador na I2.
-- **[proposta]** Cores de texto sobre painel `#1c1919`: corpo `aco-claro` (8,4:1), secundário `osso` (5,7:1), título `chama` (9,2:1). `reboco` (3,5:1) e `pedra` (2,6:1) **não servem para texto**.
+- **[regra]** Sobre o painel mais claro da UI, `#2c2721` (`sombra-terra`), todas passam de 3,9:1 (a pior é a mítica); o mínimo para borda e componente gráfico é 3:1. O teste de tokens (`apps/web/src/styles/tokens.test.ts`) exige 4,5:1 sobre `--surface-panel` e 3:1 sobre `--surface-raised`.
+- **[regra]** Sob deuteranopia, azul × roxo ficam quase iguais (ΔE76 2,7; sob protanopia, 6,6) e verde × vermelho se aproximam (deuteranopia, 5,4). Por isso a cor **nunca é o único sinal**. O segundo sinal, definido na I2 (produto D26): a raridade escrita por extenso no tooltip, de 0 (comum) a 5 (mítico) losangos no pé do slot cheio e a raridade no nome acessível do slot. Validado na página do design system com a emulação de deficiência visual do Chrome (deuteranopia, protanopia, tritanopia): raro e épico (e verde e vermelho) ficam parecidos na cor, mas distintos pelo texto e pelas marcas.
+- **[regra]** Cores de texto sobre painel `#1c1919`: corpo `aco-claro` (8,4:1, `--text-body`), secundário `osso` (5,7:1, `--text-muted`), título `chama` (9,2:1, `--text-title`). `reboco` (3,5:1) e `pedra` (2,6:1) **não servem para texto**. O teste de tokens vigia os pares.
 
 ---
 
@@ -446,7 +448,7 @@ Gere nesta ordem e **aprove cada etapa antes da seguinte**. O boneco montado apr
 - **[regra]** Itens **realistas, low fantasy** (domínio D18). Uma espada encantada existe; uma espada de lava, não. Magia, quando há, é **sutil e inquietante**.
 - **[regra]** A **raridade aparece na arte** pela **qualidade do trabalho, pelo material, pela idade e pela história** do item (domínio D18).
 - **[regra]** A **cor de raridade** (D17) fica **só na interface**: nome do item, borda do slot, tooltip. Nunca pinte a cor da raridade no objeto (o incomum não é "verde", o raro não é "azul"; nem fita, nem gema colorida "de propósito"). Gemas são gastas e opacas; não acendem.
-- **[proposta]** O ícone é entregue **sem moldura**: o slot e a borda de raridade são componentes de UI (I2). O prompt 4 desenha uma moldura de ferro com linha colorida **só para testar** se a raridade se lê; em produção, não.
+- **[proposta]** O ícone é entregue **sem moldura**: o slot e o anel de raridade são componentes de UI (o `ItemSlot` da I2, produto D26). Segue proposta até a S4: o prompt 01 da I2 (ícones de raridade) foi descartado e nenhum ícone de item foi gerado. O prompt 4 desenha uma moldura de ferro com linha colorida **só para testar** se a raridade se lê; em produção, não.
 - **[regra]** Cada item fica a critério criativo do modelo dentro do padrão (exploração D15): descreva o item em 1 a 2 linhas e deixe a escada de raridade decidir o resto.
 
 ### 8.2 Escada de raridade
@@ -474,7 +476,7 @@ Gere nesta ordem e **aprove cada etapa antes da seguinte**. O boneco montado apr
 ---
 
 ## 9. Interface (HUD)
-> **[pendente]** até o **prompt 7b** (HUD sobre battlemap top-down, `docs/arte/moodboard-v0-prontos.md`) ser rodado com a imagem-mestre anexada. A direção vem do produto D10 e D11; o resto é proposta a validar.
+> **[regra]** Validada pela I2 em 2026-12-14. O HUD de referência (prompt 02 da I2, `docs/arte/prompts-i2/02-hud-sessao.md`, gerado no Gemini em 2026-12-13, no lugar do prompt 7b do moodboard) e o lote de peças (prompts 03 a 16) passaram no checklist da seção 12, e o dono aprovou em produção a página do design system e a tela inicial (produto D24 a D29). Seguem **[pendente]** só as peças que a I2 não entregou (9.3). A direção vem do produto D10 e D11.
 
 ### 9.1 Linguagem de materiais
 **[regra]** Pegada **"inferno forjado"** (M1; produto D11): esqueleto de RPG clássico (hotbar, tooltips, painel de personagem, inventário) com pele dark fantasy "demoníaca".
@@ -482,33 +484,33 @@ Gere nesta ordem e **aprove cada etapa antes da seguinte**. O boneco montado apr
 - **Painel:** couro rachado escuro ou ferro escuro.
 - **Runas** gravadas no metal, com **brilho de brasa**, pequeno e raro.
 - **Acentos:** vermelho infernal e laranja queimado (`brasa`, `laranja`), em filetes finos.
-- **Tipografia (prompt 7):** display com inspiração blackletter para títulos, serifa limpa e legível para estatísticas. **[pendente]** A escolha das fontes é da I2.
+- **Tipografia (prompt 7):** display com inspiração blackletter para títulos, serifa limpa e legível para estatísticas. **[regra]** Escolhidas pelo dono entre 6 candidatas OFL (produto D23, D24): **Pirata One** nos títulos (só títulos curtos, a partir de `--text-lg`, nunca em texto corrido, sempre em peso 400 e sem negrito sintético) e **Crimson Pro** nos textos, rótulos e números (`lining-nums tabular-nums`). Empacotadas pelo `@fontsource`, sem chamada a terceiros.
 - **Não confirmado** (produto D11): pergaminho em telas de leitura e osso para corrupção. Fora desta versão.
 
 ### 9.2 Legibilidade primeiro
-- **[proposta]** Texto com contraste mínimo de **4,5:1** sobre o painel; fundo de painel `sombra-ferro` (`#1c1919`) ou `sombra-terra` (`#2c2721`). Cores de texto na seção 3.3.
-- **[regra]** Cor de raridade só em nome, borda do slot e tooltip.
-- **[proposta]** **Brilho** na UI: só em **runas e estados ativos**, de `brasa` até `laranja`, com raio pequeno. Nunca `nucleo`, nunca neon.
-- **[proposta]** Miolo das molduras **vazio e limpo**: o texto e o ícone entram depois, pelo código.
+- **[regra]** Texto com contraste mínimo de **4,5:1** sobre o painel (vigiado por `tokens.test.ts`); fundo de painel `sombra-ferro` (`#1c1919`) ou `sombra-terra` (`#2c2721`). Cores de texto na seção 3.3.
+- **[regra]** Cor de raridade só no nome (do item e do tooltip) e no anel do slot; a moldura de ferro e a faixa do tooltip não mudam de cor (produto D26).
+- **[regra]** **Brilho** na UI: só em **runas e estados ativos**, de `brasa` até `laranja`, com raio pequeno (`--glow-active`). Nunca `nucleo`, nunca neon.
+- **[regra]** Miolo das molduras **vazio e limpo**: o texto e o ícone entram depois, pelo código (o pipeline achata o miolo de cada peça).
 
 ### 9.3 Componentes (da I2) × material
-**[pendente]** Proposta de material por componente, a validar:
+**[regra]** Material por componente, **validado na I2** nos componentes entregues (coluna "I2", código em `apps/web/src/components/ui/`, todos na página `/design-system`); o que a I2 não entregou segue **[pendente]**:
 
-| Componente | Material e forma | Estados |
-|---|---|---|
-| Moldura de janela | Ferro enegrecido, rebites, cantos em garra | normal |
-| Painel | Couro rachado ou ferro escuro, miolo limpo | normal |
-| Botão | Placa de ferro com borda gasta; runa em brasa só no estado ativo | normal, hover, pressionado, desabilitado |
-| Tooltip de item | Painel escuro com faixa de título; nome na cor da raridade | normal |
-| Slot de item | Moldura de ferro quadrada; borda na cor da raridade (UI) | vazio, cheio, selecionado |
-| Hotbar (prompt 7: 10 slots) | Faixa de ferro com slots quadrados e um orbe redondo em cada ponta | normal, selecionado |
-| Barra e orbe de vida | Moldura de ferro; vermelho profundo para vida; segundo recurso em verde doentio (prompt 7) | cheio, baixo, vazio |
-| Ordem de turno e party frame | Faixa estreita de retratos pequenos em molduras de ferro; party frame com retrato, barra de vida e ícones de efeito com contador de turnos (prompt 7) | normal, ativo |
-| Dado d20 do pedido de rolagem | Dado grande no centro da tela; o brilho dele é efeito do motor, não arte da peça (prompt 7) | rolando, resultado |
-| Notificação, modal, campo de formulário | Mesma linguagem, mais discreta | normal, foco, erro |
+| Componente | Material e forma | Estados | I2 |
+|---|---|---|---|
+| Moldura de janela | Ferro enegrecido, rebites, cantos em garra | normal | feito (`Frame`) |
+| Painel | Couro rachado ou ferro escuro, miolo limpo | normal | feito (`Panel`, com véu escuro sobre o couro) |
+| Botão | Placa de ferro com borda gasta; runa em brasa só no estado ativo | normal, hover, pressionado, desabilitado | feito (`Button`; as runas acendem no hover) |
+| Tooltip de item | Painel escuro com faixa de título; nome na cor da raridade | normal | feito (`Tooltip`; faixa de ferro, só o nome colorido) |
+| Slot de item | Moldura de ferro quadrada; anel interno na cor da raridade (UI) e marcas de raridade | vazio, cheio, selecionado | feito (`ItemSlot`) |
+| Hotbar (prompt 7: 10 slots) | Faixa de ferro com slots quadrados e um orbe redondo em cada ponta | normal, selecionado | **[pendente]** (fora da I2) |
+| Barra e orbe de vida | Moldura de ferro; vermelho profundo para vida (`#b23a30`); segundo recurso em verde doentio (`#5f7d38`) (prompt 7) | cheio, baixo, vazio | feito (`Bar`, `Orb`) |
+| Ordem de turno e party frame | Faixa estreita de retratos pequenos em molduras de ferro; party frame com retrato, barra de vida e ícones de efeito com contador de turnos (prompt 7) | normal, ativo | **[pendente]** (fora da I2) |
+| Dado d20 do pedido de rolagem | Dado grande no centro da tela; o brilho dele é efeito do motor, não arte da peça (prompt 7) | rolando, resultado | **[pendente]** (fora da I2) |
+| Notificação, modal, campo de formulário | Mesma linguagem, mais discreta | normal, foco, erro | feito (`Notification`, `Modal`, `TextField`) |
 
 ### 9.4 Formato de entrega
-**[proposta]** Uma peça por vez, **frontal, simétrica, ortográfica**, sem perspectiva, sem sombra externa; **fatiável em 9 partes** (cantos distintos, bordas retas que esticam, centro vazio); sem texto, letras, números ou ícones dentro (Template 5).
+**[regra]** (validado na I2) Uma peça por vez, **frontal, simétrica, ortográfica**, sem perspectiva, sem sombra externa; **fatiável em 9 partes** (cantos distintos, bordas retas que esticam, centro vazio); sem texto, letras, números ou ícones dentro (Template 5).
 
 ---
 
@@ -535,15 +537,15 @@ Os templates estão em **inglês** (os modelos seguem melhor) e **podem ser cola
 2. **Anexe `docs/arte/moodboard/v1-cena-gemini.png`** (a imagem-mestre). Para boneco em outro estilo de armadura, folha de peças ou criatura de um bestiário já aprovado, anexe **também** o asset aprovado como **segunda imagem**.
 3. Preencha os `[COLCHETES]` e apague as opções que não usa.
 4. Gere de 3 a 4 variações, **rode nos dois modelos** quando a decisão for importante, e confira no checklist (seção 12). Descarte as que copiarem a composição, a grade hexagonal ou a luz da imagem-mestre.
-5. Aprovado? Guarde o prompt, o modelo e a data junto do asset **[proposta]** e anexe o asset aprovado como referência 2 no próximo da série.
+5. Aprovado? Guarde o prompt, o modelo e a data junto do asset **[regra]** (`provenance.json`, exploração D31) e anexe o asset aprovado como referência 2 no próximo da série.
 
 **Dicas de operação [proposta, a validar no primeiro lote]**
 - Se o modelo puxar a câmera 3/4, a grade hexagonal ou o brilho do fogo da imagem-mestre, repita a frase "Do NOT copy" e acrescente "strictly top-down" ou "no glow".
-- Se não houver fundo transparente de verdade (xadrez falso, fundo cinza), peça de novo com "flat solid pure magenta #FF00FF background" e recorte depois. A ferramenta de recorte é **[pendente]**.
+- Se não houver fundo transparente de verdade (xadrez falso, fundo cinza), peça de novo com "flat solid pure magenta #FF00FF background" e recorte depois. A ferramenta de recorte e de limpeza de franja e halo é o `tools/art/build_ui_assets.py` (exploração D31).
 - Para a mesma classe ou bestiário, mantenha a conversa aberta e peça variações dentro dela.
 - **Nunca cite jogos, estúdios ou artistas pelo nome.** Os templates não citam; mantenha assim ao editar.
 
-> Os templates ainda **não foram rodados**. São a v1: rode, avalie com o checklist e ajuste a bíblia onde falharem.
+> O **Template 5** (peça de UI) foi rodado na I2, nos prompts 05 a 14 de `docs/arte/prompts-i2/`, e validado: as peças passaram no checklist e estão em produção. Os outros templates (1 a 4) ainda **não foram rodados**. São a v1: rode, avalie com o checklist e ajuste a bíblia onde falharem.
 
 ### Template 1 · Battlemap top-down
 **Preencha:** o lugar e o conteúdo; interior em corte (o padrão, D24) ou exterior com telhado; o tamanho em casas; o chão e os detalhes; o formato. **Anexe:** imagem-mestre.
@@ -635,7 +637,7 @@ Avoid: lava, fire, flames, glowing blades, neon, crystals, sparkles, particles, 
 ```
 
 ### Template 5 · Peça de UI
-**Preencha:** a peça; o interior (transparente ou escuro); o formato. **Anexe:** imagem-mestre. **Pendente de validação** (seção 9).
+**Preencha:** a peça; o interior (transparente ou escuro); o formato. **Anexe:** imagem-mestre e, nas peças da mesma série, o HUD aprovado (`docs/arte/i2/ui-hud-v2.jpeg`, fora do git) como segunda imagem. **Validado na I2** (seção 9).
 
 ```
 Use the attached image ONLY as the style reference for the hand-painted rendering: heavy warm-black ink outlines of varied thickness, flat muted colors with hard-edged shading, worn and weathered materials, grim mood. Do NOT copy its scene, camera angle, characters or hexagonal grid.
@@ -693,14 +695,15 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 
 ## 13. Pendências
 **Depende do prompt 4 (ícones v2; na I2, `docs/arte/prompts-i2/01-icones-raridade.md`)**
+- O dono descartou o prompt 01 na I2: estas pendências passam para a S4 (ícones de itens da demo).
 - Validar a escada de raridade (8.2), a orientação diagonal e a legibilidade a 64 px.
 - Confirmar o ícone **sem moldura** em produção (a moldura do prompt 4 é só teste).
 - Conferir se a arma "na mão" (peça) e o ícone ficam coerentes.
 
 **Depende do prompt 7b (HUD; na I2, `docs/arte/prompts-i2/02-hud-sessao.md`)**
-- Validar a linguagem de materiais, o nível de brilho das runas e a fatiabilidade em 9 partes (seção 9).
-- Escolher as fontes (blackletter para título, serifa para estatística) na I2.
-- Decidir o uso de pergaminho e osso (produto D11: não confirmado).
+- ~~Validar a linguagem de materiais, o nível de brilho das runas e a fatiabilidade em 9 partes (seção 9).~~ Feito na I2 (produto D24, D25).
+- ~~Escolher as fontes (blackletter para título, serifa para estatística) na I2.~~ Feito: Pirata One e Crimson Pro (produto D23).
+- Decidir o uso de pergaminho e osso (produto D11: não confirmado). Segue aberto.
 
 **Depende da P35 (como o boneco aparece no mapa)**
 - Token redondo, figura de cima ou miniatura de papel: define a vista dos bonecos (6.1), a base e a sombra da criatura (7.2) e se o `head` vira retrato.
@@ -711,17 +714,17 @@ O trecho foi testado: na imagem-mestre dá luma 0,181, saturação 0,28 e R/B 1,
 - Criaturas do catálogo em partes ou em PNG único (7.1); o "tratamento de token" do mestre (7.2) está **a confirmar**.
 - Quais são as 3 a 4 classes da demo e quantos estilos cada uma tem (S3 e S4); se ancestralidade muda o boneco (personagem, em aberto); se rosto e cabelo voltam como variação (personagem D3, suspensa).
 - Se a máscara tinge o metal ou só o tecido (6.7).
-- Cores de raridade finais, segundo sinal para daltônicos e tokens de UI (I2).
-- Logo, tipografia, voz e manual da marca (I2); arte da tela inicial (S1); efeitos de magia, ícones de efeitos e spritesheets (S6 e S7): **fora da v1**, ainda sem diretriz validada.
+- ~~Cores de raridade finais, segundo sinal para daltônicos e tokens de UI (I2).~~ Feito na I2 (produto D24, D26).
+- ~~Logo, tipografia, voz e manual da marca (I2).~~ Logo, tipografia e voz foram feitos na I2 (produto D24, D27); do manual da marca falta só o significado e a origem do nome. Camadas de verdade da tela inicial (S1; a I2 usou uma imagem única); efeitos de magia, ícones de efeitos e spritesheets (S6 e S7): **fora da v1**, ainda sem diretriz validada.
 
 **Calibragens e técnica ainda não validadas**
 - Exposição dos assets (regra do degrau, luma 0,22 a 0,32), limites de alerta de cor (saturação 0,40 e R/B 1,6) e luz de forma fixa do alto à esquerda: calibrar no primeiro battlemap e no primeiro boneco.
 - Resolução dos assets (100 px por casa; boneco de 1000 a 1500 px) e **upscale** das saídas dos modelos.
-- Como obter **alfa limpo** e **máscaras** das saídas dos modelos (6.7; dicas da seção 11).
-- Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket). Os termos de uso das imagens geradas foram liberados para o repo público (exploração D29).
+- Como obter **alfa limpo** (resolvido para as peças de UI pelo pipeline, exploração D31) e **máscaras** (6.7) das saídas dos modelos (dicas da seção 11).
+- ~~Convenção de pasta e nomes, proveniência (prompt, modelo, data) e onde ficam os assets aprovados (repo × bucket).~~ Feito na I2: `apps/web/src/assets/` e `provenance.json` (exploração D30, D31). Os termos de uso das imagens geradas foram liberados para o repo público (exploração D29).
 - Vegetação viva (a imagem-mestre não tem verde); "sem grade pintada" (5.2) depende de confirmar na S5.
 
-**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7b; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia.
+**Lote de validação sugerido (v1.1).** Transforma as propostas em regras: (1) prompt 4; (2) prompt 7b; (3) um battlemap exterior e um interior (Template 1); (4) uma classe: boneco montado em 2 estilos e a folha de peças (Templates 2A e 2B); (5) uma criatura (Template 3); (6) três ícones (Template 4); (7) duas peças de UI (Template 5). Critério: passar no checklist. Onde falhar, ajuste a bíblia. **Feito na I2:** (2), com o HUD (prompt 02 da I2), e (7), com as peças de UI (prompts 05 a 14). **Descartado:** (1). **Falta:** (3) a (6).
 
 ---
 
