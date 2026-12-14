@@ -69,7 +69,7 @@ export function Credits() {
 
       <h3>Imagens</h3>
       <p>
-        Todas as imagens do projeto foram geradas com um modelo de imagem a partir dos prompts de{' '}
+        Todas as imagens do app foram geradas com um modelo de imagem a partir dos prompts de{' '}
         <code>docs/arte/prompts-i2/</code>, sem alteração do texto, e passaram pelo pipeline do
         projeto (recorte, limpeza da borda, redução e WebP). Modelo, data, prompt, hash do original
         e parâmetros de cada arquivo estão no{' '}

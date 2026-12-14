@@ -11,6 +11,10 @@ const MAX_BYTES: Record<string, number> = {
 };
 const MAX_BYTES_FILE: Record<string, number> = { 'ui/leather.webp': 60 * KB };
 const MAX_SIDE: Record<string, number> = { ui: 768, icons: 128, brand: 1200, scene: 1920 };
+const MAX_SIDE_FILE: Record<string, number> = {
+  'brand/emblem.webp': 512,
+  'brand/emblem-hex.webp': 512,
+};
 const MAX_TOTAL = 1_200_000;
 
 // `?inline` gives every image as a `data:` URL, from which the size in bytes comes out without the
@@ -38,7 +42,7 @@ interface Entry {
     left: number;
     fill: boolean;
   } | null;
-  readonly processing?: { resize?: { width?: number; height?: number } };
+  readonly processing?: { compact?: unknown; resize?: { width?: number; height?: number } };
 }
 
 const entries: readonly Entry[] = provenance.assets;
@@ -111,7 +115,8 @@ describe('the optimized images', () => {
     for (const { file, bytes } of files) {
       const entry = byFile.get(file);
       const { width, height } = webpSize(bytes);
-      expect(Math.max(width, height), file).toBeLessThanOrEqual(MAX_SIDE[entry?.kind ?? ''] ?? 0);
+      const maxSide = MAX_SIDE_FILE[file] ?? MAX_SIDE[entry?.kind ?? ''] ?? 0;
+      expect(Math.max(width, height), file).toBeLessThanOrEqual(maxSide);
       expect(entry?.processing?.resize?.width, file).toBe(width);
       expect(entry?.processing?.resize?.height, file).toBe(height);
     }
@@ -140,22 +145,29 @@ describe('the provenance of the images', () => {
     },
   );
 
-  it('has the four slice values, all positive, on the nine-slice pieces', () => {
+  it('has the four slice values, all positive and inside the file, on the nine-slice pieces', () => {
+    // A compacted piece is a nine-slice piece: it must say where the CSS cuts it.
+    const compacted = entries.filter((entry) => entry.processing?.compact != null);
     const sliced = entries.filter((entry) => entry.slice != null);
-    expect(sliced.length).toBeGreaterThan(0);
+    expect(compacted.length).toBeGreaterThan(0);
+    expect(sliced.map((entry) => entry.file)).toEqual(compacted.map((entry) => entry.file));
     for (const entry of sliced) {
       for (const side of ['top', 'right', 'bottom', 'left'] as const) {
         const value = entry.slice?.[side];
         expect(Number.isInteger(value) && (value ?? 0) > 0, `${entry.file} ${side}`).toBe(true);
       }
+      // The middle row and column (the tile that `round` repeats) must keep at least one pixel.
+      const { top = 0, right = 0, bottom = 0, left = 0 } = entry.slice ?? {};
+      const { width = 0, height = 0 } = entry.processing?.resize ?? {};
+      expect(left + right, `${entry.file} width`).toBeLessThan(width);
+      expect(top + bottom, `${entry.file} height`).toBeLessThan(height);
     }
   });
 
-  it('never keeps a raw image in the repository', () => {
-    for (const { file } of files) {
-      expect(file).toMatch(/\.webp$/);
-    }
-    for (const entry of entries) {
+  it('never keeps a raw image next to the optimized ones', () => {
+    const raw = import.meta.glob('./**/*.{png,jpg,jpeg,PNG,JPG,JPEG}');
+    expect(Object.keys(raw)).toEqual([]);
+    for (const entry of entries.filter((item) => !isPublic(item))) {
       expect(entry.file).toMatch(/\.webp$/);
     }
   });

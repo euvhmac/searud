@@ -37,7 +37,7 @@ python -I tools/art/build_ui_assets.py
 
 O script confere o SHA-256 de cada bruto contra o `provenance.json`, escreve os `.webp` ao lado dele e **escreve de volta** o que mediu: o tamanho final (`processing.resize.width` e `height`), o `slice` das peças 9-slice e a faixa de título. Sai com código 1 se um bruto não bate com o hash, se falta um campo ou se estoura o orçamento.
 
-Ordem de processamento de cada entrada: **recorte → corte da margem vazia (`trim`) → limpeza da borda → compactação 9-slice (ou textura repetível) → ajuste (`fit`) → redução → WebP**.
+Ordem de processamento de cada entrada: **recorte → limpeza da borda → corte da margem vazia (`trim`) → compactação 9-slice (ou textura repetível) → ajuste (`fit`) → redução → WebP**.
 
 - **Limpeza da borda (`defringe`):** alpha abaixo de 16 vira 0 e os pixels semitransparentes pegam a cor do vizinho sólido mais próximo, para não sobrar halo claro ou escuro. Não há remoção de fundo magenta (despill): os brutos já vêm com fundo transparente.
 - **Redução:** Lanczos em RGBA (o Pillow premultiplica o alpha, então a borda não escurece). `resize.scale` multiplica o bruto (nas peças 9-slice a escala vale para a grade inteira); `resize.maxSide` limita o maior lado.
@@ -69,7 +69,7 @@ A resolução é **2× o tamanho de uso em CSS**. Se uma peça estoura o peso, r
    - `notes`: o que o próximo precisa saber (medidas, escolhas, o que não ficou perfeito).
 5. Rode `python -I tools/art/build_ui_assets.py --only <file> --preview <pasta fora do repo>` e olhe as prévias (seção 6).
 6. Se for peça 9-slice, confira o `slice` que o script gravou e use os mesmos números no CSS do componente.
-7. `pnpm test` (o `assets.test.ts` confere campos, hash, arquivo × entrada e peso) e commite o `.webp` e o `provenance.json` juntos.
+7. `pnpm test` (o `assets.test.ts` confere os campos, o formato do hash, arquivo × entrada, peso, dimensões e `slice`) e commite o `.webp` e o `provenance.json` juntos.
 
 ## 5. Refazer uma peça
 
@@ -92,7 +92,7 @@ Guarde as capturas no PR (nunca no repositório).
 
 O CSS fatia **um arquivo por peça** com `border-image` (`round` e, nas peças de miolo opaco, `fill`). Para os rebites não virarem ovais nem sobrar meio rebite, o script **reescreve cada peça como canto + 1 período + canto**, com o miolo chapado (a cor mediana do miolo original; transparente na moldura da barra), numa grade 3×3 (spec 3.3).
 
-1. **Período dos rebites.** Os rebites de cada borda são localizados no bruto (casamento de modelo, por correlação) e o período é a distância entre os centros.
+1. **Período dos rebites.** Medido fora do script, no bruto recortado: localizar os rebites de cada borda (o primeiro lote usou casamento de modelo, por correlação, numa análise à parte) e tirar a distância entre os centros. O script só recebe o resultado em `compact.cut` e `compact.tile`.
 2. **Linhas de corte** (`compact.cut`, em px do bruto recortado): a da esquerda e a de cima ficam no vão logo depois do ornamento do canto (garras, runas), a uma margem do rebite mais próximo. A da direita e a de baixo repetem a **mesma fase**: `corte direito = posição de um rebite − distância do corte esquerdo ao primeiro rebite`. Por isso os dois cantos de um eixo têm larguras diferentes, e os valores do `slice` não são simétricos (por exemplo, `right` maior que `left`).
 3. **Telhas** (`compact.tile.top|bottom|left|right`): `start` e `length` dizem de onde sai o período e quanto ele mede. `from` (opcional) pega o período de **outro ponto da borda, na mesma fase**, quando o período original tem trinca, mancha ou emenda que se repetiria à vista. Os valores atuais foram escolhidos medindo, entre os períodos da borda, o que mais se parece com a mediana e tem menos arestas extras. `compact` e `trim` não se combinam.
 4. **Períodos de lados opostos precisam ser iguais** (a coluna do meio tem a mesma largura em cima, no miolo e embaixo). Se diferem alguns por cento, a telha de baixo é reamostrada para o comprimento da de cima, e o `notes` registra.

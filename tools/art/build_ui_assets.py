@@ -18,7 +18,7 @@ of every raw image, writes the WebP files next to it and writes back the values 
 and nine-slice values) into the same json. The output is deterministic for a given Pillow version.
 Exit code 1 when a raw image does not match its sha256, a field is missing or the budget is exceeded.
 
-Processing order of each entry (spec 2.5): crop, trim, defringe, compact, tile, fit, resize, encode.
+Processing order of each entry (spec 2.5): crop, defringe, trim, compact, tile, fit, resize, encode.
 """
 
 from __future__ import annotations
