@@ -1,0 +1,70 @@
+/*
+ * Shareable invite link screen (/convite/$code, S1 spec 6.6).
+ * Semantic tokens only; scales cleanly down to 360 px.
+ */
+.invite-link-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.invite-link-page__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.invite-link-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.invite-link-page__campaign {
+  margin: 0;
+  color: var(--text-title);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.invite-link-page__meta {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.invite-link-page__text {
+  margin: 0;
+  color: var(--text-body);
+}
+
+.invite-link-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.invite-link-page__footer {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.invite-link-page__footer a {
+  color: var(--text-muted);
+}
+
+.invite-link-page__footer a:hover {
+  color: var(--text-title);
+}

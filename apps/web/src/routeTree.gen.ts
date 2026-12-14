@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as NotificacoesRouteImport } from './routes/notificacoes'
 import { Route as OpcoesRouteImport } from './routes/opcoes'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as CampanhasIndexRouteImport } from './routes/campanhas.index'
+import { Route as CampanhasCampaignIdRouteImport } from './routes/campanhas.$campaignId'
 import { Route as CampanhasNovaRouteImport } from './routes/campanhas.nova'
+import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +27,11 @@ const IndexRoute = IndexRouteImport.update({
 const DesignSystemRoute = DesignSystemRouteImport.update({
   id: '/design-system',
   path: '/design-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificacoesRoute = NotificacoesRouteImport.update({
+  id: '/notificacoes',
+  path: '/notificacoes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OpcoesRoute = OpcoesRouteImport.update({
@@ -41,35 +49,54 @@ const CampanhasIndexRoute = CampanhasIndexRouteImport.update({
   path: '/campanhas/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampanhasCampaignIdRoute = CampanhasCampaignIdRouteImport.update({
+  id: '/campanhas/$campaignId',
+  path: '/campanhas/$campaignId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CampanhasNovaRoute = CampanhasNovaRouteImport.update({
   id: '/campanhas/nova',
   path: '/campanhas/nova',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConviteCodeRoute = ConviteCodeRouteImport.update({
+  id: '/convite/$code',
+  path: '/convite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/campanhas': typeof CampanhasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/design-system': typeof DesignSystemRoute
+  '/notificacoes': typeof NotificacoesRoute
   '/opcoes': typeof OpcoesRoute
   '/privacidade': typeof PrivacidadeRoute
+  '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
+  '/convite/$code': typeof ConviteCodeRoute
   '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRouteTypes {
@@ -77,34 +104,46 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/design-system'
+    | '/notificacoes'
     | '/opcoes'
     | '/privacidade'
+    | '/campanhas/$campaignId'
     | '/campanhas/nova'
+    | '/convite/$code'
     | '/campanhas/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/design-system'
+    | '/notificacoes'
     | '/opcoes'
     | '/privacidade'
+    | '/campanhas/$campaignId'
     | '/campanhas/nova'
+    | '/convite/$code'
     | '/campanhas'
   id:
     | '__root__'
     | '/'
     | '/design-system'
+    | '/notificacoes'
     | '/opcoes'
     | '/privacidade'
+    | '/campanhas/$campaignId'
     | '/campanhas/nova'
+    | '/convite/$code'
     | '/campanhas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DesignSystemRoute: typeof DesignSystemRoute
+  NotificacoesRoute: typeof NotificacoesRoute
   OpcoesRoute: typeof OpcoesRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
+  CampanhasCampaignIdRoute: typeof CampanhasCampaignIdRoute
   CampanhasNovaRoute: typeof CampanhasNovaRoute
+  ConviteCodeRoute: typeof ConviteCodeRoute
   CampanhasIndexRoute: typeof CampanhasIndexRoute
 }
 
@@ -122,6 +161,13 @@ declare module '@tanstack/react-router' {
       path: '/design-system'
       fullPath: '/design-system'
       preLoaderRoute: typeof DesignSystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notificacoes': {
+      id: '/notificacoes'
+      path: '/notificacoes'
+      fullPath: '/notificacoes'
+      preLoaderRoute: typeof NotificacoesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/opcoes': {
@@ -145,11 +191,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CampanhasIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campanhas/$campaignId': {
+      id: '/campanhas/$campaignId'
+      path: '/campanhas/$campaignId'
+      fullPath: '/campanhas/$campaignId'
+      preLoaderRoute: typeof CampanhasCampaignIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/campanhas/nova': {
       id: '/campanhas/nova'
       path: '/campanhas/nova'
       fullPath: '/campanhas/nova'
       preLoaderRoute: typeof CampanhasNovaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convite/$code': {
+      id: '/convite/$code'
+      path: '/convite/$code'
+      fullPath: '/convite/$code'
+      preLoaderRoute: typeof ConviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -158,9 +218,12 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DesignSystemRoute: DesignSystemRoute,
+  NotificacoesRoute: NotificacoesRoute,
   OpcoesRoute: OpcoesRoute,
   PrivacidadeRoute: PrivacidadeRoute,
+  CampanhasCampaignIdRoute: CampanhasCampaignIdRoute,
   CampanhasNovaRoute: CampanhasNovaRoute,
+  ConviteCodeRoute: ConviteCodeRoute,
   CampanhasIndexRoute: CampanhasIndexRoute,
 }
 export const routeTree = rootRouteImport
