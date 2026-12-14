@@ -157,7 +157,8 @@ describe('InviteLinkSchema', () => {
 });
 
 describe('CreateInviteLinkRequestSchema', () => {
-  it('defaults expiresInDays to 7 and accepts 1..30 or null', () => {
+  it('defaults expiresInDays to 7 when body is omitted or empty and accepts 1..30 or null', () => {
+    expect(CreateInviteLinkRequestSchema.parse(undefined)).toEqual({ expiresInDays: 7 });
     expect(CreateInviteLinkRequestSchema.parse({})).toEqual({ expiresInDays: 7 });
     expect(CreateInviteLinkRequestSchema.parse({ expiresInDays: undefined })).toEqual({
       expiresInDays: 7,
@@ -174,6 +175,7 @@ describe('CreateInviteLinkRequestSchema', () => {
   });
 
   it.each([
+    ['null body', null],
     ['zero days', { expiresInDays: 0 }],
     ['negative days', { expiresInDays: -7 }],
     ['more than 30 days', { expiresInDays: 31 }],

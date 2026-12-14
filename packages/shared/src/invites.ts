@@ -49,9 +49,11 @@ export const InviteLinkSchema = z.object({
 export type InviteLink = z.infer<typeof InviteLinkSchema>;
 
 /** `POST /api/campaigns/:campaignId/invite-link`: generates a new shareable link. */
-export const CreateInviteLinkRequestSchema = z.object({
-  expiresInDays: z.number().int().min(1).max(30).nullable().default(7),
-});
+export const CreateInviteLinkRequestSchema = z
+  .object({
+    expiresInDays: z.number().int().min(1).max(30).nullable().default(7),
+  })
+  .prefault({});
 export type CreateInviteLinkRequest = z.infer<typeof CreateInviteLinkRequestSchema>;
 
 /** `GET /api/invite-links/:code`: preview shown on `/convite/$code` to a logged-in user. */

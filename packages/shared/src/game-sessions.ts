@@ -21,14 +21,14 @@ export type GameSessionSummary = z.infer<typeof GameSessionSummarySchema>;
 /** `POST /api/campaigns/:campaignId/sessions`: schedules the next `prepared` session. */
 export const ScheduleSessionRequestSchema = z.object({
   title: z.string().trim().max(100).default(''),
-  scheduledFor: z.iso.datetime(),
+  scheduledFor: z.iso.datetime({ offset: true }),
 });
 export type ScheduleSessionRequest = z.infer<typeof ScheduleSessionRequestSchema>;
 
 /** `PATCH /api/campaigns/:campaignId/sessions/:sessionId`: updates a `prepared` session. */
 export const UpdateSessionRequestSchema = z.object({
   title: z.string().trim().max(100).optional(),
-  scheduledFor: z.iso.datetime().nullable().optional(),
+  scheduledFor: z.iso.datetime({ offset: true }).nullable().optional(),
   entryOpen: z.boolean().optional(),
 });
 export type UpdateSessionRequest = z.infer<typeof UpdateSessionRequestSchema>;

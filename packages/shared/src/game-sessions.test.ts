@@ -9,6 +9,7 @@ import {
 const validSessionId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const validIso = '2026-12-20T22:00:00.000Z';
 const validIsoNoMs = '2026-12-20T22:00:00Z';
+const validIsoWithOffset = '2026-12-20T19:00:00-03:00';
 
 describe('GameSessionStatusSchema', () => {
   it.each(['prepared', 'live', 'paused', 'completed'])('accepts %s', (status) => {
@@ -91,13 +92,18 @@ describe('ScheduleSessionRequestSchema', () => {
     });
   });
 
-  it('accepts a title at the 100-character limit', () => {
+  it('accepts a title at the 100-character limit and ISO datetimes with explicit timezone offset', () => {
     const title = 'a'.repeat(100);
     const parsed = ScheduleSessionRequestSchema.parse({
       title: `  ${title}  `,
       scheduledFor: validIso,
     });
     expect(parsed.title).toHaveLength(100);
+
+    const withOffset = ScheduleSessionRequestSchema.parse({
+      scheduledFor: validIsoWithOffset,
+    });
+    expect(withOffset).toEqual({ title: '', scheduledFor: validIsoWithOffset });
   });
 
   it.each([
@@ -105,6 +111,7 @@ describe('ScheduleSessionRequestSchema', () => {
     ['missing scheduledFor', { title: 'Sessão 1' }],
     ['null scheduledFor', { title: 'Sessão 1', scheduledFor: null }],
     ['naive datetime without timezone', { title: 'Sessão 1', scheduledFor: '2026-12-20T19:00:00' }],
+    ['invalid timezone offset', { title: 'Sessão 1', scheduledFor: '2026-12-20T19:00:00+99:00' }],
     ['invalid datetime', { title: 'Sessão 1', scheduledFor: '2026-13-40' }],
   ])('rejects %s', (_label, value) => {
     expect(ScheduleSessionRequestSchema.safeParse(value).success).toBe(false);
@@ -128,6 +135,9 @@ describe('UpdateSessionRequestSchema', () => {
     expect(UpdateSessionRequestSchema.parse({ scheduledFor: null, entryOpen: false })).toEqual({
       scheduledFor: null,
       entryOpen: false,
+    });
+    expect(UpdateSessionRequestSchema.parse({ scheduledFor: validIsoWithOffset })).toEqual({
+      scheduledFor: validIsoWithOffset,
     });
   });
 
