@@ -49,7 +49,7 @@ body {
 /* Titles in the gothic face: short and large only (never below --text-lg, never body text). */
 .font-display {
   font-family: var(--font-display);
-  /* 500, not bold: the display candidates have a single weight, and a bold request would be faked. */
+  /* 500, not bold: Pirata One and UnifrakturCook have a single weight, and bold would be faked. */
   font-weight: 500;
 }
 

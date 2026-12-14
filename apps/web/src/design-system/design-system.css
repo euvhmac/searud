@@ -281,11 +281,16 @@ body:has(.ds-page) {
   margin: 0 0 var(--space-2);
 }
 
-.ds-font-name {
+/*
+ * Two classes, so it wins over `.ds-section h4`: in a gothic card the name is set in the gothic
+ * face, which must not drop below --text-lg. Weight 500 like .font-display: Pirata One has only
+ * 400, and asking for 600 would make the browser fake a bold.
+ */
+.ds-font-card .ds-font-name {
   color: var(--text-title);
   font-family: inherit;
   font-size: var(--text-lg);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Small text never uses the gothic face, even inside the card of a gothic candidate. */
