@@ -1,0 +1,141 @@
+/*
+ * ItemSlot (I2 spec, 4.3 and 5.2). ui/item-slot.webp, 106 x 105 px at 2x. The numbers below are the
+ * `slice` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice   45 49 40 37 (top right bottom left)  ->  borders of 22.5, 24.5, 20 and 18.5 CSS px
+ *   period  20 px of the file                    ->  10 CSS px: natural size 53 x 52.5 CSS px
+ *
+ * The claws of the corners take almost all of the border: at 56 px of use the content box is only
+ * about 13 px wide, so nothing goes in it. What the player sees as the inside of the slot is the
+ * dark square between the claws, about 8 CSS px from each outer edge: `.ui-item-slot__well` is
+ * that square, reaching back over the border (the offsets below are measured from the padding
+ * edge, so they are negative). The art of the item, the ring of the rarity and the marks live in it.
+ */
+.ui-item-slot {
+  --ns-source: url("../../assets/ui/item-slot.webp");
+  --ns-slice: 45 49 40 37 fill;
+  --ns-top: 22.5px;
+  --ns-right: 24.5px;
+  --ns-bottom: 20px;
+  --ns-left: 18.5px;
+  /* Size of use: 56 to 64 px. A caller changes it with a class that sets this property. */
+  --ui-slot-size: 56px;
+  /* Distance from the outer edge of the slot to the inside of the art. */
+  --slot-inset: 8px;
+
+  position: relative;
+  display: inline-block;
+  /* A slot never shrinks in a flex row: its size is part of the art. */
+  flex: none;
+  box-sizing: border-box;
+  inline-size: calc(var(--ui-slot-size) * var(--ui-scale));
+  block-size: calc(var(--ui-slot-size) * var(--ui-scale));
+  /* Corners + one period. Below this the art would break. */
+  min-inline-size: calc(53px * var(--ui-scale));
+  min-block-size: calc(52.5px * var(--ui-scale));
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  /* Under the art: the same dark as its middle, for the instant before the image arrives. */
+  background-color: var(--surface-window);
+  color: var(--text-body);
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-instant) var(--ease-forge);
+}
+
+.ui-item-slot__well {
+  position: absolute;
+  inset: calc((var(--slot-inset) - var(--ns-top)) * var(--ui-scale))
+    calc((var(--slot-inset) - var(--ns-right)) * var(--ui-scale))
+    calc((var(--slot-inset) - var(--ns-bottom)) * var(--ui-scale))
+    calc((var(--slot-inset) - var(--ns-left)) * var(--ui-scale));
+}
+
+/* The layers of the well, from the bottom: art, hover veil, ring, marks. */
+.ui-item-slot__art {
+  position: absolute;
+  inset: 2px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.ui-item-slot__art > img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+.ui-item-slot__well::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: transparent;
+  pointer-events: none;
+}
+
+.ui-item-slot:hover .ui-item-slot__well::before {
+  background: color-mix(in srgb, var(--text-title) 12%, transparent);
+}
+
+/*
+ * The ring of the rarity: 2 px, in the color of the rarity, inside the art and over the item. It is
+ * the one thing in the slot that takes the color (--ui-rarity, set by data-rarity): the iron frame
+ * stays iron. An empty slot has no ring.
+ */
+.ui-item-slot[data-rarity] .ui-item-slot__well::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 2px var(--ui-rarity);
+  pointer-events: none;
+}
+
+/*
+ * The marks of the rarity, 0 to 5 diamonds in the text color, the second sign that does not depend
+ * on color (I2 spec, 4.3). The dark halo keeps them readable over any art.
+ */
+.ui-item-slot__marks {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(4px * var(--ui-scale));
+  z-index: 3;
+  display: flex;
+  justify-content: center;
+  gap: calc(1px * var(--ui-scale));
+  filter: drop-shadow(0 0 1px var(--surface-page)) drop-shadow(0 0 1px var(--surface-page));
+  pointer-events: none;
+}
+
+.ui-item-slot__marks > span {
+  inline-size: calc(5px * var(--ui-scale));
+  block-size: calc(5px * var(--ui-scale));
+  background: var(--text-body);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/*
+ * `data-focus` forces the focus look so the design system page can show it on screen; the real one
+ * comes from :focus-visible.
+ */
+.ui-item-slot:focus-visible,
+.ui-item-slot[data-focus] {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  box-shadow: var(--glow-active);
+}
+
+/* Selected: the ember glow of an active thing, and a thin line of the accent around the frame. */
+.ui-item-slot[data-state="selected"] {
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--glow-active);
+}
+
+.ui-item-slot:active {
+  transform: translateY(1px);
+}

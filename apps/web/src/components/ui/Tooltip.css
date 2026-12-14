@@ -1,0 +1,153 @@
+/*
+ * Tooltip (I2 spec, 5.2). ui/tooltip.webp, 133 x 156 px at 2x. The numbers below are the `slice`
+ * and `titleBand` of that entry in assets/provenance.json: change them together.
+ *
+ *   slice      65 61 66 47 (top right bottom left)  ->  borders of 32.5, 30.5, 33 and 23.5 CSS px
+ *   titleBand  top 20, height 34 (px of the file)   ->  10 and 17 CSS px, inside the top border
+ *   period     25 px of the file                    ->  12.5 CSS px: the middle row and column
+ *
+ * The band is the dark gap between the rivet strip and the iron bar of the top border: the name
+ * sits in it. The right corner is wider than the left one (61 against 47) because the cuts repeat
+ * the rivet phase (art-assets runbook, section 7), so the title is centered on the whole card.
+ */
+.ui-tooltip {
+  --ns-source: url("../../assets/ui/tooltip.webp");
+  --ns-slice: 65 61 66 47 fill;
+  --ns-top: 32.5px;
+  --ns-right: 30.5px;
+  --ns-bottom: 33px;
+  --ns-left: 23.5px;
+  --tooltip-title-top: 10px;
+  --tooltip-title-height: 17px;
+  /* Space between the top border and the first line below the band. */
+  --tooltip-pad-top: 0px;
+
+  position: relative;
+  box-sizing: border-box;
+  /* Corners + one period. Below this the art would break. */
+  min-inline-size: calc((var(--ns-left) + var(--ns-right) + 12.5px) * var(--ui-scale));
+  min-block-size: calc((var(--ns-top) + var(--ns-bottom) + 12.5px) * var(--ui-scale));
+  max-inline-size: min(22rem, calc(100vw - 1rem));
+  margin: 0;
+  /* The extra start padding puts the text back in the middle of the card: the right corner is wider
+     than the left one, so the content box is off-center by half the difference. */
+  padding: var(--tooltip-pad-top) var(--space-2) 0
+    calc(var(--space-2) + (var(--ns-right) - var(--ns-left)) * var(--ui-scale));
+  /* Under the art: the same dark as its middle, for the instant before the image arrives. */
+  background-color: var(--surface-window);
+  color: var(--text-body);
+  font-family: var(--font-serif);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+/* Only the floating one: sunk in the scene, it takes the discreet shadow of the code. */
+.ui-tooltip--floating {
+  box-shadow: var(--shadow-raised);
+  transform-origin: var(--transform-origin);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ui-tooltip--floating[data-starting-style],
+.ui-tooltip--floating[data-ending-style] {
+  opacity: 0;
+}
+
+.ui-tooltip--floating[data-instant] {
+  transition: none;
+}
+
+/* Above the modal (50): a slot inside a dialog still shows its tooltip. */
+.ui-tooltip-positioner {
+  z-index: 60;
+}
+
+/*
+ * The title has no height: it adds its width to the card (a long name widens the tooltip instead
+ * of being cut) but not its height, and the name is lifted into the band of the top border.
+ */
+.ui-tooltip__title {
+  block-size: 0;
+}
+
+/*
+ * The line box is centered on the band but never shorter than 1.3em: the band shrinks with
+ * --ui-scale and the font does not, and Pirata One needs 1.285em or `overflow: hidden` cuts the
+ * accent of a capital. Same rule as the title of the Frame. Only the name takes the color of the
+ * rarity (--ui-rarity, set by data-rarity); without one it is the title color.
+ */
+.ui-tooltip__name {
+  --tooltip-title-line: max(calc(var(--tooltip-title-height) * var(--ui-scale)), 1.3em);
+
+  position: relative;
+  display: block;
+  /* From the top of the content box: the middle of the band (inside the top border, so a negative
+     number) minus the padding above the content and half the line. */
+  inset-block-start: calc(
+    (var(--tooltip-title-top) + var(--tooltip-title-height) / 2 - var(--ns-top)) *
+    var(--ui-scale) -
+    var(--tooltip-pad-top) -
+    var(--tooltip-title-line) /
+    2
+  );
+  block-size: var(--tooltip-title-line);
+  overflow: hidden;
+  color: var(--ui-rarity, var(--text-title));
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 400;
+  font-synthesis-weight: none;
+  line-height: var(--tooltip-title-line);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The rarity, written out: the second sign for color-blind players (I2 spec, 4.3). Not colored. */
+.ui-tooltip__rarity {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+.ui-tooltip__body {
+  margin-block-start: var(--space-1);
+}
+
+.ui-tooltip__body > :first-child {
+  margin-block-start: 0;
+}
+
+/*
+ * The bottom border is 33 px, but its claws only fill the corners: between them the art has about
+ * 24 px of empty dark, so the last line may sink 12 px into it and the card does not look hollow.
+ */
+.ui-tooltip > :last-child {
+  margin-block-end: calc(-12px * var(--ui-scale));
+}
+
+.ui-tooltip__body > :last-child {
+  margin-block-end: 0;
+}
+
+/*
+ * Only for the design system page (`bandTint`): the band painted with the color of the rarity, so
+ * the owner can compare it with the iron band (DP-12). A veil over the band, not a new art. The
+ * name goes light, because the color of the rarity on its own color would not read.
+ */
+.ui-tooltip[data-band-tint]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc((var(--tooltip-title-top) - var(--ns-top)) * var(--ui-scale));
+  /* From the wider corner to the wider corner, like the title; the padding box reaches to the right one. */
+  inset-inline: calc((var(--ns-right) - var(--ns-left)) * var(--ui-scale)) 0;
+  block-size: calc(var(--tooltip-title-height) * var(--ui-scale));
+  background: color-mix(in srgb, var(--ui-rarity, var(--accent)) 45%, transparent);
+  pointer-events: none;
+}
+
+.ui-tooltip[data-band-tint] .ui-tooltip__name {
+  color: var(--text-title);
+}

@@ -1,0 +1,65 @@
+/*
+ * Modal (I2 spec, 5.2): a Base UI dialog on the art of the Frame. The veil covers the page and the
+ * window sits in the middle of the screen. It opens with a fade and a scale from 0.98 to 1 in
+ * --duration-fast; with reduced motion the durations are 0 and it appears at once.
+ *
+ * Layers (z-index): the veil 40, the window 50, a tooltip 60 (Tooltip.css).
+ */
+.ui-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--surface-overlay);
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ui-modal__backdrop[data-starting-style],
+.ui-modal__backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+/* Two classes: the Frame already sets `position`, and this must win whatever the order of the CSS. */
+.ui-frame.ui-modal {
+  position: fixed;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  z-index: 50;
+  inline-size: min(32rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 1rem);
+  transform: translate(-50%, -50%);
+  box-shadow: var(--shadow-raised);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.ui-frame.ui-modal[data-starting-style],
+.ui-frame.ui-modal[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.ui-modal__description {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+
+/*
+ * A tall body scrolls inside the window. The scroll is on the body, not on the Frame: the title
+ * sits on the border, outside the padding box, and `overflow` there would cut it. The padding and
+ * the negative margin give the focus ring room, since `overflow` also cuts an outline.
+ */
+.ui-modal__body {
+  max-block-size: calc(100dvh - 10rem);
+  margin: calc(var(--space-2) * -1);
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+.ui-modal__body > :first-child {
+  margin-block-start: 0;
+}
+
+.ui-modal__body > :last-child {
+  margin-block-end: 0;
+}

@@ -1,0 +1,29 @@
+/*
+ * The color of a rarity for the components that show it (ItemSlot and Tooltip): `data-rarity` sets
+ * --ui-rarity to the token of that rarity, and the component paints with --ui-rarity. The six ids
+ * are the ones of lib/rarity.ts; the colors are the --rarity-* tokens (art bible 3.3). The color
+ * lives only in the interface, and it is never the only sign of the rarity (I2 spec, 4.3).
+ */
+[data-rarity="common"] {
+  --ui-rarity: var(--rarity-common);
+}
+
+[data-rarity="uncommon"] {
+  --ui-rarity: var(--rarity-uncommon);
+}
+
+[data-rarity="rare"] {
+  --ui-rarity: var(--rarity-rare);
+}
+
+[data-rarity="epic"] {
+  --ui-rarity: var(--rarity-epic);
+}
+
+[data-rarity="legendary"] {
+  --ui-rarity: var(--rarity-legendary);
+}
+
+[data-rarity="mythic"] {
+  --ui-rarity: var(--rarity-mythic);
+}
