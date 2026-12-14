@@ -1,5 +1,10 @@
 import {
   ApiErrorSchema,
+  type CampaignDetail,
+  CampaignDetailSchema,
+  type CampaignListResponse,
+  CampaignListResponseSchema,
+  type CreateCampaignRequest,
   type MeResponse,
   MeResponseSchema,
   type NotificationsResponse,
@@ -138,4 +143,17 @@ export function savePreferences(preferences: UpdatePreferencesRequest): Promise<
 /** `GET /api/notifications`: lists pending e-mail campaign invites for the logged-in user. */
 export function fetchNotifications(): Promise<NotificationsResponse> {
   return apiFetch('/api/notifications', NotificationsResponseSchema);
+}
+
+/** `GET /api/campaigns`: lists active campaigns where the logged-in user is a member. */
+export function fetchCampaigns(): Promise<CampaignListResponse> {
+  return apiFetch('/api/campaigns', CampaignListResponseSchema);
+}
+
+/** `POST /api/campaigns`: creates a new campaign with its ruleset and initial settings. */
+export function createCampaign(input: CreateCampaignRequest): Promise<CampaignDetail> {
+  return apiFetch('/api/campaigns', CampaignDetailSchema, {
+    method: 'POST',
+    body: input,
+  });
 }
