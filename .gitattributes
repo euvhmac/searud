@@ -5,3 +5,4 @@ pnpm-lock.yaml linguist-generated
 *.jpg binary
 *.jpeg binary
 *.webp binary
+*.ico binary

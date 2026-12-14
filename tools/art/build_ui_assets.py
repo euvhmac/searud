@@ -19,6 +19,9 @@ and nine-slice values) into the same json. The output is deterministic for a giv
 Exit code 1 when a raw image does not match its sha256, a field is missing or the budget is exceeded.
 
 Processing order of each entry (spec 2.5): crop, defringe, trim, compact, tile, fit, resize, encode.
+
+The browser icons (spec 8) are entries whose "file" starts with "../../public/" (favicon.ico and
+apple-touch-icon.png). They are built from the same raw image and the same json, by `build_icon`.
 """
 
 from __future__ import annotations
@@ -32,10 +35,11 @@ from pathlib import Path
 
 import numpy as np
 import PIL
-from PIL import Image
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = ROOT / "apps" / "web" / "src" / "assets"
+PUBLIC_PREFIX = "../../public/"  # "file" of the browser icons: apps/web/public, next to src/
 PROVENANCE = ASSETS_DIR / "provenance.json"
 DEFAULT_SOURCE_DIR = ROOT / "docs" / "arte" / "i2"
 
@@ -43,6 +47,8 @@ DEFAULT_SOURCE_DIR = ROOT / "docs" / "arte" / "i2"
 BUDGET_BYTES = {"ui": 40 * 1024, "icons": 12 * 1024, "brand": 60 * 1024, "scene": 260 * 1024}
 BUDGET_BYTES_FILE = {"ui/leather.webp": 60 * 1024}
 BUDGET_TOTAL = 1_200_000  # 1.2 MB
+# The browser icons are served from public/ with `no-cache` (not hashed), so they stay small.
+BUDGET_BYTES_ICON = {"favicon.ico": 16 * 1024, "apple-touch-icon.png": 64 * 1024}
 ALPHA_FLOOR = 16  # alpha below this becomes 0 (spec 2.5, step 3)
 BLEED_ITERATIONS = 10
 WIDTH_LIMIT = 100  # Biome line width, used when writing the json back
@@ -119,6 +125,17 @@ def resize_rgba(arr: np.ndarray, size: tuple[int, int]) -> np.ndarray:
 
 def paste(canvas: np.ndarray, piece: np.ndarray, x: int, y: int) -> None:
     canvas[y : y + piece.shape[0], x : x + piece.shape[1]] = piece
+
+
+def fit_square(arr: np.ndarray, size: int, margin: int = 0) -> np.ndarray:
+    """A transparent size x size canvas with the picture reduced to fit inside the margin, centered."""
+    inner = size - 2 * margin
+    h, w = arr.shape[:2]
+    k = inner / max(h, w)
+    small = resize_rgba(arr, (max(1, round(w * k)), max(1, round(h * k))))
+    canvas = np.zeros((size, size, 4), np.uint8)
+    paste(canvas, small, (size - small.shape[1]) // 2, (size - small.shape[0]) // 2)
+    return canvas
 
 
 def tile_across(tile: np.ndarray, count: int, axis: int) -> np.ndarray:
@@ -330,14 +347,7 @@ def process(entry: dict, source_dir: Path) -> tuple[Image.Image, dict]:
 
     fit = proc.get("fit")
     if fit:  # square canvas with the picture centered and a margin (icons)
-        size, margin = int(fit["size"]), int(fit.get("margin", 0))
-        inner = size - 2 * margin
-        h, w = arr.shape[:2]
-        k = inner / max(h, w)
-        small = resize_rgba(arr, (max(1, round(w * k)), max(1, round(h * k))))
-        canvas = np.zeros((size, size, 4), np.uint8)
-        paste(canvas, small, (size - small.shape[1]) // 2, (size - small.shape[0]) // 2)
-        arr = canvas
+        arr = fit_square(arr, int(fit["size"]), int(fit.get("margin", 0)))
     else:
         resize = proc.get("resize") or {}
         h, w = arr.shape[:2]
@@ -384,6 +394,106 @@ def encode(img: Image.Image, proc: dict) -> bytes:
         options["alpha_quality"] = int(proc.get("alphaQuality", 90))
     img.save(buffer, "WEBP", **options)
     return buffer.getvalue()
+
+
+# ----------------------------------------------------------------------------------------------
+# Browser icons: favicon.ico and apple-touch-icon.png (spec 8)
+# ----------------------------------------------------------------------------------------------
+
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def is_icon(entry: dict) -> bool:
+    return entry["file"].startswith(PUBLIC_PREFIX)
+
+
+def hexagon_alpha(width: int, height: int, supersample: int = 4) -> np.ndarray:
+    """Alpha (uint8) of the pointy-top hexagon that touches the four sides of a width x height box,
+    antialiased by supersampling (the raw emblem is a hexagon of this shape, so a crop box is also
+    the box of the hexagon)."""
+    w, h = width * supersample, height * supersample
+    right, bottom = w - 1, h - 1
+    mask = Image.new("L", (w, h), 0)
+    corners = [(right / 2, 0), (right, bottom / 4), (right, bottom * 3 / 4)]
+    corners += [(right / 2, bottom), (0, bottom * 3 / 4), (0, bottom / 4)]
+    ImageDraw.Draw(mask).polygon(corners, fill=255)
+    return np.asarray(mask.resize((width, height), Image.BOX), dtype=np.uint8).copy()
+
+
+def apply_curve(arr: np.ndarray, curve: dict) -> np.ndarray:
+    """The levels curve of spec 8: an S-curve on the luminance, so the dark ink lines sink and the
+    stone lifts, plus a saturation boost. The three channels are scaled by the same ratio, which keeps
+    the hue. `pivot` is the luminance (0..1) that stays in the middle, `strength` is the slope of the
+    sigmoid and `saturation` above 1 saturates (the rune gets hotter)."""
+    pivot, strength = float(curve["pivot"]), float(curve["strength"])
+    saturation = float(curve.get("saturation", 1.0))
+    rgb = arr[..., :3].astype(np.float32) / 255
+    lum = (rgb * LUMA).sum(-1, keepdims=True)
+
+    def sigmoid(x):
+        return 1 / (1 + np.exp(-strength * (x - pivot)))
+
+    low, high = sigmoid(np.float32(0)), sigmoid(np.float32(1))
+    target = (sigmoid(lum) - low) / (high - low)
+    rgb = (rgb * target / np.maximum(lum, 1e-4)).clip(0, 1)
+    gray = (rgb * LUMA).sum(-1, keepdims=True)
+    rgb = (gray + (rgb - gray) * saturation).clip(0, 1)
+    out = arr.copy()
+    out[..., :3] = (rgb * 255).round().astype(np.uint8)
+    return out
+
+
+def icon_frame(arr: np.ndarray, spec: dict, bounds: tuple[int, int, int, int]) -> np.ndarray:
+    """One square frame. `shape` "core" is the tight crop on the d20 hexagon without the iron ring of
+    fine detail (`box`, in px of the raw image after defringe, includes the dark ink outline); "emblem"
+    is the whole emblem. Then the curve and, if there is a `background`, the composite over it."""
+    size, margin = int(spec["size"]), int(spec.get("margin", 0))
+    if spec["shape"] == "core":
+        x0, y0, x1, y1 = spec["box"]
+        region = arr[y0:y1, x0:x1].copy()
+        region[..., 3] = hexagon_alpha(x1 - x0, y1 - y0)
+        frame = fit_square(region, size, margin)
+    elif spec["shape"] == "emblem":
+        x0, y0, x1, y1 = bounds
+        frame = fit_square(arr[y0:y1, x0:x1], size, margin)
+    else:
+        raise BuildError(f"unknown icon shape: {spec['shape']}")
+    if "curve" in spec:
+        frame = apply_curve(frame, spec["curve"])
+    if "background" in spec:
+        red, green, blue = (int(spec["background"].lstrip("#")[i : i + 2], 16) for i in (0, 2, 4))
+        base = Image.new("RGBA", (size, size), (red, green, blue, 255))
+        base.alpha_composite(to_image(frame))
+        frame = to_array(base)
+    return frame
+
+
+def build_icon(entry: dict, source_dir: Path) -> tuple[bytes, list[tuple[int, Image.Image]], dict]:
+    """Returns the bytes of the file, its frames (size and image) and the measured values."""
+    proc = entry["processing"]
+    icon = proc["icon"]
+    arr = to_array(load_source(entry, source_dir))
+    if proc.get("crop"):
+        x0, y0, x1, y1 = proc["crop"]
+        arr = arr[y0:y1, x0:x1]
+    if proc.get("defringe"):
+        arr = defringe(arr)
+    bounds = alpha_bbox(arr, min_run=5)
+    frames = [to_image(icon_frame(arr, spec, bounds)) for spec in icon["frames"]]
+    buffer = io.BytesIO()
+    if icon["format"] == "ico":
+        # One frame per size, each made on its own (Pillow would otherwise shrink the largest one).
+        largest = max(frames, key=lambda frame: frame.width)
+        others = [frame for frame in frames if frame is not largest]
+        largest.save(buffer, "ICO", sizes=[frame.size for frame in frames], append_images=others)
+    elif icon["format"] == "png":
+        if len(frames) != 1:
+            raise BuildError(f"{entry['file']}: a png icon has exactly one frame")
+        frames[0].convert("RGB").save(buffer, "PNG", optimize=True)
+    else:
+        raise BuildError(f"{entry['file']}: unknown icon format: {icon['format']}")
+    largest = max(frames, key=lambda frame: frame.width)
+    return buffer.getvalue(), [(frame.width, frame) for frame in frames], {"width": largest.width, "height": largest.height}
 
 
 # ----------------------------------------------------------------------------------------------
@@ -474,6 +584,47 @@ def write_preview(entry: dict, img: Image.Image, measured: dict, preview_dir: Pa
             img.save(preview_dir / f"{name}.png")
 
 
+TAB_DARK = (32, 33, 36)  # tab strip of a dark and of a light browser theme
+TAB_LIGHT = (222, 225, 230)
+
+
+def write_icon_preview(entry: dict, frames: list[tuple[int, Image.Image]], preview_dir: Path) -> None:
+    """favicon.ico: every frame at 1x and enlarged (nearest neighbor, to see the pixels) on a dark and
+    a light tab. apple-touch-icon.png: the file at 1x and with the rounded corners iOS applies."""
+    name = Path(entry["file"]).stem
+    if entry["processing"]["icon"]["format"] == "png":
+        size, frame = frames[0]
+        rounded = Image.new("L", (size * 4, size * 4), 0)
+        ImageDraw.Draw(rounded).rounded_rectangle((0, 0, size * 4 - 1, size * 4 - 1), size * 4 * 0.2237, fill=255)
+        mask = rounded.resize((size, size), Image.LANCZOS)
+        sheet = Image.new("RGB", (size * 2 + 60, size + 40), (90, 90, 90))
+        sheet.paste(frame.convert("RGB"), (20, 20))
+        sheet.paste(frame.convert("RGB"), (40 + size, 20), mask)
+        sheet.save(preview_dir / f"{name}.png")
+        return
+    rows = []
+    for size, frame in sorted(frames, key=lambda item: item[0]):
+        scale = max(1, 192 // size)
+        cells = []
+        for color in (TAB_DARK, TAB_LIGHT):
+            base = Image.new("RGBA", frame.size, color + (255,))
+            base.alpha_composite(frame)
+            tab = base.convert("RGB")
+            cells += [tab, tab.resize((size * scale, size * scale), Image.NEAREST)]
+        rows.append(cells)
+    width = max(sum(cell.width + 16 for cell in cells) for cells in rows) + 24
+    height = sum(max(cell.height for cell in cells) + 16 for cells in rows) + 24
+    sheet = Image.new("RGB", (width, height), (90, 90, 90))
+    y = 16
+    for cells in rows:
+        x = 16
+        for cell in cells:
+            sheet.paste(cell, (x, y))
+            x += cell.width + 16
+        y += max(cell.height for cell in cells) + 16
+    sheet.save(preview_dir / f"{name}.png")
+
+
 # ----------------------------------------------------------------------------------------------
 # provenance.json (Biome-compatible output: 2 spaces, 100 columns, short flat objects inline)
 # ----------------------------------------------------------------------------------------------
@@ -517,14 +668,36 @@ def check_entry(entry: dict) -> None:
     missing = [k for k in REQUIRED if not entry.get(k)]
     if missing:
         raise BuildError(f"{entry.get('file', '?')}: missing field(s) in provenance.json: {', '.join(missing)}")
+    if is_icon(entry):
+        icon = entry.get("processing", {}).get("icon")
+        if not icon or not icon.get("frames") or icon.get("format") not in ("ico", "png"):
+            raise BuildError(f"{entry['file']}: processing.icon needs a format (ico or png) and frames")
+        if Path(entry["file"]).name not in BUDGET_BYTES_ICON:
+            raise BuildError(f"{entry['file']}: no budget for this browser icon (BUDGET_BYTES_ICON)")
+        return
     if not entry["file"].startswith(("ui/", "icons/", "brand/", "scene/")):
-        raise BuildError(f"{entry['file']}: only ui/, icons/, brand/ and scene/ are built by this script")
+        raise BuildError(f"{entry['file']}: only ui/, icons/, brand/, scene/ and public/ are built by this script")
     if "quality" not in entry.get("processing", {}):
         raise BuildError(f"{entry['file']}: processing.quality is missing")
 
 
 def budget_limit(entry: dict) -> int:
     return BUDGET_BYTES_FILE.get(entry["file"], BUDGET_BYTES[entry["kind"]])
+
+
+def build_icon_entry(entry: dict, source_dir: Path, preview_dir: Path | None) -> None:
+    payload, frames, measured = build_icon(entry, source_dir)
+    name = Path(entry["file"]).name
+    if len(payload) > BUDGET_BYTES_ICON[name]:
+        raise BuildError(f"{entry['file']}: {len(payload)} bytes is over the budget of {BUDGET_BYTES_ICON[name]} bytes")
+    out_path = (ASSETS_DIR / entry["file"]).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(payload)
+    entry["processing"]["resize"] = measured
+    sizes = ", ".join(str(size) for size, _ in sorted(frames, key=lambda item: item[0]))
+    print(f"{name:<26} frames {sizes:<10} {len(payload):>7} B")
+    if preview_dir:
+        write_icon_preview(entry, frames, preview_dir)
 
 
 def main(argv: list[str]) -> int:
@@ -549,7 +722,7 @@ def main(argv: list[str]) -> int:
             raise BuildError("--preview must point outside the repository")
         target.mkdir(parents=True, exist_ok=True)
 
-    entries = [e for e in data["assets"] if not e["file"].startswith("../")]
+    entries = data["assets"]
     selected = [e for e in entries if not args.only or e["file"] in args.only]
     unknown = set(args.only) - {e["file"] for e in entries}
     if unknown:
@@ -557,6 +730,9 @@ def main(argv: list[str]) -> int:
 
     for entry in selected:
         check_entry(entry)
+        if is_icon(entry):
+            build_icon_entry(entry, args.source_dir, args.preview)
+            continue
         img, measured = process(entry, args.source_dir)
         proc = entry["processing"]
         payload = encode(img, proc)

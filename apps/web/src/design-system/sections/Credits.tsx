@@ -11,6 +11,9 @@ interface RawImage {
   readonly files: string[];
 }
 
+/** `../../public/favicon.ico` (relative to src/assets, as the provenance writes it) is `public/favicon.ico`. */
+const shown = (file: string) => file.replace('../../', '');
+
 /** The raw images, one line each, with what came out of them: the single source is provenance.json. */
 const SOURCES = provenance.assets.reduce<RawImage[]>((sources, asset) => {
   const known = sources.find((item) => item.source === asset.source);
@@ -82,7 +85,7 @@ export function Credits() {
         {SOURCES.map(({ source, model, generatedAt, files }) => (
           <li key={source}>
             <code>{source}</code> · {model}, <span className="numeric">{generatedAt}</span>
-            <span className="ds-muted"> → {files.join(', ')}</span>
+            <span className="ds-muted"> → {files.map(shown).join(', ')}</span>
           </li>
         ))}
       </ul>

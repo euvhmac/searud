@@ -1,7 +1,15 @@
+// `?inline` reads the file of public/ as a data: URL, so the frames show with no request.
+import faviconIco from '../../../public/favicon.ico?inline';
 import emblemUrl from '../../assets/brand/emblem.webp';
 import emblemHexUrl from '../../assets/brand/emblem-hex.webp';
 import wordmarkUrl from '../../assets/brand/wordmark.webp';
 import provenance from '../../assets/provenance.json';
+import { readIcoFrames } from '../../lib/ico';
+
+// The frames of favicon.ico, one by one: an <img> of the ICO itself would show only the largest.
+const FAVICON_FRAMES = readIcoFrames(faviconIco);
+/** How many times the frames are enlarged to look at the pixels (800%). */
+const ZOOM = 8;
 
 /** The size of a brand file, as the build measured it (provenance.json), for width and height. */
 function sizeOf(file: string) {
@@ -61,6 +69,64 @@ export function Brand() {
           <code>brand/emblem-hex.webp</code>
         </figcaption>
       </figure>
+
+      <h3>Favicon e ícone do app</h3>
+      <p>
+        Feitos do emblema hexagonal. Em 16 e 32 px o anel de ferro some e fica só o hexágono do d20,
+        com mais contraste, para a runa em brasa se ler na aba; em 48 px e no ícone do iOS (180 px,
+        sobre <code>--color-ink</code>) o emblema vai inteiro. O fundo é transparente, para a aba
+        clara e a escura do navegador.
+      </p>
+      <div className="ds-favicon-row">
+        {FAVICON_FRAMES.map(({ size, dataUrl }) => (
+          <figure key={size} className="ds-favicon-figure">
+            <div className="ds-favicon-tabs">
+              <span className="ds-favicon-tab" data-theme="dark">
+                <img src={dataUrl} alt="" width={size} height={size} />
+              </span>
+              <span className="ds-favicon-tab" data-theme="light">
+                <img src={dataUrl} alt="" width={size} height={size} />
+              </span>
+            </div>
+            <figcaption>
+              <code>favicon.ico</code> · {size} px
+            </figcaption>
+          </figure>
+        ))}
+        <figure className="ds-favicon-figure">
+          <div className="ds-favicon-tabs">
+            <img src="/apple-touch-icon.png" alt="" width={180} height={180} />
+          </div>
+          <figcaption>
+            <code>apple-touch-icon.png</code> · 180 px
+          </figcaption>
+        </figure>
+      </div>
+      <h4>Ampliado a 800%</h4>
+      <p>
+        Cada quadro do <code>favicon.ico</code> ampliado oito vezes, pixel por pixel, sobre a aba
+        escura e a clara: é onde se confere a leitura em 16 px.
+      </p>
+      <div className="ds-favicon-row">
+        {FAVICON_FRAMES.map(({ size, dataUrl }) => (
+          <figure key={size} className="ds-favicon-figure">
+            <div className="ds-favicon-tabs">
+              {(['dark', 'light'] as const).map((theme) => (
+                <span key={theme} className="ds-favicon-tab" data-theme={theme}>
+                  <img
+                    className="ds-favicon-zoom"
+                    src={dataUrl}
+                    alt=""
+                    width={size * ZOOM}
+                    height={size * ZOOM}
+                  />
+                </span>
+              ))}
+            </div>
+            <figcaption>{size} px a 800%</figcaption>
+          </figure>
+        ))}
+      </div>
 
       <h3>Letreiro</h3>
       <p>&quot;SEARUD&quot; em letra gótica de pedra rachada: é o título da tela inicial.</p>

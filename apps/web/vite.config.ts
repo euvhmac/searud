@@ -17,7 +17,9 @@ export default defineConfig({
   plugins: [tanstackRouter({ target: 'react', autoCodeSplitting: true }), react()],
   build: {
     // No asset becomes a data: URL: the server's CSP (font-src falls back to default-src 'self')
-    // would block a font inlined that way (I2 spec, 1.3 and 4.5).
+    // would block a font inlined that way (I2 spec, 1.3 and 4.5). The one exception is explicit:
+    // the design system page imports favicon.ico with `?inline` to show its frames, and images
+    // may be data: URLs (img-src 'self' data: blob:).
     assetsInlineLimit: 0,
   },
   server: {
