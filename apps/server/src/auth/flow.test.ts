@@ -54,9 +54,9 @@ afterEach(async () => {
   testApp = undefined;
 });
 
-async function startApp(script?: Script) {
+async function startApp(script?: Script, env?: Record<string, string | undefined>) {
   const scripted = scriptedDatabase(scriptFor(script));
-  testApp = await createTestApp({ database: scripted.database });
+  testApp = await createTestApp({ database: scripted.database, env });
   return { app: testApp, queries: scripted.queries };
 }
 
@@ -210,6 +210,94 @@ describe('a login that cannot be stored', () => {
 
     expect(response.headers.location).toBe('/?auth_error=unverified_email');
     expect(queries).toHaveLength(0);
+  });
+});
+
+describe('open signup (AUTH_OPEN_SIGNUP)', () => {
+  const OPEN = { AUTH_OPEN_SIGNUP: 'true' };
+
+  it('lets in a person who is not on the whitelist, without reading the whitelist at all', async () => {
+    // `allowed: false` is what would turn this person away if the whitelist were consulted.
+    const { app, queries } = await startApp({ allowed: false }, OPEN);
+
+    const { response, token } = await logIn(app);
+
+    expect(response.statusCode).toBe(302);
+    expect(response.headers.location).toBe('/');
+    expect(setCookieOf(response, DEV_COOKIES.session)?.value).toBe(token);
+    expect(queries.map(summarize)).toEqual([
+      'begin',
+      'insert users',
+      'insert sessions',
+      'commit',
+      'delete sessions',
+    ]);
+    expect(queries.some((query) => query.sql.includes('"allowed_emails"'))).toBe(false);
+  });
+
+  it('stores the user and the session exactly as with the whitelist, e-mail in lowercase', async () => {
+    const { app, queries } = await startApp({ allowed: false }, OPEN);
+    app.oidc.identity = { ...app.oidc.identity, email: 'DEV@example.com' };
+
+    const { token } = await logIn(app);
+
+    const now = app.clock.now().toISOString();
+    const [, user, session] = queries;
+    expect(user?.params).toEqual([
+      'google-sub-1',
+      PERSON_EMAIL,
+      PERSON_NAME,
+      now,
+      PERSON_EMAIL,
+      PERSON_NAME,
+      now,
+    ]);
+    expect(session?.params).toEqual([
+      hashSessionToken(token ?? ''),
+      USER_ID,
+      now,
+      new Date(app.clock.now().getTime() + 30 * DAY_MS).toISOString(),
+      now,
+    ]);
+  });
+
+  it('still turns away an e-mail that Google did not verify, without a single statement', async () => {
+    const { app, queries } = await startApp({ allowed: false }, OPEN);
+    app.oidc.identity = { ...app.oidc.identity, emailVerified: false };
+
+    const { response } = await logIn(app);
+
+    expect(response.headers.location).toBe('/?auth_error=unverified_email');
+    expect(setCookieOf(response, DEV_COOKIES.session)).toBeUndefined();
+    expect(queries).toHaveLength(0);
+    expect(app.logs().find((line) => line.message === 'auth.denied')).toMatchObject({
+      reason: 'unverified_email',
+    });
+  });
+
+  it('logs the login with the user id only, as with the whitelist', async () => {
+    const { app } = await startApp({ allowed: false }, OPEN);
+
+    const { token } = await logIn(app);
+
+    const lines = app.logLines.join('\n');
+    expect(app.logs().find((line) => line.message === 'auth.login')).toMatchObject({
+      severity: 'INFO',
+      userId: USER_ID,
+    });
+    for (const secret of [token ?? 'no token', PERSON_EMAIL, 'google-sub-1', PERSON_NAME]) {
+      expect(lines).not.toContain(secret);
+    }
+  });
+
+  it('is the same as the default when the variable is false: not on the whitelist, not allowed', async () => {
+    const { app, queries } = await startApp({ allowed: false }, { AUTH_OPEN_SIGNUP: 'false' });
+
+    const { response } = await logIn(app);
+
+    expect(response.headers.location).toBe('/?auth_error=not_allowed');
+    expect(setCookieOf(response, DEV_COOKIES.session)).toBeUndefined();
+    expect(queries.map(summarize)).toEqual(['select']);
   });
 });
 

@@ -46,6 +46,11 @@ export interface ServerConfig {
   readonly cookieSecret: string;
   /** Service account allowed to call `/internal/*`; undefined makes those routes answer 503. */
   readonly deploySaEmail: string | undefined;
+  /**
+   * `AUTH_OPEN_SIGNUP`: when true, any Google account with a verified e-mail may log in and the
+   * whitelist is not consulted. Off by default; the whitelist stays in the database either way.
+   */
+  readonly openSignup: boolean;
   readonly logLevel: LogLevel;
 }
 
@@ -104,6 +109,12 @@ const publicUrlSchema = z
   .refine((value) => toOrigin(value) !== undefined)
   .transform((value) => toOrigin(value) ?? value);
 
+/**
+ * A strict boolean flag: only the exact texts `true` and `false`. Anything else (`1`, `yes`,
+ * `TRUE`, a typo) is invalid, so a mistake never silently opens or closes the login.
+ */
+const strictBooleanSchema = z.enum(['true', 'false']).transform((value) => value === 'true');
+
 const commonShape = {
   NODE_ENV: z.enum(NODE_ENVS),
   MIGRATIONS_DIR: z.string().min(1),
@@ -121,6 +132,8 @@ const serverSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().min(1),
   COOKIE_SECRET: z.string().min(32),
   DEPLOY_SA_EMAIL: z.email().optional(),
+  // Optional, defaulting to `false`: the login is restricted to the whitelist unless asked.
+  AUTH_OPEN_SIGNUP: strictBooleanSchema.optional(),
 });
 
 const jobSchema = z.object(commonShape);
@@ -216,6 +229,7 @@ export function loadServerConfig(env: Env = process.env): ServerConfig {
     google: { clientId: data.GOOGLE_CLIENT_ID, clientSecret: data.GOOGLE_CLIENT_SECRET },
     cookieSecret: data.COOKIE_SECRET,
     deploySaEmail: data.DEPLOY_SA_EMAIL,
+    openSignup: data.AUTH_OPEN_SIGNUP ?? false,
     logLevel: data.LOG_LEVEL,
   };
 }

@@ -80,6 +80,7 @@ describe('loadServerConfig', () => {
       },
       cookieSecret: SECRET_COOKIE,
       deploySaEmail: 'searud-deploy@example.com',
+      openSignup: false,
       logLevel: 'info',
     });
   });
@@ -235,6 +236,69 @@ describe('loadServerConfig', () => {
       configError(() => loadServerConfig({ ...productionEnv, DB_PORT: 'five-four-three-two' }))
         .invalid,
     ).toEqual(['DB_PORT']);
+  });
+
+  describe('AUTH_OPEN_SIGNUP', () => {
+    it('is off when it is not set, and when it is empty (an empty value means "not set")', () => {
+      expect(loadServerConfig(productionEnv).openSignup).toBe(false);
+      expect(loadServerConfig({ ...productionEnv, AUTH_OPEN_SIGNUP: '' }).openSignup).toBe(false);
+    });
+
+    it.each([
+      ['true', true],
+      ['false', false],
+    ])('reads %s', (value, expected) => {
+      const config = loadServerConfig({ ...productionEnv, AUTH_OPEN_SIGNUP: value });
+
+      expect(config.openSignup).toBe(expected);
+    });
+
+    it.each([
+      'TRUE',
+      'True',
+      'False',
+      '1',
+      '0',
+      'yes',
+      'no',
+      'on',
+      ' true',
+      'true ',
+      'treu-secret-looking-value',
+    ])('fails at startup for %j, naming the variable and not its value', (value) => {
+      const error = configError(() =>
+        loadServerConfig({ ...productionEnv, AUTH_OPEN_SIGNUP: value }),
+      );
+
+      expect(error.invalid).toEqual(['AUTH_OPEN_SIGNUP']);
+      expect(error.missing).toEqual([]);
+      // The whole message: the name, and nothing of the value.
+      expect(error.message).toBe('Invalid configuration (invalid variables: AUTH_OPEN_SIGNUP)');
+    });
+
+    it('is reported together with the other invalid variables', () => {
+      const error = configError(() =>
+        loadServerConfig({ ...productionEnv, AUTH_OPEN_SIGNUP: 'maybe', PORT: 'not-a-port' }),
+      );
+
+      expect(error.invalid).toEqual(expect.arrayContaining(['AUTH_OPEN_SIGNUP', 'PORT']));
+      expect(error.invalid).toHaveLength(2);
+    });
+
+    it('is a variable of the service only: the job config does not read it', () => {
+      const jobEnv: Env = {
+        NODE_ENV: 'production',
+        MIGRATIONS_DIR: '/app/drizzle',
+        DB_HOST: '10.20.0.10',
+        DB_PORT: '5432',
+        DB_NAME: 'searud',
+        DB_USER: 'searud',
+        DB_PASSWORD: SECRET_DB_PASSWORD,
+        AUTH_OPEN_SIGNUP: 'not-a-boolean',
+      };
+
+      expect(() => loadJobConfig(jobEnv)).not.toThrow();
+    });
   });
 
   it('never needs ALLOWED_EMAILS (only the whitelist CLI reads it)', () => {
