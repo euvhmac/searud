@@ -9,8 +9,8 @@ São **9 tarefas ordenadas**. Cada uma cabe em **um PR revisável** ou é um **p
 1. **Ler antes de escrever:** `AGENTS.md`, as seções da spec citadas na tarefa, a seção 11 (riscos) e, para qualquer tarefa com imagem, a seção 12 da bíblia (`docs/arte/biblia-v1.md`). A spec manda; o que faltar entra no PR como "decisão proposta" com justificativa curta.
 2. **Uma tarefa = um PR.** Branch a partir da `main` atualizada, no formato `feat/i2-NN-slug` (`docs/` ou `chore/` quando couber). Commits e título do PR em Conventional Commits, em inglês; descrição em português, com o template. O agente executor faz push, deixa a descrição num arquivo `.pr-body-i2-NN.md` da própria worktree (sem commitar) e **não abre o PR nem faz merge**: a branch passa pela revisão independente (fundação D25) e depois a sessão principal abre o PR e faz o merge por squash.
 3. **Antes do push:** `pnpm check` verde e `bash .github/scripts/check-no-sensitive.sh` verde.
-4. **Nenhuma imagem gerada é commitada antes da I2-01** (spec 2.7). E nada de `git add -A` na cópia principal enquanto houver PNG ou JPEG em `docs/arte/prompts-i2/`: use `git add` com caminhos explícitos.
-5. **Imagens brutas não estão nas worktrees** (não estão no git). O agente que roda o pipeline lê de `C:\Users\Windows\Desktop\prj-rpg-mesa\docs\arte\i2\` e grava os WebP na própria worktree; prévias vão para o scratchpad, com nomes de arquivo exclusivos (fundação D25).
+4. **Nenhuma imagem gerada é commitada antes da I2-01** (spec 2.7), e nenhum PNG ou JPEG bruto entra no git, nunca (A11).
+5. **Imagens brutas não estão nas worktrees** (não estão no git). O agente que roda o pipeline passa `--source-dir C:\Users\Windows\Desktop\prj-rpg-mesa\docs\arte\i2` e grava os WebP na própria worktree; prévias vão para o scratchpad, com nomes de arquivo exclusivos (fundação D25).
 6. **Testes que já existem passam sem mudar asserções.** Se alguma precisar mudar, o PR justifica uma por uma (spec 7.5).
 7. **Arquivos compartilhados** (seção 3.3): só a mudança da sua tarefa; quem entra depois faz `rebase`. O `pnpm-lock.yaml` nunca é resolvido à mão: refazer com `pnpm install`.
 8. **Capturas de tela** no PR sempre que a tarefa mexe no visual (página do design system nos tamanhos mínimo, médio e largo; A13). Capturas não vão para o repo.
@@ -74,19 +74,18 @@ I2-08 precisa de I2-05 (Button, Frame) e I2-06 (Notification); não precisa da I
 - **Branch / PR:** `docs/i2-01-image-terms` · `docs: record the terms of use decision for generated images`.
 - **Depende de:** aprovação da spec. **Em paralelo com:** I2-02.
 - **Ler antes:** spec 2.1, 2.2, 2.6 e 2.7; exploração D28 e "Em aberto"; fundação D27 (R17, item c); README dos prompts.
-- **Objetivo:** liberar o primeiro commit de imagem (ou acionar o plano B) e deixar o lote bruto pronto para o pipeline, com a proveniência que só o dono sabe.
+- **Objetivo:** liberar o primeiro commit de imagem (ou acionar o plano B) e completar a proveniência que só o dono sabe. Os brutos **já estão** em `docs/arte/i2/` com os nomes da spec 2.2 (movidos pela sessão principal); não há nada a mover nem renomear.
 - **Passos:**
   1. **[dono]** Ler os termos de uso do Gemini (e do ChatGPT, se for usá-lo depois) sobre propriedade e publicação das imagens geradas, e decidir: (a) publicar no repo público; (b) não publicar e seguir o plano B (spec 2.7). A decisão vale também para `docs/arte/moodboard/v1-cena-gemini.png`, já publicada.
   2. **[dono]** Confirmar que cada peça do lote passa no checklist da bíblia (seção 12), com a ressalva de que franja e emenda do couro são corrigidas no pipeline. Peça reprovada é gerada de novo antes da I2-03.
   3. **[dono]** Informar, por imagem, o **modelo** (Gemini e versão, como aparece na interface) e a **data** de geração; se algum prompt foi alterado ou se a imagem veio de um pedido de variação, dizer qual.
-  4. **[local, sem commit]** Mover os brutos de `docs/arte/prompts-i2/` para `docs/arte/i2/` com os nomes da tabela 2.2 (a pasta é ignorada pelo git). Conferir com `git status` na cópia principal que nada de imagem aparece como não rastreado.
-  5. **[PR]** Registrar no `.specs/exploracao/grill.md` a decisão sobre os termos (próximo número livre, com data), riscar o item do "Em aberto" e anotar o resultado no R17(c) da S0, se for o caso. Se a decisão for o plano B, marcar esta spec como "em revisão" no topo.
-- **Arquivos tocados:** `.specs/exploracao/grill.md`; se plano B, `.specs/sprint-i2/spec.md` (status). Fora do git: `docs/arte/i2/*`.
+  4. **[PR]** Registrar no `.specs/exploracao/grill.md` a decisão sobre os termos (próximo número livre, com data), riscar o item do "Em aberto" e anotar o resultado no R17(c) da S0, se for o caso. Alinhar a coluna "Salve como" do README dos prompts com os nomes reais (`logo-emblema-1.png` e `-2.png`; `painel-couro`, `tela-inicial` e `ui-hud-v2` em `.jpeg`). Se a decisão for o plano B, marcar esta spec como "em revisão" no topo.
+- **Arquivos tocados:** `.specs/exploracao/grill.md`, `docs/arte/prompts-i2/README.md`; se plano B, `.specs/sprint-i2/spec.md` (status).
 - **Pronto quando:**
   - [ ] decisão sobre os termos registrada no log, com data;
   - [ ] lote aprovado no checklist da bíblia (ou peças a refazer listadas);
   - [ ] modelo e data de cada imagem anotados no PR (vão para o `provenance.json` na I2-03);
-  - [ ] `docs/arte/prompts-i2/` só com os `.md`; `docs/arte/i2/` com os brutos renomeados; `git status` limpo de imagens.
+  - [ ] README dos prompts com os nomes reais.
 - **Testes:** nenhum (documentação). `check-no-sensitive.sh` verde.
 - **Ação do dono:** **sim** (passos 1 a 3).
 
@@ -105,7 +104,7 @@ I2-08 precisa de I2-05 (Button, Frame) e I2-06 (Notification); não precisa da I
   - criar `apps/web/src/styles/tokens.test.ts` (contraste da tabela 4.2 e das raridades);
   - criar `apps/web/src/routes/design-system.tsx`, `design-system/DesignSystemPage.tsx` e `design-system/sections/{Colors,Rarity,Typography,Foundations,Voice,Credits}.tsx`; `routeTree.gen.ts` regenerado;
   - `apps/web/vite.config.ts`: `build: { assetsInlineLimit: 0 }`;
-  - `apps/web/package.json` e lock: as 6 fontes da tabela 4.5 (versões exatas); conferir o tamanho do `woff2` latin da Crimson Pro e anotar na spec, se diferente do esperado.
+  - `apps/web/package.json` e lock: as 6 fontes da tabela 4.5 (versões exatas).
 - **Pronto quando:**
   - [ ] todos os tokens da seção 4 em `tokens.css`, primitivas com o nome da bíblia em comentário; componentes e páginas usam só as semânticas;
   - [ ] a `/` e a `/privacidade` continuam com a mesma aparência geral (agora com tokens e a serifa padrão);
@@ -243,7 +242,7 @@ I2-08 precisa de I2-05 (Button, Frame) e I2-06 (Notification); não precisa da I
   - [ ] testes atuais verdes sem mudar asserções (ou com mudança justificada, spec 7.5);
   - [ ] medição do primeiro carregamento da `/` (A4) e Lighthouse desktop (A5) com o build servido pelo Fastify, números no PR;
   - [ ] Network da `/`: tudo na própria origem; console sem violação de CSP (A9);
-  - [ ] roteiro manual do A10 no PR (entrar, sair, `?auth_error=not_allowed`, "Conectado", `/privacidade`), feito localmente com o servidor e o Postgres de desenvolvimento (`docs/runbooks/dev-local.md`).
+  - [ ] roteiro manual do A10 no PR (entrar, sair, `?auth_error=not_allowed` na URL, "Conectado", `/privacidade`), feito localmente com o servidor e o Postgres de desenvolvimento (`docs/runbooks/dev-local.md`).
 - **Testes:** os da spec 7.5 (`h1` "Searud" com letreiro decorativo; brasas montadas ou não conforme `matchMedia`, no máximo 16; erro do loader sobre a cena com "Tentar de novo"; `PageShell` mantém o `h1` na `/privacidade` e no "Página não encontrada").
 - **Ação do dono:** não (a aprovação é na I2-09).
 

@@ -1,7 +1,7 @@
 # Spec da I2 · Marca e design system
 Status: **rascunho para aprovação do dono** (fundação D18: nenhum agente executa sem spec aprovada) · Atualizado em: 2026-12-13
 
-Tarefas: `.specs/sprint-i2/tarefas.md`. Fontes lidas: `AGENTS.md`, `.specs/roadmap.md` (I2), `.specs/produto/grill.md` (D10 a D12, D17, D22), `.specs/exploracao/grill.md` (D23, D24, D27, D28 e "Em aberto"), `.specs/fundacao/grill.md` (D25 a D29), `.specs/fundacao/stack.md`, `docs/arte/biblia-v1.md` (seções 3, 9, 10, 11 e 12), `docs/arte/prompts-i2/` (README e prompts 01 a 16), o `apps/web` atual e `apps/server/src/http/static.ts` e `security.ts`.
+Tarefas: `.specs/sprint-i2/tarefas.md`. Fontes lidas: `AGENTS.md`, `.specs/roadmap.md` (I2), `.specs/produto/grill.md` (D10 a D12, D17, D22), `.specs/exploracao/grill.md` (D23, D24, D27, D28 e "Em aberto"), `.specs/fundacao/grill.md` (D25 a D32), `.specs/fundacao/stack.md`, `docs/arte/biblia-v1.md` (seções 3, 9, 10, 11 e 12), `docs/arte/prompts-i2/` (README e prompts 01 a 16), o `apps/web` atual e `apps/server/src/http/static.ts` e `security.ts`.
 
 ## 0. Contexto e convenções
 
@@ -111,32 +111,32 @@ apps/web/
 | Imagens otimizadas usadas pelo app | `apps/web/src/assets/{ui,icons,brand,scene}/` | sim |
 | Proveniência e parâmetros | `apps/web/src/assets/provenance.json` | sim |
 | Ícones de navegador | `apps/web/public/` | sim |
-| Maquete do HUD (`hud.jpeg`) | `docs/arte/i2/ui-hud-v2.jpeg` | **não**: é referência, não peça de UI |
+| Maquete do HUD | `docs/arte/i2/ui-hud-v2.jpeg` | **não**: é referência, não peça de UI |
 | Prévias do pipeline (mosaico do couro, 9-slice em 3 tamanhos) | scratchpad do agente | não |
 
-**Atenção:** hoje as imagens brutas estão em `docs/arte/prompts-i2/`, que **não** é ignorada pelo git: um `git add -A` na cópia principal as publicaria. A I2-01 as move para `docs/arte/i2/` com os nomes do README (tabela 2.2). Até lá, nada de `git add -A` na cópia principal.
+Os brutos **já estão** em `docs/arte/i2/` (ignorada pelo git), com os nomes da tabela 2.2; `docs/arte/prompts-i2/` só tem os `.md`. Mesmo assim, nenhum PNG ou JPEG bruto entra no git (A11).
 
 ### 2.2 Inventário: bruto → arquivo final
-Nomes brutos novos seguem o README dos prompts; os finais, em inglês e kebab-case.
+Brutos com os nomes que estão em `docs/arte/i2/`; os finais, em inglês e kebab-case.
 
-| Bruto atual (`prompts-i2/`) | Bruto renomeado (`docs/arte/i2/`) | Prompt | Arquivo final | Tipo |
-|---|---|---|---|---|
-| `bottom-states.png` | `botao-estados.png` | 07 | `ui/button-normal.webp`, `ui/button-hover.webp`, `ui/button-pressed.webp`, `ui/button-disabled.webp` | 9-slice, recorte em 4 |
-| `moldura.png` | `moldura-janela.png` | 05 | `ui/frame.webp` | 9-slice com faixa de título |
-| `tooltip.png` | `tooltip.png` | 09 | `ui/tooltip.webp` | 9-slice com faixa de título |
-| `slot_item.png` | `slot-item.png` | 08 | `ui/item-slot.webp` | 9-slice |
-| `barra_vida.png` | `barra-moldura.png` | 10 | `ui/bar-frame.webp` | 9-slice, miolo transparente |
-| `moldura_orbe.png` | `orbe-moldura.png` | 11 | `ui/orb-ring.webp` | imagem fixa, miolo transparente |
-| `moldura_formulario.png` | `campo-formulario.png` | 12 | `ui/text-field.webp` | 9-slice |
-| `notfy.png` | `notificacao.png` | 13 | `ui/notification.webp` | 9-slice horizontal |
-| `divisor.png` | `divisor.png` | 14 | `ui/divider.webp` | 3 partes ou imagem centrada (seção 5) |
-| `painel_couro.jpeg` | `painel-couro.jpeg` | 06 | `ui/leather.webp` | textura repetível |
-| `icons.png` | `icones-interface.png` | 15 | `icons/{gear,bell,door,books,letter,mask,candle,arrow}.webp` | recorte em 8 |
-| `logo1.png` | `logo-emblema.png` | 03 | `brand/emblem.webp` | logo principal |
-| `logo2.png` | `logo-emblema-hex.png` | 03 (variação) | `brand/emblem-hex.webp` + `public/favicon.ico`, `public/apple-touch-icon.png` | ícone do app |
-| `logo_letreiro.png` | `logo-letreiro.png` | 04 | `brand/wordmark.webp` | letreiro |
-| `tela_inicial_bg.jpeg` | `tela-inicial.jpeg` | 16 | `scene/title-background.webp` | fundo |
-| `hud.jpeg` | `ui-hud-v2.jpeg` | 02 | (não entra) | referência |
+| Bruto (`docs/arte/i2/`) | Prompt | Arquivo final | Tipo |
+|---|---|---|---|
+| `botao-estados.png` | 07 | `ui/button-normal.webp`, `ui/button-hover.webp`, `ui/button-pressed.webp`, `ui/button-disabled.webp` | 9-slice, recorte em 4 |
+| `moldura-janela.png` | 05 | `ui/frame.webp` | 9-slice com faixa de título |
+| `tooltip.png` | 09 | `ui/tooltip.webp` | 9-slice com faixa de título |
+| `slot-item.png` | 08 | `ui/item-slot.webp` | 9-slice |
+| `barra-moldura.png` | 10 | `ui/bar-frame.webp` | 9-slice, miolo transparente |
+| `orbe-moldura.png` | 11 | `ui/orb-ring.webp` | imagem fixa, miolo transparente |
+| `campo-formulario.png` | 12 | `ui/text-field.webp` | 9-slice |
+| `notificacao.png` | 13 | `ui/notification.webp` | 9-slice horizontal |
+| `divisor.png` | 14 | `ui/divider.webp` | 3 partes ou imagem centrada (seção 5) |
+| `painel-couro.jpeg` | 06 | `ui/leather.webp` | textura repetível |
+| `icones-interface.png` | 15 | `icons/{gear,bell,door,books,letter,mask,candle,arrow}.webp` | recorte em 8 |
+| `logo-emblema-1.png` (com chifres) | 03 | `brand/emblem.webp` | logo principal |
+| `logo-emblema-2.png` (hexagonal) | 03 (variação) | `brand/emblem-hex.webp` + `public/favicon.ico`, `public/apple-touch-icon.png` | ícone do app |
+| `logo-letreiro.png` | 04 | `brand/wordmark.webp` | letreiro |
+| `tela-inicial.jpeg` | 16 | `scene/title-background.webp` | fundo |
+| `ui-hud-v2.jpeg` | 02 | (não entra) | referência |
 
 ### 2.3 Formato, resolução e orçamento (DP-02)
 - **WebP com perdas** para tudo (o Pillow grava com `method=6`). Qualidade inicial por tipo: peças de UI e ícones `quality=82`, `alpha_quality=90`; marca `quality=85`; textura e fundo `quality=75`. Se aparecer artefato visível no traço de tinta, subir até 90 enquanto couber no orçamento; se não couber, reduzir a resolução antes de baixar a qualidade.
@@ -166,9 +166,10 @@ Nomes brutos novos seguem o README dos prompts; os finais, em inglês e kebab-ca
 
 **Interface do script** (sem dependências além de Pillow, NumPy e a biblioteca padrão):
 ```text
-python -I tools/art/build_ui_assets.py [--only <file>] [--preview <dir>]
+python -I tools/art/build_ui_assets.py [--source-dir <dir>] [--only <file>] [--preview <dir>]
   lê     apps/web/src/assets/provenance.json   (o que gerar e com quais parâmetros)
-  lê     docs/arte/i2/<source>                 (bruto; confere o sha256 registrado)
+  lê     <source-dir>/<source>                 (bruto; padrão docs/arte/i2; numa worktree, apontar
+                                                para o docs/arte/i2 da cópia principal; confere o sha256)
   grava  apps/web/src/assets/<file>            (WebP final)
   grava  <dir>/*.png com --preview             (mosaico 3×3 do couro, peça 9-slice montada em 3 tamanhos,
                                                 peça sobre fundo claro e escuro para achar halo)
@@ -184,8 +185,8 @@ A ordem de processamento de cada entrada é a da seção 2.5. O script é determ
    - os pixels de borda (0 < α < 255) recebem a cor do vizinho opaco mais próximo (*color bleed*), o que tira o tom do fundo cinza ou magenta que vaza na franja; se o fundo do bruto era magenta, também se aplica *despill* (reduzir o excesso de R+B em relação a G nos pixels de borda);
    - pixels totalmente transparentes recebem a cor do opaco vizinho (com α = 0), para a redução não puxar preto nem cinza para dentro da borda.
    - Verificação: a prévia sobre fundo claro (`#c9af98`) e escuro (`#040404`) não mostra halo. A bíblia (checklist 6) reprova halo, franja e xadrez falso.
-4. **Compactar a peça 9-slice** (`compact`, DP-06): ver 3.3. Gera um arquivo com os 4 cantos, **um ou dois períodos de rebite** em cada borda e um miolo de poucos pixels com a cor mediana do miolo original (*achatar o miolo*: um miolo texturizado esticado vira listras).
-5. **Reduzir** (`resize`) para 2× o tamanho de uso, com Lanczos e **alfa pré-multiplicado** (converter para `RGBa` antes e voltar a `RGBA` depois), para não escurecer a borda.
+4. **Compactar a peça 9-slice** (`compact`, DP-06): ver 3.3. Gera um arquivo com os 4 cantos, **um ou dois períodos de rebite** em cada borda e um miolo chapado com a cor mediana do miolo original (*achatar o miolo*: um miolo texturizado esticado vira listras).
+5. **Reduzir** (`resize`) para 2× o tamanho de uso, com Lanczos e **alfa pré-multiplicado**, para não escurecer a borda (o `Image.resize` do Pillow já pré-multiplica imagens RGBA; não é preciso converter à mão).
 6. **Tornar repetível** (`tile`, só no couro): corrigir a emenda com a técnica de deslocamento e mistura: `tile = img × w + roll(img, w/2, h/2) × (1 − w)`, com `w` = máscara suave que vale 1 no centro e 0 nas bordas. A emenda original vai para o centro da cópia deslocada, onde o peso dela é 0, e as bordas do resultado vêm do miolo contínuo da cópia, então o ladrilho fecha sem costura. Verificação: o mosaico 3×3 da prévia não mostra linha nem repetição óbvia; se mostrar, aumentar a largura da faixa de mistura ou recortar outra região de 1024² do bruto antes. Se nada resolver, o dono gera outra textura (risco R08).
 7. **Codificar** em WebP com a qualidade da entrada e conferir o orçamento (2.3).
 8. **Ícones de navegador** (só o emblema 2): ver seção 8.
@@ -236,7 +237,7 @@ Roda no `pnpm test` (Vitest, projeto `web`):
 - lista os arquivos com `import.meta.glob('./**/*.webp', { eager: true, query: '?inline', import: 'default' })`; o `?inline` devolve a imagem como `data:` em base64, de onde sai o tamanho em bytes sem depender dos tipos do Node (o `tsconfig` do web só carrega `vite/client`). O `?inline` explícito vale mesmo com `assetsInlineLimit: 0`, e o resultado não vai para o build (é só o teste);
 - todo `.webp` tem entrada no `provenance.json` e toda entrada tem arquivo (exceto as de `public/`, conferidas pelo nome);
 - cada arquivo respeita o peso máximo do seu `kind` e o total respeita 1,2 MB (tabela 2.3);
-- toda entrada tem `source`, `sourceSha256` (64 hex), `prompt` (caminho existente na lista de prompts), `model`, `generatedAt` e `approvedAt` no formato `AAAA-MM-DD`; entradas de 9-slice têm `slice` com 4 números positivos.
+- toda entrada tem `source`, `sourceSha256` (64 hex), `prompt` (caminho no formato `docs/arte/prompts-i2/NN-nome.md`; a existência do arquivo é conferida pelo revisor, porque o teste não lê fora de `apps/web`), `model`, `generatedAt` e `approvedAt` no formato `AAAA-MM-DD`; entradas de 9-slice têm `slice` com 4 números positivos.
 
 ---
 
@@ -252,10 +253,15 @@ As bordas das molduras têm **rebites espaçados**. Com `border-image-repeat: st
 O pipeline reescreve cada peça 9-slice como **canto + N períodos + canto** (N = 1 por padrão, 2 se um período for curto demais para ler o desgaste):
 1. medir o **período** dos rebites de cada borda no bruto (distância entre centros; as molduras têm cerca de 99,9% de simetria horizontal, então esquerda e direita usam o mesmo valor);
 2. escolher a **linha de corte** de cada lado no meio do vão entre dois rebites, logo depois de onde termina o ornamento do canto (garras, rebite de canto, runas). A linha precisa conter o canto inteiro e cruzar só a parte reta e repetível da borda;
-3. montar o arquivo novo: canto superior esquerdo + N períodos da borda de cima + canto superior direito, e o mesmo nas outras três bordas e nos cantos de baixo; o miolo vira um quadrado pequeno (8 px no arquivo final) com a cor mediana do miolo original;
+3. montar o arquivo novo: canto superior esquerdo + N períodos da borda de cima + canto superior direito, e o mesmo nas outras três bordas e nos cantos de baixo; o miolo é chapado, com a cor mediana do miolo original;
 4. reduzir para 2× o tamanho de uso (2.5, passo 5).
 
 Assim a telha de cada borda é **exatamente um período, em fase** (começa e termina no meio de um vão), e o `round` só ajusta alguns por cento. Bônus: o arquivo encolhe muito.
+
+**O arquivo é uma grade 3×3**, e o `border-image-slice` tem um valor por lado. Consequências que o script precisa respeitar:
+- a coluna do meio tem a mesma largura em cima, no miolo e embaixo, e a linha do meio tem a mesma altura à esquerda, no miolo e à direita. Logo o miolo mede (N períodos de cima) × (N períodos da esquerda), não um tamanho livre, e **o período de cima e o de baixo precisam ser iguais** (idem esquerda e direita). Se diferirem, reamostrar a borda de baixo para o período da de cima (diferença de poucos por cento) ou escolher N de cada lado para que os comprimentos fiquem próximos; registrar em `notes`;
+- os dois cantos de um mesmo lado têm a mesma largura (`left`) ou altura (`top`): vale o maior dos dois, e o menor é completado com a borda lisa vizinha;
+- um ornamento central na borda (por exemplo, um cartucho no meio da faixa de título) não é repetível: se existir, sai da borda e vira imagem à parte, sobreposta pelo componente. O executor decide ao medir e registra em `notes`.
 
 ### 3.4 Como o slice é medido e registrado
 - Mede-se **no arquivo final** (depois de compactar e reduzir), em px do arquivo: `top`, `right`, `bottom`, `left` = distância da borda da imagem até a linha de corte. Por construção, a linha de corte é a do passo 2 acima, escalada; o script imprime os valores e os grava no `provenance.json`.
@@ -374,7 +380,7 @@ Os dois tons de "luz pintada" da bíblia (`#7c5034`, `#966d4e`) **não** viram t
 - **Utilitário** `.visually-hidden` (texto só para leitor de tela), usado no `h1` da tela inicial.
 
 ### 4.5 Fontes (DP-10)
-Só fontes com licença **OFL 1.1**, empacotadas pelo `@fontsource` (o arquivo `woff2` vai para `dist/assets/` com hash e é servido pelo próprio app). **Nada de Google Fonts em tempo de execução**: nenhuma chamada a terceiros, coerente com a `/privacidade` ("não há rastreadores de terceiros") e com a CSP. Só o subconjunto `latin` é baixado para texto em português (o `@font-face` do `@fontsource` usa `unicode-range`; `latin` cobre á, ã, ç, é, õ). `font-display: swap` (padrão do `@fontsource`).
+Só fontes com licença **OFL 1.1**, empacotadas pelo `@fontsource` (o arquivo `woff2` vai para `dist/assets/` com hash e é servido pelo próprio app). **Nada de Google Fonts em tempo de execução**: nenhuma chamada a terceiros, coerente com a `/privacidade` ("não há rastreadores de terceiros") e com a CSP. Importa-se o `index.css` de cada pacote: ele declara todos os subconjuntos com `unicode-range`, e o navegador só baixa o `latin` para texto em português (`latin` cobre á, ã, ç, é, õ, travessão e "·"). Os outros `woff2` vão para `dist/assets/`, mas não são baixados. `font-display: swap` (padrão do `@fontsource`). Nenhum pacote `@fontsource` tem script de instalação: o `allowBuilds` do `pnpm-workspace.yaml` não muda.
 
 | Uso | Candidata | Pacote (2026-12-13) | `woff2` latin | Observação |
 |---|---|---|---|---|
@@ -383,7 +389,7 @@ Só fontes com licença **OFL 1.1**, empacotadas pelo `@fontsource` (o arquivo `
 | Título (gótica) | UnifrakturCook | `@fontsource/unifrakturcook` 5.3.1 | 17 KB (só 700) | fraktur clássica; a menos legível, só para títulos grandes |
 | Texto e números (serifa) | **Alegreya** (padrão provisório) | `@fontsource-variable/alegreya` 5.3.1 | 44 KB (variável) | feita para texto longo, números firmes, combina com gótica |
 | Texto e números (serifa) | EB Garamond | `@fontsource-variable/eb-garamond` 5.3.1 | 44 KB (variável) | clássica; números antigos por padrão (exige `lining-nums`) |
-| Texto e números (serifa) | Crimson Pro | `@fontsource-variable/crimson-pro` 5.3.1 | (medir na I2-02) | mais estreita, boa em tamanho pequeno |
+| Texto e números (serifa) | Crimson Pro | `@fontsource-variable/crimson-pro` 5.3.1 | 48 KB (variável) | mais estreita, boa em tamanho pequeno |
 
 - **Na `/`** só carregam as duas padrão (`styles/fonts.css`): cerca de 86 KB.
 - **Na página do design system** carregam todas (importadas no módulo da rota, que é dividido) e um seletor troca `--font-display` e `--font-serif` na página para comparar lado a lado (seção 6).
@@ -413,7 +419,7 @@ Entrega do roadmap ("voz e tom"); fica na página do design system, com exemplos
 
 ### 5.1 Regras comuns (DP-11)
 - **CSS puro, global, com prefixo `ui-`**, um arquivo por componente, importado pelo próprio componente; variantes e estados por atributos `data-*` (`data-rarity="epic"`, `data-state="selected"`) e pseudo-classes nativas (`:hover`, `:focus-visible`, `:disabled`). Sem CSS Modules, sem CSS-in-JS (a CSP bloqueia `<style>` injetado), sem Tailwind.
-- **Base UI 1.9.0** (`@base-ui/react`, já na stack aprovada) **só** para Tooltip e Modal (Dialog): foco, `Esc`, ARIA e posicionamento prontos e testados, em vez de reinventar. Os peers opcionais de data (`date-fns`) não são instalados. Os demais componentes são HTML nativo.
+- **Base UI 1.9.0** (`@base-ui/react`, já na stack aprovada) **só** para Tooltip e Modal (Dialog): foco, `Esc`, ARIA e posicionamento prontos e testados, em vez de reinventar. Os peers opcionais de data (`date-fns`, `@date-fns/tz`) não são instalados. O pacote e as dependências dele (`@base-ui/utils`, `@floating-ui/*`, `@babel/runtime`, `use-sync-external-store`) não têm script de instalação, então o `allowBuilds` não muda. Os demais componentes são HTML nativo.
 - **Sem Motion na I2:** transições e `@keyframes` em CSS bastam. Motion entra quando houver animação de layout ou de entrada e saída que o CSS não resolva (provavelmente S1).
 - **Estados que a arte não tem** (slot cheio ou selecionado, campo com foco ou erro, foco de teclado) são feitos **em código, por cima da peça**: anel interno, brilho, cor de texto.
 - **Acessibilidade em todos:** elemento nativo certo (`button`, `a`, `input`, `hr`); foco visível (4.4); contraste dos tokens (4.2); nada que dependa só de cor; animações desligadas com `prefers-reduced-motion`; textos em português.
@@ -511,7 +517,7 @@ Notas por componente:
 ---
 
 ## 8. Favicon e ícone do app (DP-16)
-- **Origem:** emblema 2 (`logo-emblema-hex.png`).
+- **Origem:** emblema 2 (`logo-emblema-2.png`, hexagonal).
 - **Arquivos:** `apps/web/public/favicon.ico` com 16, 32 e 48 px (o Pillow grava ICO com vários tamanhos) e `apps/web/public/apple-touch-icon.png` com 180 px sobre fundo `--color-ink` (o iOS preenche transparência com preto, e o fundo explícito evita surpresa). Sem manifest e sem PWA: o grupo usa o navegador, e "instalar" não é requisito (sem over-engineering).
 - **Simplificação para tamanho pequeno:** em 16 e 32 px o detalhe do d20 e da runa vira ruído. O pipeline gera essas duas a partir de um recorte apertado no hexágono, com contraste reforçado (curva de níveis) e sem o anel de detalhes finos, e o resultado é conferido ampliado a 800% na página do design system. Se continuar ilegível, o agente escreve um prompt de "versão simplificada do emblema para favicon" seguindo o Template 5 da bíblia (sem citar jogos) e o dono gera (ação do dono; risco R09). Até lá, a versão reduzida serve.
 - **`index.html`:** troca o `<link rel="icon" href="data:,">` por `<link rel="icon" href="/favicon.ico" sizes="any">` e `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`; acrescenta `<meta name="theme-color" content="#0e0a08">`.
@@ -541,7 +547,7 @@ Do roadmap: *a página do design system e o protótipo da tela inicial estão ap
 | A7 | Teclado | `/` e `/design-system` percorridas só com `Tab`, `Shift+Tab`, `Enter`, `Espaço` e `Esc`: foco sempre visível; tooltip abre no foco e fecha no `Esc`; modal prende o foco, fecha no `Esc` e devolve o foco | testes dos componentes + roteiro manual no PR |
 | A8 | Movimento reduzido | DevTools, "Emulate CSS media feature prefers-reduced-motion: reduce": nada se move na `/` nem na página; testes do hook e da cena verdes | captura ou vídeo curto |
 | A9 | Nenhuma chamada a terceiros | Network da `/` e da `/design-system`: todas as requisições para a própria origem; console sem violação de CSP com o build servido pelo Fastify; `grep -rEl "fonts\.(googleapis\|gstatic)\.com" apps/web/dist` vazio | saída no PR |
-| A10 | Login intacto | testes atuais verdes sem mudar asserções (ou com mudança justificada); em produção: entrar, sair, `?auth_error=not_allowed`, indicador "Conectado", `/privacidade` | roteiro no PR da I2-08 |
+| A10 | Login intacto | testes atuais verdes sem mudar asserções (ou com mudança justificada); roteiro manual (entrar, sair, `?auth_error=not_allowed` na URL, indicador "Conectado", `/privacidade`) localmente na I2-08 e em produção na I2-09. Com o login aberto (fundação D32), o `not_allowed` não acontece em produção, mas a mensagem aparece pela URL | roteiro nos PRs da I2-08 e da I2-09 |
 | A11 | Proveniência e repo limpo | toda imagem commitada tem entrada completa no `provenance.json`; `git ls-files docs/arte/i2 docs/arte/prompts-i2 \| grep -Ei '\.(png\|jpe?g)$'` vazio; `bash .github/scripts/check-no-sensitive.sh` verde | saídas no PR |
 | A12 | Favicon | ícone legível na aba em 16 e 32 px; `apple-touch-icon` correto | captura |
 | A13 | 9-slice sem distorção | cada peça na página em tamanho mínimo, médio e largo: rebites redondos, sem meio rebite na emenda, cantos inteiros, sem halo nos fundos de teste | capturas nos PRs I2-05 a I2-07 |
@@ -554,7 +560,7 @@ Do roadmap: *a página do design system e o protótipo da tela inicial estão ap
 |---|---|---|---|---|
 | R01 | **Termos de uso** do Gemini não permitirem publicar as imagens num repo público | bloqueia a I2-03 em diante e afeta a imagem-mestre já publicada | I2-01 antes de qualquer imagem; plano B: bucket da instância (2.7), com revisão da spec | I2-01 |
 | R02 | Rebites com espaçamento irregular na arte gerada | o `round` mostra emenda mesmo com a compactação | escolher um período limpo no bruto; N = 2 se precisar; em último caso, `stretch` só na borda curta ou nova geração da peça | ciente |
-| R03 | Base UI injetar `<style>` ou atributo `style` em HTML, barrado pela CSP | tooltip ou modal quebram só em produção | A9 com o build servido pelo Fastify; plano B: `<dialog>` nativo com `showModal()` e tooltip próprio com Floating UI (já na stack) | ciente |
+| R03 | Base UI injetar `<style>` ou atributo `style` em HTML, barrado pela CSP | tooltip ou modal quebram só em produção | conferido no pacote 1.9.0: só `ScrollArea` e `Select` criam `<style>` (o `CSPProvider` com `disableStyleElements` os desliga); Tooltip e Dialog posicionam pela prop `style` (CSSOM, permitido). Mesmo assim, A9 com o build servido pelo Fastify; plano B: `<dialog>` nativo com `showModal()` e tooltip próprio com Floating UI (já na stack) | ciente |
 | R04 | Fundo de 260 KB atrasar o LCP em conexão lenta | primeira impressão ruim | cor média enquanto carrega, fade no `onLoad`; se o Lighthouse mobile ficar ruim, gerar uma versão de 1280 px e escolher por `srcset` (só se A5 pedir) | ciente |
 | R05 | Fonte gótica ilegível | títulos que ninguém lê | só em títulos curtos e grandes (≥ `--text-lg`); escolha com o dono na página | escolher na I2-09 |
 | R06 | Raridades confundíveis por daltônicos (bíblia 3.3) | jogador não distingue azul × roxo | segundo sinal: rótulo escrito e marcas no slot (4.3); A6 | ciente |
@@ -563,7 +569,7 @@ Do roadmap: *a página do design system e o protótipo da tela inicial estão ap
 | R09 | Favicon ilegível em 16 px | marca perdida na aba | simplificação no pipeline; senão, prompt de versão simplificada (ação do dono) | gerar se preciso |
 | R10 | Testes atuais dependerem da estrutura (`h1`, `role="alert"`, nomes de link) | regressão silenciosa ou teste "ajustado" para passar | 7.5: asserções não mudam sem justificativa; revisão independente confere | ciente |
 | R11 | Animação pesar em notebook fraco | tela inicial travando | só `transform` e `opacity`; ≤ 16 brasas; `will-change` só no invólucro; animações param com a aba oculta (o navegador já faz) | ciente |
-| R12 | `minimumReleaseAge` ou peers do Base UI | `pnpm install` recusar | subir patch ou minor (0.2); peers de data são opcionais e não são instalados | ciente |
+| R12 | `minimumReleaseAge` ou peers do Base UI | `pnpm install` recusar | as versões da spec têm mais de 3 dias; se mesmo assim recusar, subir patch ou minor (0.2); peers de data são opcionais e não são instalados; nenhum pacote novo tem script de instalação (5.1, 4.5) | ciente |
 | R13 | Peças geradas com proporções que não fecham na compactação (canto maior que metade da peça, como o soquete da notificação) | slice impossível | slice assimétrico (esquerda grande, direita pequena) e altura fixa para a notificação; documentar em `notes` | ciente |
 
 ---
@@ -577,7 +583,7 @@ Todas ficam como **decisão proposta** até o dono aprovar esta spec.
 | DP-02 | WebP com perdas, qualidade por tipo, arquivo a 2× do uso, orçamento por arquivo e total, `/` ≤ 600 KB de imagens e fontes | peso do primeiro carregamento sob controle, verificado por teste | 2.3 |
 | DP-03 | Pipeline em Python 3 + Pillow (+ NumPy), script versionado em `tools/art/`, rodado localmente, fora do `package.json` e do CI; sem `sharp` | nenhuma dependência nativa nova no monorepo; já usado na bíblia; reproduzível no próximo lote | 2.4 |
 | DP-04 | `provenance.json` como fonte única de proveniência e parâmetros, conferido por teste | cumpre a exploração D28 sem documento paralelo desatualizado | 2.6, 2.8 |
-| DP-05 | Bruto em `docs/arte/i2/` com os nomes do README; `hud.jpeg` não entra no repo | segue a D28 e tira as imagens da pasta não ignorada | 2.1, 2.2 |
+| DP-05 | Bruto em `docs/arte/i2/` (já movido, com os nomes da tabela 2.2); `ui-hud-v2.jpeg` não entra no repo | segue a D28; a maquete é referência, não peça | 2.1, 2.2 |
 | DP-06 | 9-slice por `border-image` com `round`, peça compactada no pipeline (cantos + 1 ou 2 períodos + miolo achatado), `fill` quando o miolo é opaco, classe base `ui-nine-slice` | rebites sem distorção, arquivos pequenos, um mecanismo para todas as peças | 3 |
 | DP-07 | Botão com 4 arquivos; hover e pressionado em pseudo-elementos com transição de opacidade | sem piscada no primeiro hover; runas "acendem" | 5.2 |
 | DP-08 | `--ui-scale` (1; 0,75 abaixo de 480 px) e tamanho mínimo por componente | cantos não engolem o conteúdo no celular | 3.5 |
@@ -595,7 +601,7 @@ Todas ficam como **decisão proposta** até o dono aprovar esta spec.
 | DP-20 | Menu da tela inicial só com itens que funcionam; navegação por `Tab` | botão de enfeite confunde; a S1 traz os itens | 7.3 |
 
 ## Apêndice B · Fontes consultadas (2026-12-13)
-- Registro do npm (`npm view`, `npm pack --dry-run`): `@fontsource/*` e `@fontsource-variable/*` 5.3.1 (licença OFL-1.1, tamanhos dos `woff2` latin), `@base-ui/react` 1.9.0 (MIT, publicado em 2026-10-09; peers React 17 a 19 e `date-fns` opcional), `motion` 15.0.2, `sharp` 0.35.6 (Apache-2.0).
+- Registro do npm (`npm view`, `npm pack --dry-run`): `@fontsource/*` e `@fontsource-variable/*` 5.3.1 (licença OFL-1.1, tamanhos dos `woff2` latin), `@base-ui/react` 1.9.0 (MIT, publicado em 2026-10-09; peers React 17 a 19 e `date-fns` opcional; sem script de instalação; `<style>` só em `ScrollArea` e `Select`, conferido no pacote), `motion` 15.0.2, `sharp` 0.35.6 (Apache-2.0).
 - PyPI (`pip index versions pillow`): Pillow 13.0.0 é a mais nova; o ambiente do dono tem 12.2.0 com suporte a WebP e NumPy 2.4.3.
 - Repositório: `apps/web` (rotas, testes, `styles.css`, `vite.config.ts`, `tsconfig.json`), `apps/server/src/http/static.ts` (cache) e `security.ts` (CSP), `pnpm-workspace.yaml` (`allowBuilds`, `minimumReleaseAge`), `.gitignore` e `.gitattributes`.
 - Imagens brutas: dimensões e modo lidos do cabeçalho (sem processar): 2720 × 1530 (moldura, barra, campo, notificação, divisor, ícones, letreiro, fundo, HUD), 1752 × 2336 (botão, tooltip), 2048² (slot, orbe, emblemas, couro); todas RGBA, menos couro, fundo e HUD (RGB, JPEG).
