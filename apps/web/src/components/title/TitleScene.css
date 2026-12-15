@@ -1,12 +1,12 @@
 /*
- * The scene of the title screen (I2 spec, 7.1 and 7.2). Everything that moves moves by `transform`
- * or `opacity` only, `will-change` sits on the camera alone, and base.css stops every animation
+ * The layered parallax scene of the title screen (S1 spec, 7; DP-12, DP-13). Everything that
+ * moves moves by `transform`, `translate`, or `opacity` only; base.css stops every animation
  * under prefers-reduced-motion (each rule below is also right as a still frame).
  *
- * Geometry. The scene is a size container, so the box that covers it can be measured in cqw and
- * cqh and works the same on the whole screen and in the preview of the design system page. The
- * camera is a 16:9 box that always covers the scene: the overlays (fog, lantern, embers) are in %
- * of that box and so land on the same place of the art at any proportion of screen.
+ * Geometry. The scene is a size container, so the 16:9 camera box covers it at any aspect ratio
+ * and works identically on the full screen and in the design system preview. Each depth plane
+ * sits inside that 16:9 frame with `scale(1.04)` overscan so neither the autonomous parallax
+ * drift nor the subtle pointer offset (max ±10 px on the foreground) ever reveals an edge.
  */
 .title-scene {
   position: absolute;
@@ -14,13 +14,16 @@
   z-index: 0;
   overflow: hidden;
   container-type: size;
-  /* Until the image arrives: the average color of the scene (#352c25, measured on the file). */
+  /* Until the sky layer arrives: the average dusk color of the scene. */
   background-color: #352c25;
-  /* Which point of the image sits in the middle of a screen narrower than 16:9. */
+  /* Which point of the scene sits in the middle of a screen narrower than 16:9. */
   --scene-focus-x: 0.5;
+  /* Normalized pointer offset in [-1, 1], updated directly via CSSOM on desktop high quality. */
+  --px: 0;
+  --py: 0;
 }
 
-/* On a phone the castle (about 60 to 82% of the width) is what matters: slide the art to it. */
+/* On a phone the castle and lantern (about 60 to 82% of the width) are what matter. */
 @media (max-width: 720px) {
   .title-scene {
     --scene-focus-x: 0.72;
@@ -34,27 +37,96 @@
   position: absolute;
   inline-size: var(--scene-w);
   block-size: var(--scene-h);
-  /* The focus point goes to the middle of the scene, but the box never leaves a gap at an edge. */
+  /* The focus point goes to the middle of the scene, without leaving a gap at an edge. */
   inset-inline-start: clamp(
     calc(100cqw - var(--scene-w)),
     calc(50cqw - var(--scene-w) * var(--scene-focus-x)),
     0px
   );
   inset-block-start: calc((100cqh - var(--scene-h)) / 2);
-  /* The still frame of reduced motion; the animation starts here. */
-  transform: scale(1.04);
-  will-change: transform;
-  animation: title-camera var(--duration-scene) var(--ease-in-out) infinite alternate;
 }
 
-/* The slow push-in: a few percent over forty seconds, back and forth. */
-@keyframes title-camera {
+/* Each depth plane fills the 16:9 camera frame and shifts independently by depth. */
+.title-scene__layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Still frame for reduced motion and low quality; overscan hides all movement edges. */
+  transform: scale(1.04);
+  translate: calc(var(--px) * var(--layer-px, 0px)) calc(var(--py) * var(--layer-py, 0px));
+  transition: translate 220ms var(--ease-out);
+}
+
+.title-scene__layer--sky {
+  --layer-px: -2px;
+  --layer-py: -1px;
+
+  animation: title-parallax-sky var(--duration-scene) var(--ease-in-out) infinite alternate;
+}
+
+.title-scene__layer--hills {
+  --layer-px: -4.5px;
+  --layer-py: -2.5px;
+
+  animation: title-parallax-hills var(--duration-scene) var(--ease-in-out) infinite alternate;
+}
+
+.title-scene__layer--keep {
+  --layer-px: -7px;
+  --layer-py: -4px;
+
+  animation: title-parallax-keep var(--duration-scene) var(--ease-in-out) infinite alternate;
+}
+
+.title-scene__layer--foreground {
+  --layer-px: -10px;
+  --layer-py: -5.5px;
+
+  will-change: transform;
+  animation: title-parallax-foreground var(--duration-scene) var(--ease-in-out) infinite alternate;
+}
+
+/*
+ * Autonomous 4-plane parallax: foreground drifts and zooms noticeably more than the keep, hills
+ * and sky over 40 seconds, giving depth even when the pointer is still.
+ */
+@keyframes title-parallax-sky {
   from {
-    transform: scale(1.04);
+    transform: scale(1.04) translate3d(0.2%, 0, 0);
   }
 
   to {
-    transform: scale(1.08) translate(-1%, -0.5%);
+    transform: scale(1.055) translate3d(-0.3%, -0.2%, 0);
+  }
+}
+
+@keyframes title-parallax-hills {
+  from {
+    transform: scale(1.04) translate3d(0.45%, 0.1%, 0);
+  }
+
+  to {
+    transform: scale(1.065) translate3d(-0.65%, -0.35%, 0);
+  }
+}
+
+@keyframes title-parallax-keep {
+  from {
+    transform: scale(1.04) translate3d(0.75%, 0.15%, 0);
+  }
+
+  to {
+    transform: scale(1.08) translate3d(-1.05%, -0.5%, 0);
+  }
+}
+
+@keyframes title-parallax-foreground {
+  from {
+    transform: scale(1.04) translate3d(1.2%, 0.25%, 0);
+  }
+
+  to {
+    transform: scale(1.1) translate3d(-1.6%, -0.75%, 0);
   }
 }
 
@@ -73,9 +145,8 @@
 }
 
 /*
- * Fog: two soft ellipses of --scene-fog (the plaster of the art bible) that drift sideways, one at
- * the valley on the left and one at the foot of the castle. The opacity of the layer sets how
- * strong it is. No `filter: blur`: the gradient is the blur.
+ * Fog: two soft ellipses of --scene-fog interleaved between the parallax planes (one between the
+ * distant hills and the keep, one drifting across the valley in front of the keep).
  */
 .title-scene__fog {
   position: absolute;
@@ -85,19 +156,19 @@
 
 .title-scene__fog--valley {
   inset-inline-start: -4%;
-  inset-block-start: 50%;
-  inline-size: 52%;
+  inset-block-start: 52%;
+  inline-size: 54%;
   block-size: 24%;
-  opacity: 0.28;
+  opacity: 0.26;
   animation: title-fog-valley 60s var(--ease-in-out) infinite alternate;
 }
 
 .title-scene__fog--castle {
-  inset-inline-start: 48%;
+  inset-inline-start: 46%;
   inset-block-start: 38%;
-  inline-size: 42%;
+  inline-size: 44%;
   block-size: 22%;
-  opacity: 0.36;
+  opacity: 0.34;
   animation: title-fog-castle 90s var(--ease-in-out) infinite alternate;
 }
 
@@ -121,13 +192,13 @@
   }
 }
 
-/* The lantern: a small warm glow that never settles, from --glow-ember to --accent. */
+/* The lantern: a warm flickering glow locked to the foreground plane at (62.1%, 48.0%). */
 .title-scene__lantern {
   position: absolute;
   inset-inline-start: var(--lantern-x);
   inset-block-start: var(--lantern-y);
-  inline-size: 7%;
-  /* The width is a % of the camera, so the ratio is what keeps the glow round. */
+  inline-size: 8%;
+  /* The width is a % of the 16:9 frame, so aspect-ratio keeps the glow round. */
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
@@ -215,12 +286,28 @@
   }
 }
 
-/* Low graphics quality: static scene with no camera push-in or lantern flicker (S1 spec, 7.3). */
-.title-scene[data-quality="low"] .title-scene__camera {
+/* Low graphics quality: static 4-layer composition with no parallax or lantern flicker (S1 spec, 7.3). */
+.title-scene[data-quality="low"] .title-scene__layer {
   animation: none;
+  translate: 0 0;
+  transition: none;
   will-change: auto;
 }
 
 .title-scene[data-quality="low"] .title-scene__lantern {
   animation: none;
+}
+
+/* Medium graphics quality: autonomous slow parallax only, no pointer offset (S1 spec, 7.3). */
+.title-scene[data-quality="medium"] .title-scene__layer {
+  translate: 0 0;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-scene__layer {
+    translate: 0 0;
+    transition: none;
+    will-change: auto;
+  }
 }

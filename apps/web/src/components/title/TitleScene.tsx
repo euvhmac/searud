@@ -1,26 +1,30 @@
-import { type CSSProperties, useState } from 'react';
-import backgroundUrl from '../../assets/scene/title-background.webp';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import foregroundUrl from '../../assets/scene/title-layer-foreground.webp';
+import hillsUrl from '../../assets/scene/title-layer-hills.webp';
+import keepUrl from '../../assets/scene/title-layer-keep.webp';
+import skyUrl from '../../assets/scene/title-layer-sky.webp';
 import { useGraphicsQuality } from '../../lib/preferences';
 import { usePrefersReducedMotion } from '../../lib/reduced-motion';
 import './TitleScene.css';
 
 /**
- * The scene behind the title screen (I2 spec, 7.1 and 7.2): one image, a slow camera, two banks of
- * fog, a flickering lantern and a handful of embers, all in CSS and all `transform` and `opacity`.
- * The layers of the art itself (sky, hills, castle, foreground with parallax) wait for the S1.
+ * The layered parallax scene behind the title screen (S1 spec, 7; DP-12, DP-13):
+ * 4 hand-painted depth planes (sky, distant hills, keep/village, foreground road & lantern),
+ * two interleaved banks of fog, a flickering lantern glow locked to the foreground plane, and
+ * up to 14 rising embers — all in pure CSS (`transform`, `translate`, `opacity`), zero canvas.
  *
  * The scene fills its positioned parent and is decoration only, hidden from assistive technology.
  */
 
-/** Where the lantern is on the image, in % of the image (measured on the 1920 x 1080 file). */
-const LANTERN = { x: 62.3, y: 61.8 } as const;
+/** Lantern flame center on `title-layer-foreground.webp`, in % of the 16:9 frame. */
+const LANTERN = { x: 62.1, y: 48.0 } as const;
 
-/** The spec allows at most 16 embers (R11): few elements, no canvas. */
+/** The spec allows at most 16 embers (I2 R11): few elements, no canvas. */
 export const MAX_EMBERS = 16;
 
 interface Ember {
   readonly id: number;
-  /** Position in % of the image. */
+  /** Position in % of the 16:9 frame. */
   readonly x: number;
   readonly y: number;
   /** Side in CSS px (2 to 4). */
@@ -105,56 +109,171 @@ function emberStyle(ember: Ember): CSSProperties {
   } as CSSProperties;
 }
 
+type LayerKey = 'sky' | 'hills' | 'keep' | 'foreground';
+
+function clampUnit(value: number): number {
+  return Math.max(-1, Math.min(1, value));
+}
+
 export function TitleScene() {
   // `prefers-reduced-motion` always takes precedence over `graphicsQuality` (S1 spec, 7.3).
   const reducedMotion = usePrefersReducedMotion();
   const quality = useGraphicsQuality();
-  // Until the image arrives the stage shows the average color of the scene, then the image fades
-  // in. The ref covers an image that is already in the cache when React attaches `onLoad`.
-  const [loaded, setLoaded] = useState(false);
+  const sceneRef = useRef<HTMLDivElement | null>(null);
+  const [loaded, setLoaded] = useState<Record<LayerKey, boolean>>({
+    sky: false,
+    hills: false,
+    keep: false,
+    foreground: false,
+  });
+
+  const markLoaded = (layer: LayerKey) => {
+    setLoaded((current) => (current[layer] ? current : { ...current, [layer]: true }));
+  };
+
+  const pointerParallaxActive = !reducedMotion && quality === 'high';
+
+  useEffect(() => {
+    const element = sceneRef.current;
+    if (!element) {
+      return;
+    }
+
+    if (!pointerParallaxActive) {
+      element.style.removeProperty('--px');
+      element.style.removeProperty('--py');
+      return;
+    }
+
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        return;
+      }
+      const width = window.innerWidth || 1;
+      const height = window.innerHeight || 1;
+      const px = clampUnit((event.clientX / width) * 2 - 1);
+      const py = clampUnit((event.clientY / height) * 2 - 1);
+      element.style.setProperty('--px', px.toFixed(3));
+      element.style.setProperty('--py', py.toFixed(3));
+    };
+
+    const resetPointer = () => {
+      element.style.setProperty('--px', '0');
+      element.style.setProperty('--py', '0');
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('blur', resetPointer);
+    document.documentElement.addEventListener('pointerleave', resetPointer);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('blur', resetPointer);
+      document.documentElement.removeEventListener('pointerleave', resetPointer);
+      element.style.removeProperty('--px');
+      element.style.removeProperty('--py');
+    };
+  }, [pointerParallaxActive]);
 
   const visibleEmbers: readonly Ember[] =
     reducedMotion || quality === 'low' ? [] : quality === 'medium' ? MEDIUM_EMBERS : EMBERS;
   const showValleyFog = quality !== 'low';
   const showCastleFog = quality === 'high';
 
+  const imgRef = (layer: LayerKey) => (image: HTMLImageElement | null) => {
+    if (image?.complete && image.naturalWidth > 0) {
+      markLoaded(layer);
+    }
+  };
+
   return (
-    <div className="title-scene" aria-hidden="true" data-quality={quality}>
+    <div ref={sceneRef} className="title-scene" aria-hidden="true" data-quality={quality}>
       <div className="title-scene__camera">
-        <img
-          ref={(image) => {
-            if (image?.complete && image.naturalWidth > 0) {
-              setLoaded(true);
-            }
-          }}
-          className="title-scene__image"
-          src={backgroundUrl}
-          alt=""
-          width={1920}
-          height={1080}
-          // Not a `loading="lazy"` candidate: it is the largest thing on the screen.
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-          data-loaded={loaded}
-          onLoad={() => setLoaded(true)}
-        />
-        {showValleyFog ? <span className="title-scene__fog title-scene__fog--valley" /> : null}
-        {showCastleFog ? <span className="title-scene__fog title-scene__fog--castle" /> : null}
-        <span
-          className="title-scene__lantern"
-          style={
-            { '--lantern-x': `${LANTERN.x}%`, '--lantern-y': `${LANTERN.y}%` } as CSSProperties
-          }
-        />
-        {visibleEmbers.map((ember) => (
-          <span
-            key={ember.id}
-            className="title-scene__ember"
-            data-tone={ember.tone}
-            style={emberStyle(ember)}
+        <div className="title-scene__layer title-scene__layer--sky">
+          <img
+            ref={imgRef('sky')}
+            className="title-scene__image"
+            src={skyUrl}
+            alt=""
+            width={1440}
+            height={810}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            data-layer="sky"
+            data-loaded={loaded.sky}
+            onLoad={() => markLoaded('sky')}
           />
-        ))}
+        </div>
+
+        <div className="title-scene__layer title-scene__layer--hills">
+          <img
+            ref={imgRef('hills')}
+            className="title-scene__image"
+            src={hillsUrl}
+            alt=""
+            width={1440}
+            height={810}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            data-layer="hills"
+            data-loaded={loaded.hills}
+            onLoad={() => markLoaded('hills')}
+          />
+        </div>
+
+        {showCastleFog ? <span className="title-scene__fog title-scene__fog--castle" /> : null}
+
+        <div className="title-scene__layer title-scene__layer--keep">
+          <img
+            ref={imgRef('keep')}
+            className="title-scene__image"
+            src={keepUrl}
+            alt=""
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            data-layer="keep"
+            data-loaded={loaded.keep}
+            onLoad={() => markLoaded('keep')}
+          />
+        </div>
+
+        {showValleyFog ? <span className="title-scene__fog title-scene__fog--valley" /> : null}
+
+        <div className="title-scene__layer title-scene__layer--foreground">
+          <img
+            ref={imgRef('foreground')}
+            className="title-scene__image"
+            src={foregroundUrl}
+            alt=""
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            data-layer="foreground"
+            data-loaded={loaded.foreground}
+            onLoad={() => markLoaded('foreground')}
+          />
+          <span
+            className="title-scene__lantern"
+            style={
+              { '--lantern-x': `${LANTERN.x}%`, '--lantern-y': `${LANTERN.y}%` } as CSSProperties
+            }
+          />
+          {visibleEmbers.map((ember) => (
+            <span
+              key={ember.id}
+              className="title-scene__ember"
+              data-tone={ember.tone}
+              style={emberStyle(ember)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

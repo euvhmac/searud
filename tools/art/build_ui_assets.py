@@ -43,9 +43,16 @@ PUBLIC_PREFIX = "../../public/"  # "file" of the browser icons: apps/web/public,
 PROVENANCE = ASSETS_DIR / "provenance.json"
 DEFAULT_SOURCE_DIR = ROOT / "docs" / "arte" / "i2"
 
-# Spec 2.3 (keep in sync with apps/web/src/assets/assets.test.ts).
+# Spec 2.3 + S1 DP-12 (keep in sync with apps/web/src/assets/assets.test.ts).
 BUDGET_BYTES = {"ui": 40 * 1024, "icons": 12 * 1024, "brand": 60 * 1024, "scene": 260 * 1024}
-BUDGET_BYTES_FILE = {"ui/leather.webp": 60 * 1024}
+BUDGET_BYTES_FILE = {
+    "ui/leather.webp": 60 * 1024,
+    "scene/title-layer-sky.webp": 110 * 1024,
+    "scene/title-layer-hills.webp": 80 * 1024,
+    "scene/title-layer-keep.webp": 150 * 1024,
+    "scene/title-layer-foreground.webp": 130 * 1024,
+}
+BUDGET_SCENE_LAYERS = 420 * 1024  # S1 DP-12: sum of the 4 parallax layers <= 420 KB
 BUDGET_TOTAL = 1_200_000  # 1.2 MB
 # The browser icons are served from public/ with `no-cache` (not hashed), so they stay small.
 BUDGET_BYTES_ICON = {"favicon.ico": 16 * 1024, "apple-touch-icon.png": 64 * 1024}
@@ -82,6 +89,32 @@ def alpha_bbox(arr: np.ndarray, min_run: int = 1) -> tuple[int, int, int, int]:
     if cols.size == 0 or rows.size == 0:
         raise BuildError("the image has no opaque pixel")
     return int(cols[0]), int(rows[0]), int(cols[-1]) + 1, int(rows[-1]) + 1
+
+
+def chroma_key_magenta(arr: np.ndarray) -> np.ndarray:
+    """Extracts alpha from a pure #FF00FF magenta background and removes JPEG magenta spill.
+
+    In the Searud warm earth/ink palette (art bible 2.3), no foreground pixel has B > G + 4 while
+    R > G + 4; pure magenta has min(R, B) - G = 255. Any pixel with magenta spill is seeded with
+    warm ink (#0e0a08) and marked non-solid so `defringe` bleeds solid neighbors over the edge,
+    preventing both pink halos and green unmixing artifacts on thin 1 px twigs."""
+    rgba = arr.astype(np.float32).copy()
+    r, g, b = rgba[..., 0], rgba[..., 1], rgba[..., 2]
+    mag_excess = np.minimum(r, b) - g
+    alpha = np.clip((110.0 - mag_excess) / (110.0 - 12.0), 0.0, 1.0) * 255.0
+    spill = (mag_excess > 4.0) | ((b > g + 4.0) & (r > g + 4.0))
+    alpha = np.where(spill, np.minimum(alpha, 235.0), alpha)
+    alpha = np.where(alpha < 20.0, 0.0, alpha)
+    out = np.stack([r, g, b, alpha], axis=-1).clip(0, 255).astype(np.uint8)
+    out[spill, 0] = 14
+    out[spill, 1] = 10
+    out[spill, 2] = 8
+    cleaned = defringe(out)
+    # Final warm-palette clamp on any residual border pixel with B > G and R > G.
+    cr, cg, cb = cleaned[..., 0], cleaned[..., 1], cleaned[..., 2]
+    residual = (cb > cg) & (cr > cg) & (cleaned[..., 3] > 0)
+    cleaned[..., 2] = np.where(residual, cg, cb)
+    return cleaned
 
 
 def defringe(arr: np.ndarray) -> np.ndarray:
@@ -325,6 +358,8 @@ def process(entry: dict, source_dir: Path) -> tuple[Image.Image, dict]:
     if proc.get("crop"):
         x0, y0, x1, y1 = proc["crop"]
         arr = arr[y0:y1, x0:x1]
+    if proc.get("chromaKey") == "magenta":
+        arr = chroma_key_magenta(arr)
     if proc.get("defringe"):
         arr = defringe(arr)
     trim = proc.get("trim")
@@ -476,6 +511,8 @@ def build_icon(entry: dict, source_dir: Path) -> tuple[bytes, list[tuple[int, Im
     if proc.get("crop"):
         x0, y0, x1, y1 = proc["crop"]
         arr = arr[y0:y1, x0:x1]
+    if proc.get("chromaKey") == "magenta":
+        arr = chroma_key_magenta(arr)
     if proc.get("defringe"):
         arr = defringe(arr)
     bounds = alpha_bbox(arr, min_run=5)
@@ -765,6 +802,15 @@ def main(argv: list[str]) -> int:
         print(f"{entry['file']:<26} {measured['width']:>4}x{measured['height']:<4} {len(payload):>7} B{slice_text}{note}")
         if args.preview:
             write_preview(entry, Image.open(io.BytesIO(payload)), measured, args.preview)
+
+    scene_layers = list((ASSETS_DIR / "scene").glob("title-layer-*.webp"))
+    if scene_layers:
+        layers_total = sum(p.stat().st_size for p in scene_layers)
+        print(f"total of title parallax layers: {layers_total} bytes (limit {BUDGET_SCENE_LAYERS})")
+        if layers_total > BUDGET_SCENE_LAYERS:
+            raise BuildError(
+                f"title parallax layers total {layers_total} bytes is over the budget of {BUDGET_SCENE_LAYERS} bytes"
+            )
 
     total = sum(p.stat().st_size for p in ASSETS_DIR.rglob("*.webp"))
     print(f"total of src/assets: {total} bytes (limit {BUDGET_TOTAL})")
