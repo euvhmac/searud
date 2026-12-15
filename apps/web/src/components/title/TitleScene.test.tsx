@@ -14,16 +14,27 @@ describe('TitleScene', () => {
     window.localStorage.clear();
     delete document.documentElement.dataset.graphicsQuality;
   });
-  it('is decoration: hidden from assistive technology, with an image that has no text', () => {
+
+  it('is decoration: hidden from assistive technology, with 4 parallax layers that have no alt text', () => {
     stubReducedMotion(false);
     const { container } = render(<TitleScene />);
 
     const scene = container.querySelector('.title-scene');
     expect(scene?.getAttribute('aria-hidden')).toBe('true');
-    const image = scene?.querySelector('img');
-    expect(image?.getAttribute('alt')).toBe('');
-    expect(image?.getAttribute('src')).toMatch(/title-background.*\.webp$/);
-    expect(image?.getAttribute('fetchpriority')).toBe('high');
+
+    const images = Array.from(scene?.querySelectorAll('img') ?? []);
+    expect(images).toHaveLength(4);
+    expect(images.map((img) => img.getAttribute('data-layer'))).toEqual([
+      'sky',
+      'hills',
+      'keep',
+      'foreground',
+    ]);
+    for (const image of images) {
+      expect(image.getAttribute('alt')).toBe('');
+      expect(image.getAttribute('src')).toMatch(/title-layer-(sky|hills|keep|foreground).*\.webp$/);
+      expect(image.getAttribute('fetchpriority')).toBe('high');
+    }
   });
 
   it('mounts the embers, no more than 16, when motion is allowed', () => {
@@ -52,13 +63,13 @@ describe('TitleScene', () => {
     const { container } = render(<TitleScene />);
 
     expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
-    // The rest of the scene is still there: it is the CSS that holds it still.
-    expect(container.querySelector('.title-scene__image')).not.toBeNull();
+    // All 4 layers remain visible as a still frame: CSS holds them still.
+    expect(container.querySelectorAll('.title-scene__image')).toHaveLength(4);
     expect(container.querySelectorAll('.title-scene__fog')).toHaveLength(2);
     expect(container.querySelector('.title-scene__lantern')).not.toBeNull();
   });
 
-  it('draws the same embers on every render', () => {
+  it('draws the same scene markup on every render', () => {
     stubReducedMotion(false);
     const first = render(<TitleScene />).container.innerHTML;
     const second = render(<TitleScene />).container.innerHTML;
@@ -66,17 +77,19 @@ describe('TitleScene', () => {
     expect(second).toBe(first);
   });
 
-  it('fades the image in once it has loaded', () => {
+  it('fades each layer image in once it has loaded', () => {
     stubReducedMotion(false);
     const { container } = render(<TitleScene />);
-    const image = container.querySelector('img') as HTMLImageElement;
-    expect(image.getAttribute('data-loaded')).toBe('false');
+    const images = Array.from(container.querySelectorAll('img'));
+    expect(images).toHaveLength(4);
 
-    act(() => {
-      fireEvent.load(image);
-    });
-
-    expect(image.getAttribute('data-loaded')).toBe('true');
+    for (const image of images) {
+      expect(image.getAttribute('data-loaded')).toBe('false');
+      act(() => {
+        fireEvent.load(image);
+      });
+      expect(image.getAttribute('data-loaded')).toBe('true');
+    }
   });
 
   it('adapts fog and embers immediately when graphics quality changes (low / medium / high)', () => {
@@ -103,18 +116,76 @@ describe('TitleScene', () => {
     expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
   });
 
+  it('updates --px and --py on pointer move only in high quality without reduced motion (S1 DP-13)', () => {
+    stubReducedMotion(false);
+    const { container } = render(<TitleScene />);
+    const scene = container.querySelector<HTMLElement>('.title-scene');
+    expect(scene).not.toBeNull();
+
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: window.innerWidth,
+          clientY: 0,
+          pointerType: 'mouse',
+        }),
+      );
+    });
+    expect(scene?.style.getPropertyValue('--px')).toBe('1.000');
+    expect(scene?.style.getPropertyValue('--py')).toBe('-1.000');
+
+    // Touch events are ignored so mobile taps never jerk the scene.
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: 0,
+          clientY: window.innerHeight,
+          pointerType: 'touch',
+        }),
+      );
+    });
+    expect(scene?.style.getPropertyValue('--px')).toBe('1.000');
+
+    // Dropping to medium clears the pointer offset and stops listening.
+    act(() => {
+      applyGraphicsQuality('medium');
+    });
+    expect(scene?.style.getPropertyValue('--px')).toBe('');
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: 0,
+          clientY: 0,
+          pointerType: 'mouse',
+        }),
+      );
+    });
+    expect(scene?.style.getPropertyValue('--px')).toBe('');
+  });
+
   it('always lets prefers-reduced-motion win over medium and high graphics quality', () => {
     stubReducedMotion(true);
     applyGraphicsQuality('medium');
     const { container } = render(<TitleScene />);
 
-    expect(container.querySelector('.title-scene')?.getAttribute('data-quality')).toBe('medium');
+    const scene = container.querySelector<HTMLElement>('.title-scene');
+    expect(scene?.getAttribute('data-quality')).toBe('medium');
     expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
 
     act(() => {
       applyGraphicsQuality('high');
     });
-    expect(container.querySelector('.title-scene')?.getAttribute('data-quality')).toBe('high');
+    expect(scene?.getAttribute('data-quality')).toBe('high');
     expect(container.querySelectorAll('.title-scene__ember')).toHaveLength(0);
+    act(() => {
+      window.dispatchEvent(
+        new PointerEvent('pointermove', {
+          clientX: window.innerWidth,
+          clientY: 0,
+          pointerType: 'mouse',
+        }),
+      );
+    });
+    expect(scene?.style.getPropertyValue('--px')).toBe('');
   });
 });

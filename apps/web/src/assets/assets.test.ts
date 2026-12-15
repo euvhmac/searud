@@ -10,7 +10,14 @@ const MAX_BYTES: Record<string, number> = {
   brand: 60 * KB,
   scene: 260 * KB,
 };
-const MAX_BYTES_FILE: Record<string, number> = { 'ui/leather.webp': 60 * KB };
+const MAX_BYTES_FILE: Record<string, number> = {
+  'ui/leather.webp': 60 * KB,
+  'scene/title-layer-sky.webp': 110 * KB,
+  'scene/title-layer-hills.webp': 80 * KB,
+  'scene/title-layer-keep.webp': 150 * KB,
+  'scene/title-layer-foreground.webp': 130 * KB,
+};
+const MAX_SCENE_LAYERS_TOTAL = 420 * KB;
 const MAX_SIDE: Record<string, number> = { ui: 768, icons: 128, brand: 1200, scene: 1920 };
 const MAX_SIDE_FILE: Record<string, number> = {
   'brand/emblem.webp': 512,
@@ -109,6 +116,13 @@ describe('the optimized images', () => {
   it('keeps the total under 1.2 MB', () => {
     const total = files.reduce((sum, { bytes }) => sum + bytes.length, 0);
     expect(total).toBeLessThanOrEqual(MAX_TOTAL);
+  });
+
+  it('keeps the 4 title parallax layers combined under 420 KB (S1 DP-12)', () => {
+    const layers = files.filter(({ file }) => /^scene\/title-layer-.*\.webp$/.test(file));
+    expect(layers).toHaveLength(4);
+    const total = layers.reduce((sum, { bytes }) => sum + bytes.length, 0);
+    expect(total).toBeLessThanOrEqual(MAX_SCENE_LAYERS_TOTAL);
   });
 
   it('keeps each image within the longest side of its kind, as the provenance says', () => {

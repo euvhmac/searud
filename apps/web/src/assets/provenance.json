@@ -611,22 +611,82 @@
       "notes": "Letreiro \"SEARUD\". Maior lado 1000 px: a coluna da tela inicial chega a 448 px CSS (896 px a 2×). Largura mínima de uso: 160 px CSS."
     },
     {
-      "file": "scene/title-background.webp",
+      "file": "scene/title-layer-sky.webp",
       "kind": "scene",
-      "source": "tela-inicial.jpeg",
-      "sourceSha256": "ae9427bfb1aabb03e53a77edbdf67b6710425e3976bae050ff1535771c01e3d9",
-      "prompt": "docs/arte/prompts-i2/16-tela-inicial.md",
+      "source": "camada-ceu.jpeg",
+      "sourceSha256": "28537bf152aedf0688517afcbb388a9515f98d859fcbc6240f50be76124ecd51",
+      "prompt": "docs/arte/prompts-s1/01-camada-ceu.md",
       "promptNotes": "prompt do arquivo, sem alteração",
       "model": "Gemini",
-      "generatedAt": "2026-12-13",
-      "approvedAt": "2026-12-13",
+      "generatedAt": "2026-12-14",
+      "approvedAt": "2026-12-14",
       "processing": {
         "crop": null,
-        "resize": { "maxSide": 1920, "width": 1920, "height": 1080 },
-        "quality": 82
+        "resize": { "maxSide": 1440, "width": 1440, "height": 810 },
+        "quality": 74
       },
       "slice": null,
-      "notes": "Fundo da tela inicial, em 1920 × 1080. Qualidade 82: com 75 o grão do céu ficava liso demais. A separação em camadas (parallax) fica para a S1."
+      "notes": "Camada 1 (céu e horizonte) do parallax da tela inicial, opaca, em 1440 × 810 (S1 DP-12)."
+    },
+    {
+      "file": "scene/title-layer-hills.webp",
+      "kind": "scene",
+      "source": "camada-colinas.jpeg",
+      "sourceSha256": "7c6bf65d0b625b691e04a44972385ce45da17fc8f6a1cbb1e7e493585f60731a",
+      "prompt": "docs/arte/prompts-s1/02-camada-colinas.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-14",
+      "approvedAt": "2026-12-14",
+      "processing": {
+        "crop": null,
+        "chromaKey": "magenta",
+        "resize": { "maxSide": 1440, "width": 1440, "height": 810 },
+        "quality": 74,
+        "alphaQuality": 82
+      },
+      "slice": null,
+      "notes": "Camada 2 (colinas e mata distante) do parallax da tela inicial, recortada do magenta #FF00FF com limpeza de franja em tinta quente (S1 DP-12)."
+    },
+    {
+      "file": "scene/title-layer-keep.webp",
+      "kind": "scene",
+      "source": "camada-castelo.jpeg",
+      "sourceSha256": "f22dae5cd3eb80840f861b382203c309a6b71a4c372444bf6d6601da769394cb",
+      "prompt": "docs/arte/prompts-s1/03-camada-castelo.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-14",
+      "approvedAt": "2026-12-14",
+      "processing": {
+        "crop": null,
+        "chromaKey": "magenta",
+        "resize": { "maxSide": 1600, "width": 1600, "height": 900 },
+        "quality": 74,
+        "alphaQuality": 84
+      },
+      "slice": null,
+      "notes": "Camada 3 (castelo em ruínas e vila) do parallax da tela inicial, recortada do magenta #FF00FF em 1600 × 900 (S1 DP-12)."
+    },
+    {
+      "file": "scene/title-layer-foreground.webp",
+      "kind": "scene",
+      "source": "camada-frente.jpeg",
+      "sourceSha256": "3b473e087fe375de68355c78091e291d45051a17f9c41ef66eb03a0d4a39aec2",
+      "prompt": "docs/arte/prompts-s1/04-camada-frente.md",
+      "promptNotes": "prompt do arquivo, sem alteração",
+      "model": "Gemini",
+      "generatedAt": "2026-12-14",
+      "approvedAt": "2026-12-14",
+      "processing": {
+        "crop": null,
+        "chromaKey": "magenta",
+        "resize": { "maxSide": 1600, "width": 1600, "height": 900 },
+        "quality": 72,
+        "alphaQuality": 84
+      },
+      "slice": null,
+      "notes": "Camada 4 (estrada, árvores mortas, placa e lanterna) do parallax da tela inicial, em 1600 × 900. Chama da lanterna medida em (62,1%, 48,0%) para o brilho CSS (S1 DP-12, DP-13)."
     },
     {
       "file": "../../public/favicon.ico",
