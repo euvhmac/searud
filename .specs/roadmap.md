@@ -1,5 +1,5 @@
 # Roadmap de sprints
-Atualizado em: 2026-12-14 · status: **proposta para aprovação**
+Atualizado em: 2026-12-22 · status: **proposta para aprovação**
 
 Ordem decidida (produto D20): identidade → fundação → telas iniciais → motor de regras → sessão e lado do jogador → combate → ferramentas do mestre.
 
@@ -46,6 +46,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 - **Pronto quando:** você cria uma campanha, convida um amigo, ele aceita pela notificação e os dois veem a campanha com a próxima sessão agendada
 - **Depende de:** S0, I2
 - **Herdado da I2:** camadas de verdade da tela inicial (parallax), com prompts novos · itens do menu inicial conforme as telas nascerem (a I2 só tem os que funcionam) · Motion, só se a animação de layout pedir · corrigir a violação de CSP da sonda `Function("")` do Zod 4 (sugestão: `z.config({ jitless: true })`; PR à parte) · mensagens de erro de `?auth_error=` que passam de duas linhas a 320 px (4 de 5) · rolagem horizontal a 360 px na seção Marca da página do design system
+- **Status: concluída em 2026-12-22**, aprovada pelo dono em produção (`https://searud.vhmac.com`, com todas as decisões propostas `S1 DP-01` a `DP-14` aprovadas). Decisões em `.specs/produto/grill.md` (D30 e D31), `.specs/dominio/grill.md` (D19 a D21), `.specs/fundacao/grill.md` (D33 e D34) e `.specs/exploracao/grill.md` (D32); spec e tarefas em `.specs/sprint-01/`. Entregues: correções herdadas da I2 (Zod `jitless` sem violação de CSP, erros mobile a 320 px e Marca a 360 px), contratos em `packages/shared`, esquema Drizzle + migração `0001`, APIs de preferências, campanhas, agendamento de sessão, convites por e-mail/notificações e links compartilháveis com rate limit e `returnTo` seguro, 5 novos primitivos UI na `/design-system`, `AppShell`, menu completo na `/`, `/opcoes` com qualidade gráfica imediata, `/campanhas`, `/campanhas/nova`, `/campanhas/$campaignId`, `/notificacoes`, `/convite/$code` e fundo da `/` em 4 camadas com parallax real
 
 ### S2 · Núcleo de tempo real → **M2**
 - **Entregas:** protocolo de comandos e eventos (Zod) · log append-only com `UNIQUE (session_id, seq)` · **persistir antes de transmitir** · reidratação por snapshot + eventos · reconexão por `seq` com replay · heartbeat · projeção por jogador (o que cada um pode ver) · eventos efêmeros (cursor, régua) · desfazer como evento compensatório · ciclo da sessão (preparada → ao vivo ⇄ pausada → concluída) · **antessala**: jogadores entram, se veem, o mestre clica em "Abrir sessão" e todos passam juntos pela transição
@@ -110,7 +111,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 | Para a sprint | Assets |
 |---|---|
 | I2 | logo, molduras e texturas de UI (feito em 2026-12-14) |
-| S1 | arte da tela inicial (fundo animado em camadas) |
+| S1 | arte da tela inicial (fundo animado em camadas) (feito em 2026-12-14; aprovado em produção em 2026-12-22) |
 | S4 | bonecos de 3–4 classes em partes (cabeça, tronco, braços, pernas, arma), 2–3 armaduras cada · ícones de itens da demo |
 | S5 | um battlemap da vila no estilo da bíblia |
 | S6–S7 | ícones de efeitos, spritesheets de magias (fogo, sangue, sombra), 4–6 demônios em PNG |
@@ -118,7 +119,7 @@ Ordem decidida (produto D20): identidade → fundação → telas iniciais → m
 ## Pendências que bloqueiam sprints
 | Pendência | Bloqueia |
 |---|---|
-| Convites só para a whitelist? Quem administra a whitelist? | S1 |
+| ~~Convites só para a whitelist? Quem administra a whitelist?~~ (resolvido na S1: fundação D33, domínio D20) | ~~S1~~ |
 | Como os personagens aparecem no mapa (P35) | S4, S5 |
 | Diagonal no grid (P36) | S5 |
 | O que é automático ao abrir uma porta (P40) | S5 |

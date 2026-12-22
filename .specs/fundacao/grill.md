@@ -1,5 +1,5 @@
 # Grill: fundação (visão, acesso, infra, CI/CD)
-Atualizado em: 2026-12-13
+Atualizado em: 2026-12-22
 
 ## Contexto
 VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começando por Shadow of the Demon Lord. O diferencial é o motor de regras declarativo (ver `docs/VTTs e Ferramentas de Mestre em 2026_...md`). Este grill cobre a fundação: visão, acesso, infra e esteira de entrega.
@@ -45,8 +45,12 @@ VTT (mesa virtual de RPG) pessoal para as sessões do grupo de amigos, começand
 - **D31** · **Política de privacidade em `https://searud.vhmac.com/privacidade`**: o Google só publica o app OAuth com esse link; a página descreve exatamente o que o sistema guarda (PR #17) · exigência do Google · firme
 - **D32** · **Login aberto por ora** (2026-12-13; suspende a D3 na parte da whitelist enquanto a chave estiver ligada): qualquer conta Google com e-mail verificado entra, sem whitelist, pela chave `AUTH_OPEN_SIGNUP` (variável Terraform `auth_open_signup`, PR #23). A whitelist continua no banco e volta a valer quando a chave é desligada; quem entrou durante a abertura mantém conta e sessão. Consequência: a partir da S1, ter sessão não é ser do grupo, e toda autorização de campanha checa a participação · pedido do dono · provisória
 
+Decisões da **S1 (telas iniciais)**, aprovadas pelo dono em produção em 2026-12-22 (`https://searud.vhmac.com`). "S1 DP-nn" refere-se ao Apêndice A de `.specs/sprint-01/spec.md`.
+- **D33** · **Convites de campanha × whitelist de acesso ao site** (2026-12-22; spec S1 0.2; PR #40, #41, #42) · Os convites de campanha funcionam por **e-mail** (entregues direto na caixa de notificações interna do Searud, sem serviço de SMTP/e-mail externo) e por **link compartilhável** gerado pelo mestre, de forma independente da whitelist de acesso ao site. A whitelist segue sob administração exclusiva do dono via CLI (`whitelist sync`): quando `AUTH_OPEN_SIGNUP=false`, o convidado só consegue entrar no Searud se o e-mail estiver na whitelist; quando `AUTH_OPEN_SIGNUP=true` (D32), qualquer conta Google verificada entra no site, mas só vê e acessa campanhas onde é membro ativo ou convidado. Em toda rota de campanha (`/api/campaigns/*`), quem não é membro ativo (inclusive ex-membro com `status = 'left'`) recebe `404` (nunca `403`, para não revelar existência do ID); ações exclusivas do mestre retornam `403` para jogadores ativos da mesma campanha · decisão do dono · firme
+- **D34** · **Segurança HTTP da S1: Zod `jitless`, `returnTo` seguro no OAuth e rate limit nos links de convite** (2026-12-22; S1 DP-01, DP-02, DP-03; PR #37, #40, #42) · (a) `z.config({ jitless: true })` centralizado em `packages/shared/src/zod.ts` e executado também no boot do `apps/web` (`main.tsx`), eliminando a sonda JIT `Function("")` do Zod 4 sem relaxar `script-src 'self'` (S1 DP-01); (b) `GET /auth/login?returnTo=...` aceita estritamente caminhos `/^\/convite\/[A-Za-z0-9_-]{16,64}$/` (qualquer outro valor é descartado e vira `'/'`), armazenados no cookie assinado `OidcPending` e redirecionados no `/auth/callback`, eliminando risco de *open redirect* (S1 DP-02); (c) `/api/invite-links/*` (`GET` prévia e `POST` aceite) opera sob rate limit dedicado de `30` requisições/minuto por IP em adição aos 128 bits de entropia do código (S1 DP-03) · decisão do dono · firme
+
 ## Em aberto
-- **Canal de contato para pedidos de exclusão de cadastro** com o login aberto (D32): não pode ser um e-mail pessoal no repo público.
+- **Canal de contato para pedidos de exclusão de cadastro** com o login aberto (D32): não pode ser um e-mail pessoal no repo público (na S1, `/privacidade` manteve o texto atual sem autoexclusão; spec S1 0.2).
 - **Testes de aceite pendentes da S0:** A8 (WebSocket pelo domínio por 10 min ou mais) e o login de um amigo (S0-19; com a D32, qualquer conta Google verificada).
 - **Rede `default` do projeto `rpg-mesa-prod`:** criada pelo Google ao ativar o Compute (S0-06), com firewall aberto (SSH, RDP, ICMP de qualquer origem). Nada a usa; o Searud usa a VPC `searud`. Recomendação: apagar. Decisão do dono.
 - Regras de PR: quantas aprovações, CODEOWNERS para `infra/` e `.github/`?

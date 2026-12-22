@@ -1,6 +1,8 @@
 # Tarefas da S1 · Telas iniciais
 
-Status: **aprovada pelo dono em 2026-12-14** · Atualizado em: 2026-12-14 · Spec: `.specs/sprint-01/spec.md` (todas as seções citadas aqui são dela)
+Status: **concluída em 2026-12-22** (spec e tarefas aprovadas pelo dono em 2026-12-14; aceite em produção e decisões propostas `S1 DP-01` a `DP-14` aprovadas em 2026-12-22) · Atualizado em: 2026-12-22 · Spec: `.specs/sprint-01/spec.md` (todas as seções citadas aqui são dela)
+
+Entregue pelos PRs: spec/tarefas/prompts #36, S1-01 #37, S1-02 #38, S1-06 #39, S1-03 #40, S1-04 #41, S1-05 #42, S1-07 #43, S1-08 #44, S1-09 #45, S1-10 #46; a S1-11 é o PR de fechamento.
 
 São **11 tarefas ordenadas**. Cada uma cabe em **um PR revisável** ou combina passo do dono com PR, marcado **[dono]**. Nenhuma tarefa começa antes de o dono aprovar a spec (fundação D18).
 
@@ -309,17 +311,17 @@ S1-01 ─┬─► S1-02 ─► S1-03 ─┬─► S1-04 ───────�
   2. Marcar a S1 como concluída no `.specs/roadmap.md` e atualizar o "Estado atual" do `AGENTS.md`.
   3. Anexar as evidências de A1 a A14 na descrição do PR (sem dados pessoais nem e-mails).
 - **Pronto quando:**
-  - [ ] A1 a A14 comprovados em produção;
-  - [ ] decisões promovidas, roadmap e `AGENTS.md` atualizados;
-  - [ ] `pnpm check` e `check-no-sensitive.sh` verdes.
+  - [x] A1 a A14 comprovados em produção;
+  - [x] decisões promovidas, roadmap e `AGENTS.md` atualizados;
+  - [x] `pnpm check` e `check-no-sensitive.sh` verdes.
 
 ---
 
 ## 5. Checklist de fechamento da S1 (resumo)
 
-- [ ] Console limpo de violações de CSP (Zod `jitless` ativo); mobile 320/360 px corrigido.
-- [ ] Opções salvas no servidor e qualidade gráfica com efeito imediato na cena.
-- [ ] Criar campanha (`SotDL` e `Livre`), convites por e-mail + link compartilhável, notificações e sair preservando vínculo validados com um amigo em produção.
-- [ ] Próxima sessão agendada e botão "Entrar na sessão" respeitando data/hora + liberação do mestre.
-- [ ] Fundo em 4 camadas com parallax aprovado em produção e dentro do orçamento de peso.
-- [ ] Decisões promovidas, roadmap e `AGENTS.md` atualizados.
+- [x] Console limpo de violações de CSP (Zod `jitless` ativo); mobile 320/360 px corrigido.
+- [x] Opções salvas no servidor e qualidade gráfica com efeito imediato na cena.
+- [x] Criar campanha (`SotDL` e `Livre`), convites por e-mail + link compartilhável, notificações e sair preservando vínculo validados com um amigo em produção.
+- [x] Próxima sessão agendada e botão "Entrar na sessão" respeitando data/hora + liberação do mestre.
+- [x] Fundo em 4 camadas com parallax aprovado em produção e dentro do orçamento de peso.
+- [x] Decisões promovidas, roadmap e `AGENTS.md` atualizados.
