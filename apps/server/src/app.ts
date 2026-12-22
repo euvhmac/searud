@@ -22,6 +22,7 @@ import { registerPreferencesRoutes } from './preferences/routes';
 import { createDbSessionRoomRepository, SessionRoomManager } from './sessions/room-manager';
 import { registerSessionRoutes } from './sessions/routes';
 import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
+import { registerSessionChannel } from './ws/session-channel';
 
 /** Requests per minute per IP on `/api/*`. In memory: one instance (max-instances = 1). */
 export const API_RATE_LIMIT_MAX = 120;
@@ -79,8 +80,6 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   registerErrorHandling(app);
   await registerSecurity(app, config);
-  await app.register(websocket, { options: { maxPayload: WS_MAX_PAYLOAD_BYTES } });
-
   const sessionRooms =
     deps.sessionRooms ??
     new SessionRoomManager({
@@ -89,8 +88,16 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       logger: deps.logger,
     });
 
-  // Close all live session WebSockets with 1012 before Fastify finishes shutting down (ADR 0005).
-  app.addHook('onClose', () => {
+  // Register BEFORE `@fastify/websocket` so `preClose` sends 1012 (`CLOSE_SERVICE_RESTART`) to all
+  // live session sockets before `@fastify/websocket`'s own `preClose` closes remaining clients.
+  app.addHook('preClose', async () => {
+    sessionRooms.closeAll();
+  });
+
+  await app.register(websocket, { options: { maxPayload: WS_MAX_PAYLOAD_BYTES } });
+
+  // Belt-and-suspenders cleanup on close (idempotent with `preClose`).
+  app.addHook('onClose', async () => {
     sessionRooms.closeAll();
   });
 
@@ -120,6 +127,13 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     isProduction: config.isProduction,
     appVersion: config.appVersion,
     database,
+    now,
+  });
+  registerSessionChannel(app, {
+    publicUrl: config.publicUrl,
+    isProduction: config.isProduction,
+    database,
+    sessionRooms,
     now,
   });
 
