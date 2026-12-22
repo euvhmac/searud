@@ -19,6 +19,8 @@ const EXPECTED_TABLES = [
   'campaign_invites',
   'campaign_members',
   'campaigns',
+  'game_session_events',
+  'game_session_snapshots',
   'game_sessions',
   'sessions',
   'user_preferences',
