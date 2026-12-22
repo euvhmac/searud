@@ -74,6 +74,101 @@ describe('getSessionEntryState', () => {
     const session = makeSession({ scheduledFor: 'not-a-date' });
     expect(getSessionEntryState(session, new Date('2026-12-20T22:00:00.000Z'))).toBe('none');
   });
+
+  it('always returns "live" when status is "live", regardless of scheduledFor or entryOpenedAt', () => {
+    const futureClosed = makeSession({
+      status: 'live',
+      scheduledFor: '2026-12-25T22:00:00.000Z',
+      entryOpenedAt: null,
+    });
+    const unscheduled = makeSession({
+      status: 'live',
+      scheduledFor: null,
+      entryOpenedAt: null,
+    });
+
+    expect(getSessionEntryState(futureClosed, new Date('2026-12-20T10:00:00.000Z'))).toBe('live');
+    expect(getSessionEntryState(unscheduled, new Date('2026-12-20T10:00:00.000Z'))).toBe('live');
+  });
+
+  it('evaluates scheduledFor + entryOpenedAt for "paused" sessions (and handles null scheduledFor)', () => {
+    const now = new Date('2026-12-20T22:00:00.000Z');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: '2026-12-21T22:00:00.000Z',
+          entryOpenedAt: null,
+        }),
+        now,
+      ),
+    ).toBe('waiting_time_and_gm');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: '2026-12-21T22:00:00.000Z',
+          entryOpenedAt: '2026-12-20T21:00:00.000Z',
+        }),
+        now,
+      ),
+    ).toBe('waiting_time');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: '2026-12-20T20:00:00.000Z',
+          entryOpenedAt: null,
+        }),
+        now,
+      ),
+    ).toBe('waiting_gm');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: '2026-12-20T20:00:00.000Z',
+          entryOpenedAt: '2026-12-20T19:50:00.000Z',
+        }),
+        now,
+      ),
+    ).toBe('open');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: null,
+          entryOpenedAt: '2026-12-20T19:50:00.000Z',
+        }),
+        now,
+      ),
+    ).toBe('open');
+
+    expect(
+      getSessionEntryState(
+        makeSession({
+          status: 'paused',
+          scheduledFor: null,
+          entryOpenedAt: null,
+        }),
+        now,
+      ),
+    ).toBe('waiting_gm');
+  });
+
+  it('returns "none" when status is "completed"', () => {
+    const session = makeSession({
+      status: 'completed',
+      scheduledFor: '2026-12-20T20:00:00.000Z',
+      entryOpenedAt: '2026-12-20T19:50:00.000Z',
+    });
+    expect(getSessionEntryState(session, new Date('2026-12-20T22:00:00.000Z'))).toBe('none');
+  });
 });
 
 describe('getSessionEntryMessage & getSessionEntryBadge', () => {
@@ -104,6 +199,36 @@ describe('getSessionEntryMessage & getSessionEntryBadge', () => {
       tone: 'neutral',
     });
     expect(getSessionEntryBadge('none')).toEqual({ label: 'Sem agenda', tone: 'neutral' });
+  });
+
+  it('provides live and paused badges and messages', () => {
+    expect(getSessionEntryBadge('live')).toEqual({ label: 'Ao vivo', tone: 'ember' });
+    expect(getSessionEntryBadge('live', 'live')).toEqual({ label: 'Ao vivo', tone: 'ember' });
+    expect(getSessionEntryMessage('live')).toBe(
+      'Sessão ao vivo agora. Entre para juntar-se à mesa.',
+    );
+
+    expect(getSessionEntryBadge('open', 'paused')).toEqual({
+      label: 'Sessão pausada · Entrada liberada',
+      tone: 'success',
+    });
+    expect(getSessionEntryBadge('waiting_time_and_gm', 'paused')).toEqual({
+      label: 'Sessão pausada',
+      tone: 'neutral',
+    });
+    expect(getSessionEntryBadge('waiting_time', 'paused')).toEqual({
+      label: 'Sessão pausada · Aguardando horário',
+      tone: 'ember',
+    });
+    expect(getSessionEntryBadge('waiting_gm', 'paused')).toEqual({
+      label: 'Sessão pausada · Aguardando mestre',
+      tone: 'ember',
+    });
+
+    expect(getSessionEntryMessage('open', 'paused')).toContain('Sessão pausada');
+    expect(getSessionEntryMessage('waiting_gm', 'paused')).toContain('Sessão pausada');
+    expect(getSessionEntryMessage('waiting_time', 'paused')).toContain('Sessão pausada');
+    expect(getSessionEntryMessage('waiting_time_and_gm', 'paused')).toContain('Sessão pausada');
   });
 });
 
