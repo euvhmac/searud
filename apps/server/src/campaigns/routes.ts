@@ -11,6 +11,7 @@ import {
 } from '@searud/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { requireSessionUser, type SessionGuardDeps } from '../auth/guard';
+import type { SessionRoomManager } from '../sessions/room-manager';
 import {
   createCampaign,
   getCampaignDetail,
@@ -21,7 +22,12 @@ import {
   updatePreparedSession,
 } from './repo';
 
-export type CampaignRoutesDeps = SessionGuardDeps;
+export interface CampaignRoutesDeps extends SessionGuardDeps {
+  readonly sessionRooms?: Pick<
+    SessionRoomManager,
+    'disconnectMember' | 'invalidateIdleRoom' | 'onSessionUpdated'
+  >;
+}
 
 const UuidSchema = z.uuid();
 
@@ -156,6 +162,7 @@ export function registerCampaignRoutes(scope: FastifyInstance, deps: CampaignRou
           'The campaign GM cannot leave the campaign',
         );
       }
+      deps.sessionRooms?.disconnectMember(campaignId, user.id);
       return reply.code(204).send();
     },
   );
@@ -233,6 +240,17 @@ export function registerCampaignRoutes(scope: FastifyInstance, deps: CampaignRou
         );
       }
       const session: GameSessionSummary = result.session;
+      if (
+        parsed.data.title !== undefined ||
+        parsed.data.scheduledFor !== undefined ||
+        parsed.data.entryOpen !== undefined
+      ) {
+        deps.sessionRooms?.onSessionUpdated(sessionId, {
+          title: session.title,
+          scheduledFor: session.scheduledFor,
+          entryOpenedAt: session.entryOpenedAt,
+        });
+      }
       return session;
     },
   );
