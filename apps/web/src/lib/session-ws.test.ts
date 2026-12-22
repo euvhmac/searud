@@ -344,6 +344,75 @@ describe('createSessionClient', () => {
       expect(client.getSnapshot().connectionStatus).toBe('closed');
       expect(client.getSnapshot().terminalClose?.code).toBe(CLOSE_SESSION_COMPLETED);
     });
+
+    it('preserves referential stability of snapshots (useSyncExternalStore safety) and updates snapshot before onEvent', () => {
+      const seenSeqInsideOnEvent: number[] = [];
+      let clientRef: ReturnType<typeof createSessionClient> | null = null;
+      const { client, sockets } = setup({
+        initialState: makeState({ lastSeq: 1 }),
+        onEvent: () => {
+          seenSeqInsideOnEvent.push(clientRef?.getSnapshot().state.lastSeq ?? -1);
+        },
+      });
+      clientRef = client;
+
+      const snapBefore = client.getSnapshot();
+      const ephemeralBefore = client.getEphemeralSnapshot();
+      expect(Object.is(client.getSnapshot(), snapBefore)).toBe(true);
+      expect(Object.is(client.getEphemeralSnapshot(), ephemeralBefore)).toBe(true);
+
+      const socket = openWithSnapshot(sockets, makeState({ lastSeq: 1 }));
+      const snapConnected = client.getSnapshot();
+      expect(Object.is(client.getSnapshot(), snapConnected)).toBe(true);
+
+      // Duplicate event (seq <= lastSeq) must not allocate a new snapshot or notify listeners.
+      const listener = vi.fn();
+      client.subscribe(listener);
+      sendServer(socket, {
+        type: 'event',
+        event: {
+          id: EVT_1,
+          sessionId: SESSION_ID,
+          seq: 1,
+          type: 'participant.ready_changed',
+          actorUserId: PLAYER_ID,
+          actorDisplayName: 'Baldo',
+          audience: { scope: 'public' },
+          createdAt: '2026-12-22T20:01:00.000Z',
+          payload: { userId: PLAYER_ID, displayName: 'Baldo', ready: true },
+        },
+      });
+      expect(listener).not.toHaveBeenCalled();
+      expect(Object.is(client.getSnapshot(), snapConnected)).toBe(true);
+
+      // New event updates snapshot BEFORE invoking onEvent.
+      sendServer(socket, {
+        type: 'event',
+        event: {
+          id: EVT_2,
+          sessionId: SESSION_ID,
+          seq: 2,
+          type: 'participant.ready_changed',
+          actorUserId: PLAYER_ID,
+          actorDisplayName: 'Baldo',
+          audience: { scope: 'public' },
+          createdAt: '2026-12-22T20:02:00.000Z',
+          payload: { userId: PLAYER_ID, displayName: 'Baldo', ready: true },
+        },
+      });
+      expect(seenSeqInsideOnEvent).toEqual([2]);
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not promote connectionStatus to "connected" on pong before welcome', () => {
+      const { client, sockets } = setup();
+      const socket = latest(sockets);
+      socket.serverOpens();
+
+      sendServer(socket, { type: 'pong' });
+      expect(client.getSnapshot().connectionStatus).toBe('connecting');
+      expect(client.sendCommand({ type: 'participant.set_ready', ready: true })).toBeNull();
+    });
   });
 
   describe('cost rule (5 min hidden) and heartbeat', () => {
@@ -444,6 +513,40 @@ describe('createSessionClient', () => {
       vi.advanceTimersByTime(10 * MINUTE);
       visibility.set('hidden');
       visibility.set('visible');
+      expect(sockets).toHaveLength(1);
+    });
+
+    it('stops reconnecting permanently when session.completed arrived before an abrupt 1006 close', () => {
+      const { client, sockets, visibility } = setup({
+        initialState: makeState({ status: 'live', lastSeq: 1 }),
+      });
+      const socket = openWithSnapshot(sockets, makeState({ status: 'live', lastSeq: 1 }));
+
+      sendServer(socket, {
+        type: 'event',
+        event: {
+          id: EVT_1,
+          sessionId: SESSION_ID,
+          seq: 2,
+          type: 'session.completed',
+          actorUserId: GM_ID,
+          actorDisplayName: 'Mestre',
+          audience: { scope: 'public' },
+          createdAt: '2026-12-22T22:00:00.000Z',
+          payload: { completedAt: '2026-12-22T22:00:00.000Z' },
+        },
+      });
+      socket.serverCloses(1006);
+
+      const snap = client.getSnapshot();
+      expect(snap.state.status).toBe('completed');
+      expect(snap.connectionStatus).toBe('closed');
+      expect(snap.terminalClose?.code).toBe(CLOSE_SESSION_COMPLETED);
+      expect(snap.terminalClose?.reason).toBe('session_completed');
+      expect(visibility.listenerCount).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
+
+      vi.advanceTimersByTime(10 * MINUTE);
       expect(sockets).toHaveLength(1);
     });
   });

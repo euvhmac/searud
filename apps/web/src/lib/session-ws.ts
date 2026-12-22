@@ -389,13 +389,16 @@ export function createSessionClient(options: SessionClientOptions): SessionClien
     }
   };
 
-  const pruneAckedOptimisticReady = () => {
+  const pruneAckedOptimisticReady = (): boolean => {
+    let pruned = false;
     for (let i = optimisticReadyQueue.length - 1; i >= 0; i -= 1) {
       const entry = optimisticReadyQueue[i];
       if (entry !== undefined && entry.ackedSeq !== null && entry.ackedSeq <= baseState.lastSeq) {
         optimisticReadyQueue.splice(i, 1);
+        pruned = true;
       }
     }
+    return pruned;
   };
 
   const hiddenForMs = () => (hiddenSince === null ? 0 : Date.now() - hiddenSince);
@@ -542,6 +545,7 @@ export function createSessionClient(options: SessionClientOptions): SessionClien
     switch (message.type) {
       case 'welcome': {
         const previousStatus = baseState.status;
+        const appliedEvents: ProjectedSessionEvent[] = [];
         if (message.mode === 'snapshot') {
           baseState = message.state;
           lastServerSeq = Math.max(message.seq, message.state.lastSeq);
@@ -550,7 +554,7 @@ export function createSessionClient(options: SessionClientOptions): SessionClien
             const prevSeq = baseState.lastSeq;
             baseState = applyProjectedSessionEvent(baseState, ev, viewer);
             if (baseState.lastSeq > prevSeq) {
-              onEvent?.(ev);
+              appliedEvents.push(ev);
             }
           }
           lastServerSeq = Math.max(lastServerSeq, baseState.lastSeq, message.seq);
@@ -563,31 +567,35 @@ export function createSessionClient(options: SessionClientOptions): SessionClien
         }
         connectionStatus = 'connected';
         emitSnapshot();
+        for (const ev of appliedEvents) {
+          onEvent?.(ev);
+        }
         break;
       }
 
       case 'pong': {
         awaitingPong = false;
         failures = 0;
-        if (connectionStatus !== 'connected') {
-          setConnectionStatus('connected');
-        }
         break;
       }
 
       case 'event': {
         const previousStatus = baseState.status;
         const prevSeq = baseState.lastSeq;
-        baseState = applyProjectedSessionEvent(baseState, message.event, viewer);
+        const nextState = applyProjectedSessionEvent(baseState, message.event, viewer);
+        baseState = nextState;
         lastServerSeq = Math.max(lastServerSeq, baseState.lastSeq);
-        pruneAckedOptimisticReady();
+        const pruned = pruneAckedOptimisticReady();
+        if (baseState.lastSeq === prevSeq && !pruned) {
+          break;
+        }
         if (previousStatus === 'prepared' && baseState.status === 'live') {
           justOpened = true;
         }
+        emitSnapshot();
         if (baseState.lastSeq > prevSeq) {
           onEvent?.(message.event);
         }
-        emitSnapshot();
         break;
       }
 
@@ -683,14 +691,21 @@ export function createSessionClient(options: SessionClientOptions): SessionClien
       const hadInflight = dropSocket(false);
       clearRemoteEphemerals();
 
-      const terminalInfo = TERMINAL_CLOSE_INFO[event.code];
-      if (terminalInfo !== undefined) {
+      const terminalCode =
+        TERMINAL_CLOSE_INFO[event.code] !== undefined
+          ? event.code
+          : baseState.status === 'completed'
+            ? CLOSE_SESSION_COMPLETED
+            : undefined;
+      const terminalInfo =
+        terminalCode !== undefined ? TERMINAL_CLOSE_INFO[terminalCode] : undefined;
+      if (terminalCode !== undefined && terminalInfo !== undefined) {
         unsubscribeVisibility?.();
         unsubscribeVisibility = null;
         cancelRetry();
         clearGraceTimer();
         terminalClose = {
-          code: event.code,
+          code: terminalCode,
           reason: terminalInfo.reason,
           message: terminalInfo.message,
         };
