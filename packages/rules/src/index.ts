@@ -11,6 +11,7 @@ export * from './log';
 export * from './primitives';
 export * from './rng';
 export * from './schemas';
+export * from './seeds';
 export * from './sheets';
 export * from './validation';
 export { z } from './zod';
