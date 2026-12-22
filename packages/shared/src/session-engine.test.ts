@@ -889,4 +889,81 @@ describe('projection, visibility and LIFO compensating undo', () => {
       applyProjectedSessionEvent(p1State, { ...p1Ev3, seq: 99, sessionId: otherSessionId }),
     ).toThrow(/sessionId mismatch/);
   });
+
+  it('keeps GM canUndo and nextUndoLabel accurate across live action.undone events until stack empties', () => {
+    let authState = createBaseState();
+    let gmState = projectSessionState(authState, gm);
+
+    const step1 = runCommand(
+      authState,
+      gm,
+      { type: 'stage.set_scene', commandId: makeUuid(20), title: 'Cena 1', subtitle: 'Sub 1' },
+      1,
+    );
+    authState = step1.state;
+    const ev1 = projectSessionEvent(step1.event, gm);
+    if (ev1 === null) throw new Error('expected visible');
+    gmState = applyProjectedSessionEvent(gmState, ev1, gm);
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+
+    const step2 = runCommand(
+      authState,
+      gm,
+      {
+        type: 'chronicle.add_entry',
+        commandId: makeUuid(21),
+        text: 'Nota secreta.',
+        audience: { scope: 'gm_only' },
+      },
+      2,
+    );
+    authState = step2.state;
+    const ev2 = projectSessionEvent(step2.event, gm);
+    if (ev2 === null) throw new Error('expected visible');
+    gmState = applyProjectedSessionEvent(gmState, ev2, gm);
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+
+    const step3 = runCommand(
+      authState,
+      gm,
+      { type: 'stage.set_scene', commandId: makeUuid(22), title: 'Cena 2', subtitle: 'Sub 2' },
+      3,
+    );
+    authState = step3.state;
+    const ev3 = projectSessionEvent(step3.event, gm);
+    if (ev3 === null) throw new Error('expected visible');
+    // Also verifies 2-arg call without explicit viewer updates nextUndoLabel when canUndo is true
+    gmState = applyProjectedSessionEvent(gmState, ev3);
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+
+    // Undo #1 -> restores Cena 1; top of stack is chronicle note from step 2
+    const undo1 = runCommand(authState, gm, { type: 'session.undo', commandId: makeUuid(23) }, 4);
+    authState = undo1.state;
+    const uEv1 = projectSessionEvent(undo1.event, gm);
+    if (uEv1 === null) throw new Error('expected visible');
+    gmState = applyProjectedSessionEvent(gmState, uEv1, gm);
+    expect(gmState.canUndo).toBe(true);
+    expect(gmState.nextUndoLabel).toBe('Desfazer nota na crônica');
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+
+    // Undo #2 -> retracts chronicle note; top of stack is Cena 1 from step 1
+    const undo2 = runCommand(authState, gm, { type: 'session.undo', commandId: makeUuid(24) }, 5);
+    authState = undo2.state;
+    const uEv2 = projectSessionEvent(undo2.event, gm);
+    if (uEv2 === null) throw new Error('expected visible');
+    gmState = applyProjectedSessionEvent(gmState, uEv2, gm);
+    expect(gmState.canUndo).toBe(true);
+    expect(gmState.nextUndoLabel).toBe('Desfazer atualização de cena');
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+
+    // Undo #3 -> restores initial scene (updatedAt === null); stack is now empty (2-arg call also clears it)
+    const undo3 = runCommand(authState, gm, { type: 'session.undo', commandId: makeUuid(25) }, 6);
+    authState = undo3.state;
+    const uEv3 = projectSessionEvent(undo3.event, gm);
+    if (uEv3 === null) throw new Error('expected visible');
+    gmState = applyProjectedSessionEvent(gmState, uEv3);
+    expect(gmState.canUndo).toBe(false);
+    expect(gmState.nextUndoLabel).toBeNull();
+    expect(gmState).toEqual(projectSessionState(authState, gm));
+  });
 });

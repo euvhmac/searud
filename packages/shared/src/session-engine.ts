@@ -741,11 +741,54 @@ export function projectSessionEvent(
   }
 }
 
+function deriveProjectedUndoAfterUndo(
+  isGm: boolean,
+  status: GameSessionStatus,
+  scene: StageScene,
+  chronicle: readonly ChronicleEntry[],
+): { canUndo: boolean; nextUndoLabel: string | null } {
+  if (!isGm || status === 'completed') {
+    return { canUndo: false, nextUndoLabel: null };
+  }
+
+  const hasSceneUndo = scene.updatedAt !== null;
+  const lastChronicleEntry = chronicle.at(-1);
+  const hasChronicleUndo = lastChronicleEntry !== undefined;
+
+  if (!hasSceneUndo && !hasChronicleUndo) {
+    return { canUndo: false, nextUndoLabel: null };
+  }
+  if (hasSceneUndo && !hasChronicleUndo) {
+    return { canUndo: true, nextUndoLabel: getUndoLabel('stage.scene_updated') };
+  }
+  if (!hasSceneUndo && hasChronicleUndo) {
+    return { canUndo: true, nextUndoLabel: getUndoLabel('chronicle.entry_added') };
+  }
+
+  if (scene.updatedAt !== null && lastChronicleEntry !== undefined) {
+    const sceneMs = Date.parse(scene.updatedAt);
+    const chronicleMs = Date.parse(lastChronicleEntry.createdAt);
+    if (!Number.isNaN(sceneMs) && !Number.isNaN(chronicleMs)) {
+      if (sceneMs > chronicleMs) {
+        return { canUndo: true, nextUndoLabel: getUndoLabel('stage.scene_updated') };
+      }
+      if (chronicleMs > sceneMs) {
+        return { canUndo: true, nextUndoLabel: getUndoLabel('chronicle.entry_added') };
+      }
+    }
+  }
+
+  return { canUndo: true, nextUndoLabel: FALLBACK_UNDO_LABEL };
+}
+
 /**
  * Pure, idempotent client-side reducer for projected session events (S2 spec 4.3, S2 DP-04).
  * Ignores duplicates (`projectedEvent.seq <= projectedState.lastSeq`) and accepts sparse
  * strictly increasing `seq` values (`projectedEvent.seq > projectedState.lastSeq`) caused by
  * invisible server-side events.
+ *
+ * Pass `viewer` so GM clients accurately track `canUndo` and `nextUndoLabel` across live events
+ * (including starting from an empty undo stack).
  */
 export function applyProjectedSessionEvent(
   projectedState: ProjectedSessionState,
@@ -761,7 +804,8 @@ export function applyProjectedSessionEvent(
     return projectedState;
   }
 
-  const isGm = viewer?.role === 'gm';
+  // When `viewer` is omitted, a state with `canUndo: true` is guaranteed to belong to the GM.
+  const isGm = viewer !== undefined ? viewer.role === 'gm' : projectedState.canUndo;
 
   switch (projectedEvent.type) {
     case 'session.opened':
@@ -810,17 +854,13 @@ export function applyProjectedSessionEvent(
       };
 
     case 'stage.scene_updated': {
-      const nextCanUndo =
-        isGm && projectedState.status !== 'completed' ? true : projectedState.canUndo;
-      const nextUndoLabel =
-        isGm && projectedState.status !== 'completed'
-          ? getUndoLabel('stage.scene_updated')
-          : projectedState.nextUndoLabel;
+      const canUndo = isGm && projectedState.status !== 'completed';
+      const nextUndoLabel = canUndo ? getUndoLabel('stage.scene_updated') : null;
       return {
         ...projectedState,
         lastSeq: projectedEvent.seq,
         scene: cloneScene(projectedEvent.payload.scene),
-        canUndo: nextCanUndo,
+        canUndo,
         nextUndoLabel,
       };
     }
@@ -836,44 +876,39 @@ export function applyProjectedSessionEvent(
         createdAt: projectedEvent.createdAt,
         undoneAtSeq: null,
       };
-      const nextCanUndo =
-        isGm && projectedState.status !== 'completed' ? true : projectedState.canUndo;
-      const nextUndoLabel =
-        isGm && projectedState.status !== 'completed'
-          ? getUndoLabel('chronicle.entry_added')
-          : projectedState.nextUndoLabel;
+      const canUndo = isGm && projectedState.status !== 'completed';
+      const nextUndoLabel = canUndo ? getUndoLabel('chronicle.entry_added') : null;
       return {
         ...projectedState,
         lastSeq: projectedEvent.seq,
         chronicle: [...projectedState.chronicle, entry],
-        canUndo: nextCanUndo,
+        canUndo,
         nextUndoLabel,
       };
     }
 
     case 'action.undone': {
-      const nextCanUndo =
-        viewer?.role === 'player' || projectedState.status === 'completed'
-          ? false
-          : projectedState.canUndo;
-      const nextUndoLabel = nextCanUndo ? FALLBACK_UNDO_LABEL : null;
       const { compensation } = projectedEvent.payload;
-      if (compensation.kind === 'restore_scene') {
-        return {
-          ...projectedState,
-          lastSeq: projectedEvent.seq,
-          scene: cloneScene(compensation.scene),
-          canUndo: nextCanUndo,
-          nextUndoLabel,
-        };
-      }
+      const nextScene =
+        compensation.kind === 'restore_scene'
+          ? cloneScene(compensation.scene)
+          : projectedState.scene;
+      const nextChronicle =
+        compensation.kind === 'retract_chronicle_entry'
+          ? projectedState.chronicle.filter((entry) => entry.entryId !== compensation.entryId)
+          : projectedState.chronicle;
+      const { canUndo, nextUndoLabel } = deriveProjectedUndoAfterUndo(
+        isGm,
+        projectedState.status,
+        nextScene,
+        nextChronicle,
+      );
       return {
         ...projectedState,
         lastSeq: projectedEvent.seq,
-        chronicle: projectedState.chronicle.filter(
-          (entry) => entry.entryId !== compensation.entryId,
-        ),
-        canUndo: nextCanUndo,
+        scene: nextScene,
+        chronicle: nextChronicle,
+        canUndo,
         nextUndoLabel,
       };
     }

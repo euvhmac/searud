@@ -487,13 +487,7 @@ describe('session-engine fast-check properties (S2 spec 4.6)', () => {
           expect(stripInternalHints(fromEvents)).toEqual(stripInternalHints(fromAuthoritative));
 
           if (viewer.role === 'gm') {
-            expect(fromEvents.lastSeq).toBe(fromAuthoritative.lastSeq);
-            if (
-              fromAuthoritative.status === 'completed' ||
-              !events.some((event) => event.type === 'action.undone')
-            ) {
-              expect(fromEvents).toEqual(fromAuthoritative);
-            }
+            expect(fromEvents).toEqual(fromAuthoritative);
           } else {
             // Players never gain undo capabilities
             expect(fromEvents.canUndo).toBe(false);
