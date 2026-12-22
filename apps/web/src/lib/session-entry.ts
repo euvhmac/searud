@@ -4,11 +4,7 @@ import type { GameSessionSummary } from '@searud/shared';
 // (S1 spec, 6.5 / DP-11 / R04).
 
 export type SessionEntryState =
-  | 'none'
-  | 'waiting_time_and_gm'
-  | 'waiting_time'
-  | 'waiting_gm'
-  | 'open';
+  'none' | 'waiting_time_and_gm' | 'waiting_time' | 'waiting_gm' | 'open';
 
 export type SessionEntryBadgeTone = 'neutral' | 'ember' | 'success';
 

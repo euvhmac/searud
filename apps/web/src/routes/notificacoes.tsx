@@ -37,9 +37,7 @@ export const Route = createFileRoute('/notificacoes')({
 });
 
 type PageFeedback =
-  | { status: 'idle' }
-  | { status: 'ok'; message: string }
-  | { status: 'error'; message: string };
+  { status: 'idle' } | { status: 'ok'; message: string } | { status: 'error'; message: string };
 
 function NotificationsPage() {
   const { invites: loadedInvites } = Route.useLoaderData();
