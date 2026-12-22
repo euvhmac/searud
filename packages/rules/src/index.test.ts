@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   createSeededRng,
   createSequenceRng,
+  DiceFormulaStringSchema,
+  FormulaParseError,
+  FormulaStringSchema,
+  MAX_FORMULA_LENGTH,
   PACKAGE_NAME,
+  parseFormula,
   RARITY_IDS,
   RarityIdSchema,
   SlugIdSchema,
   SOTDL_ATTRIBUTE_IDS,
   SotdlAttributeIdSchema,
   TagIdSchema,
+  tokenizeFormula,
   z,
 } from './index';
 
@@ -27,5 +33,16 @@ describe('@searud/rules', () => {
     expect(SotdlAttributeIdSchema.parse('agility')).toBe('agility');
     expect(createSequenceRng([14]).rollDie(20)).toBe(14);
     expect(createSeededRng(42).rollDie(20)).toBe(createSeededRng(42).rollDie(20));
+  });
+
+  it('re-exports the formula lexer, parser, limits and Zod schemas', () => {
+    expect(MAX_FORMULA_LENGTH).toBe(512);
+    expect(tokenizeFormula('1d20 + 2').length).toBeGreaterThan(3);
+    const ast = parseFormula('1d20 + @agility + 1 boon');
+    expect(ast.expression.kind).toBe('binary');
+    expect(ast.modifiers).toHaveLength(1);
+    expect(FormulaStringSchema.parse('1d20 + @agility')).toBe('1d20 + @agility');
+    expect(DiceFormulaStringSchema.parse('2d6')).toBe('2d6');
+    expect(() => parseFormula('1d20 - 1 bane')).toThrow(FormulaParseError);
   });
 });
