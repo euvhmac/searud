@@ -36,9 +36,7 @@ export interface GmPanelProps {
 }
 
 type FeedbackState =
-  | { status: 'idle' }
-  | { status: 'ok'; message: string }
-  | { status: 'error'; message: string };
+  { status: 'idle' } | { status: 'ok'; message: string } | { status: 'error'; message: string };
 
 type LinkExpiryChoice = '7' | 'never';
 

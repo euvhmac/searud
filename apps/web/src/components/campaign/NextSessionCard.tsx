@@ -26,9 +26,7 @@ export interface NextSessionCardProps {
 }
 
 type SessionFeedback =
-  | { status: 'idle' }
-  | { status: 'ok'; message: string }
-  | { status: 'error'; message: string };
+  { status: 'idle' } | { status: 'ok'; message: string } | { status: 'error'; message: string };
 
 /**
  * Main campaign block showing the next scheduled session, live entry eligibility clock
