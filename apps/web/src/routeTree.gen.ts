@@ -18,6 +18,7 @@ import { Route as CampanhasIndexRouteImport } from './routes/campanhas.index'
 import { Route as CampanhasCampaignIdRouteImport } from './routes/campanhas.$campaignId'
 import { Route as CampanhasNovaRouteImport } from './routes/campanhas.nova'
 import { Route as ConviteCodeRouteImport } from './routes/convite.$code'
+import { Route as SessaoSessionIdRouteImport } from './routes/sessao.$sessionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const ConviteCodeRoute = ConviteCodeRouteImport.update({
   path: '/convite/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SessaoSessionIdRoute = SessaoSessionIdRouteImport.update({
+  id: '/sessao/$sessionId',
+  path: '/sessao/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/sessao/$sessionId': typeof SessaoSessionIdRoute
   '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRoutesByTo {
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/sessao/$sessionId': typeof SessaoSessionIdRoute
   '/campanhas': typeof CampanhasIndexRoute
 }
 export interface FileRoutesById {
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/campanhas/$campaignId': typeof CampanhasCampaignIdRoute
   '/campanhas/nova': typeof CampanhasNovaRoute
   '/convite/$code': typeof ConviteCodeRoute
+  '/sessao/$sessionId': typeof SessaoSessionIdRoute
   '/campanhas/': typeof CampanhasIndexRoute
 }
 export interface FileRouteTypes {
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/campanhas/$campaignId'
     | '/campanhas/nova'
     | '/convite/$code'
+    | '/sessao/$sessionId'
     | '/campanhas/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -121,6 +131,7 @@ export interface FileRouteTypes {
     | '/campanhas/$campaignId'
     | '/campanhas/nova'
     | '/convite/$code'
+    | '/sessao/$sessionId'
     | '/campanhas'
   id:
     | '__root__'
@@ -132,6 +143,7 @@ export interface FileRouteTypes {
     | '/campanhas/$campaignId'
     | '/campanhas/nova'
     | '/convite/$code'
+    | '/sessao/$sessionId'
     | '/campanhas/'
   fileRoutesById: FileRoutesById
 }
@@ -144,6 +156,7 @@ export interface RootRouteChildren {
   CampanhasCampaignIdRoute: typeof CampanhasCampaignIdRoute
   CampanhasNovaRoute: typeof CampanhasNovaRoute
   ConviteCodeRoute: typeof ConviteCodeRoute
+  SessaoSessionIdRoute: typeof SessaoSessionIdRoute
   CampanhasIndexRoute: typeof CampanhasIndexRoute
 }
 
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConviteCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sessao/$sessionId': {
+      id: '/sessao/$sessionId'
+      path: '/sessao/$sessionId'
+      fullPath: '/sessao/$sessionId'
+      preLoaderRoute: typeof SessaoSessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -224,6 +244,7 @@ const rootRouteChildren: RootRouteChildren = {
   CampanhasCampaignIdRoute: CampanhasCampaignIdRoute,
   CampanhasNovaRoute: CampanhasNovaRoute,
   ConviteCodeRoute: ConviteCodeRoute,
+  SessaoSessionIdRoute: SessaoSessionIdRoute,
   CampanhasIndexRoute: CampanhasIndexRoute,
 }
 export const routeTree = rootRouteImport
