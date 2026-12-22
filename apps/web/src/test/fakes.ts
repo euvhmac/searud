@@ -47,9 +47,9 @@ export class FakeSocket implements SocketLike {
     this.onmessage?.(new MessageEvent('message', { data }));
   }
 
-  /** The connection dies on the server's side or on the way (the browser's code 1006). */
-  serverCloses() {
-    this.onclose?.(new CloseEvent('close', { code: 1006 }));
+  /** The connection dies on the server's side or closes with an explicit WebSocket code. */
+  serverCloses(code = 1006) {
+    this.onclose?.(new CloseEvent('close', { code }));
   }
 }
 

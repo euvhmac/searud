@@ -1,10 +1,10 @@
-import type { GameSessionSummary } from '@searud/shared';
+import type { GameSessionStatus, GameSessionSummary } from '@searud/shared';
 
 // Pure session entry state calculation and datetime-local <-> ISO 8601 UTC conversion helpers
-// (S1 spec, 6.5 / DP-11 / R04).
+// (S1 spec, 6.5 / DP-11 / R04; extended for live & paused lifecycle in S2 spec, 6.2).
 
 export type SessionEntryState =
-  'none' | 'waiting_time_and_gm' | 'waiting_time' | 'waiting_gm' | 'open';
+  'none' | 'waiting_time_and_gm' | 'waiting_time' | 'waiting_gm' | 'open' | 'live';
 
 export type SessionEntryBadgeTone = 'neutral' | 'ember' | 'success';
 
@@ -24,17 +24,32 @@ function pad4(value: number): string {
 }
 
 /**
- * Computes whether a campaign's next session can be entered at `now` (S1 DP-11).
- * The "Entrar na sessão" button is active exclusively when this returns `'open'`,
- * meaning `scheduledFor <= now` AND `entryOpenedAt !== null`.
+ * Computes whether a campaign's open session can be entered at `now` (S1 DP-11, S2 spec 6.2).
+ * - `live`: always `'live'` (entry button active regardless of `scheduledFor` / `entryOpenedAt`).
+ * - `prepared`: active (`'open'`) exclusively when `scheduledFor <= now` AND `entryOpenedAt !== null`.
+ * - `paused`: respects `scheduledFor` + `entryOpenedAt` (if `scheduledFor` is `null`, depends only
+ *   on `entryOpenedAt`, matching `canEnterSession`).
+ * - `null` or `completed`: `'none'`.
  */
 export function getSessionEntryState(
   session: GameSessionSummary | null,
   now: Date,
 ): SessionEntryState {
-  if (session === null || session.scheduledFor === null) {
+  if (session === null || session.status === 'completed') {
     return 'none';
   }
+  if (session.status === 'live') {
+    return 'live';
+  }
+
+  const gmOpened = session.entryOpenedAt !== null;
+  if (session.scheduledFor === null) {
+    if (session.status === 'paused') {
+      return gmOpened ? 'open' : 'waiting_gm';
+    }
+    return 'none';
+  }
+
   const scheduledMs = Date.parse(session.scheduledFor);
   const nowMs = now.getTime();
   if (Number.isNaN(scheduledMs) || Number.isNaN(nowMs)) {
@@ -42,7 +57,6 @@ export function getSessionEntryState(
   }
 
   const timeReached = scheduledMs <= nowMs;
-  const gmOpened = session.entryOpenedAt !== null;
 
   if (!timeReached && !gmOpened) return 'waiting_time_and_gm';
   if (!timeReached && gmOpened) return 'waiting_time';
@@ -56,10 +70,27 @@ const SESSION_ENTRY_MESSAGES: Readonly<Record<SessionEntryState, string>> = {
   waiting_time: 'O mestre já liberou; o botão ativa no horário marcado.',
   waiting_gm: 'Horário atingido. Aguardando o mestre liberar a entrada.',
   open: 'Entrada liberada! Você já pode entrar na sessão.',
+  live: 'Sessão ao vivo agora. Entre para juntar-se à mesa.',
 };
 
-/** Human-readable pt-BR status explanation for each session entry state (S1 spec, 6.5). */
-export function getSessionEntryMessage(state: SessionEntryState): string {
+const PAUSED_SESSION_ENTRY_MESSAGES: Readonly<Record<SessionEntryState, string>> = {
+  none: 'Nenhuma sessão agendada ainda.',
+  waiting_time_and_gm:
+    'Sessão pausada. Falta chegar o horário da retomada e o mestre liberar a entrada.',
+  waiting_time: 'Sessão pausada. O mestre já liberou; o botão ativa no horário marcado.',
+  waiting_gm: 'Sessão pausada. Aguardando o mestre liberar a entrada para retomar.',
+  open: 'Sessão pausada com entrada liberada. Você já pode entrar na sessão para retomar.',
+  live: 'Sessão ao vivo agora. Entre para juntar-se à mesa.',
+};
+
+/** Human-readable pt-BR status explanation for each session entry state (S1 spec 6.5, S2 spec 6.2). */
+export function getSessionEntryMessage(
+  state: SessionEntryState,
+  sessionStatus?: GameSessionStatus,
+): string {
+  if (sessionStatus === 'paused') {
+    return PAUSED_SESSION_ENTRY_MESSAGES[state];
+  }
   return SESSION_ENTRY_MESSAGES[state];
 }
 
@@ -69,10 +100,26 @@ const SESSION_ENTRY_BADGES: Readonly<Record<SessionEntryState, SessionEntryBadge
   waiting_time: { label: 'Aguardando horário', tone: 'ember' },
   waiting_gm: { label: 'Aguardando mestre', tone: 'ember' },
   open: { label: 'Entrada liberada', tone: 'success' },
+  live: { label: 'Ao vivo', tone: 'ember' },
+};
+
+const PAUSED_SESSION_ENTRY_BADGES: Readonly<Record<SessionEntryState, SessionEntryBadge>> = {
+  none: { label: 'Sem agenda', tone: 'neutral' },
+  waiting_time_and_gm: { label: 'Sessão pausada', tone: 'neutral' },
+  waiting_time: { label: 'Sessão pausada · Aguardando horário', tone: 'ember' },
+  waiting_gm: { label: 'Sessão pausada · Aguardando mestre', tone: 'ember' },
+  open: { label: 'Sessão pausada · Entrada liberada', tone: 'success' },
+  live: { label: 'Ao vivo', tone: 'ember' },
 };
 
 /** Compact pt-BR status badge label and semantic tone for each session entry state. */
-export function getSessionEntryBadge(state: SessionEntryState): SessionEntryBadge {
+export function getSessionEntryBadge(
+  state: SessionEntryState,
+  sessionStatus?: GameSessionStatus,
+): SessionEntryBadge {
+  if (sessionStatus === 'paused') {
+    return PAUSED_SESSION_ENTRY_BADGES[state];
+  }
   return SESSION_ENTRY_BADGES[state];
 }
 

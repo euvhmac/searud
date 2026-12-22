@@ -6,6 +6,7 @@ import {
   type GameSessionSummary,
   type InviteLink,
   type InviteLinkPreview,
+  type SessionBootstrapResponse,
 } from '@searud/shared';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -22,6 +23,7 @@ import {
   fetchMe,
   fetchNotifications,
   fetchPreferences,
+  fetchSessionBootstrap,
   leaveCampaign,
   logout,
   revokeEmailInvite,
@@ -533,5 +535,120 @@ describe('S1-09 API helpers (campaign detail, sessions, invites and invite links
       status: 410,
       code: 'invite_expired',
     });
+  });
+});
+
+describe('S2-06 fetchSessionBootstrap', () => {
+  const campaignId = '22222222-2222-4222-8222-222222222222';
+  const sessionId = '33333333-3333-4333-8333-333333333333';
+  const gmId = '44444444-4444-4444-8444-444444444444';
+
+  const sampleBootstrap: SessionBootstrapResponse = {
+    session: {
+      id: sessionId,
+      campaignId,
+      number: 1,
+      title: 'A taverna em chamas',
+      status: 'prepared',
+      scheduledFor: '2026-12-20T22:00:00.000Z',
+      entryOpenedAt: '2026-12-20T21:55:00.000Z',
+      startedAt: null,
+      pausedAt: null,
+      completedAt: null,
+      lastSeq: 2,
+    },
+    campaign: {
+      id: campaignId,
+      name: 'Sombras de Rûl',
+      ruleset: 'sotdl',
+      rulesetLocked: false,
+    },
+    viewer: {
+      userId: user.id,
+      displayName: 'Baldo',
+      role: 'player',
+    },
+    members: [
+      { userId: gmId, displayName: 'Mestre', role: 'gm' },
+      { userId: user.id, displayName: 'Baldo', role: 'player' },
+    ],
+    state: {
+      sessionId,
+      campaignId,
+      number: 1,
+      title: 'A taverna em chamas',
+      status: 'prepared',
+      lastSeq: 2,
+      startedAt: null,
+      pausedAt: null,
+      completedAt: null,
+      readyByUserId: { [user.id]: false },
+      scene: {
+        title: 'A taverna em chamas',
+        subtitle: 'Fumaça sobe pelo telhado.',
+        updatedAt: '2026-12-20T21:56:00.000Z',
+      },
+      chronicle: [],
+      canUndo: false,
+      nextUndoLabel: null,
+    },
+  };
+
+  it('returns status "ok" with validated SessionBootstrapResponse on HTTP 200', async () => {
+    const fetchMock = stubFetch(jsonResponse(200, sampleBootstrap));
+
+    const result = await fetchSessionBootstrap(sessionId);
+
+    expect(result).toEqual({ status: 'ok', data: sampleBootstrap });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe(`/api/sessions/${sessionId}`);
+    expect(init?.method).toBe('GET');
+    expect(new Headers(init?.headers).get('Accept')).toBe('application/json');
+  });
+
+  it('returns status "not_found" on HTTP 404', async () => {
+    stubFetch(jsonResponse(404, { error: 'not_found' }));
+
+    await expect(fetchSessionBootstrap(sessionId)).resolves.toEqual({ status: 'not_found' });
+  });
+
+  it('returns status "entry_closed" with server message or default pt-BR fallback on HTTP 403', async () => {
+    stubFetch(
+      jsonResponse(403, {
+        error: 'entry_closed',
+        message: 'A entrada só abre quando o mestre liberar.',
+      }),
+    );
+
+    await expect(fetchSessionBootstrap(sessionId)).resolves.toEqual({
+      status: 'entry_closed',
+      message: 'A entrada só abre quando o mestre liberar.',
+    });
+
+    stubFetch(jsonResponse(403, { error: 'entry_closed' }));
+    await expect(fetchSessionBootstrap(sessionId)).resolves.toEqual({
+      status: 'entry_closed',
+      message: 'A entrada nesta sessão ainda não foi liberada.',
+    });
+  });
+
+  it('throws ApiRequestError on HTTP 401 or 500 and throws Zod error on invalid contract payload', async () => {
+    stubFetch(jsonResponse(401, { error: 'unauthenticated' }));
+    await expect(fetchSessionBootstrap(sessionId)).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      status: 401,
+      code: 'unauthenticated',
+    });
+
+    stubFetch(jsonResponse(500, { error: 'internal' }));
+    await expect(fetchSessionBootstrap(sessionId)).rejects.toMatchObject({
+      name: 'ApiRequestError',
+      status: 500,
+      code: 'internal',
+    });
+
+    stubFetch(jsonResponse(200, { session: { id: 'not-a-uuid' } }));
+    await expect(fetchSessionBootstrap(sessionId)).rejects.toThrow();
   });
 });

@@ -224,7 +224,7 @@ describe('/campanhas/$campaignId route', () => {
     });
   });
 
-  it('auto-enables "Entrar na sessão" when the 15-second clock reaches scheduledFor and opens S2 modal', async () => {
+  it('auto-enables "Entrar na sessão" when the 15-second clock reaches scheduledFor and navigates to /sessao/$sessionId', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     vi.setSystemTime(new Date('2026-12-20T21:59:50.000Z'));
 
@@ -250,7 +250,7 @@ describe('/campanhas/$campaignId route', () => {
       }),
     );
 
-    renderAt(`/campanhas/${campaignId}`);
+    const { router } = renderAt(`/campanhas/${campaignId}`);
 
     const enterButton = (await screen.findByRole('button', {
       name: 'Entrar na sessão',
@@ -267,10 +267,10 @@ describe('/campanhas/$campaignId route', () => {
     expect(screen.getByText('Entrada liberada! Você já pode entrar na sessão.')).toBeTruthy();
 
     fireEvent.click(enterButton);
-    const modal = await screen.findByRole('dialog');
-    expect(modal.textContent).toContain(
-      'Entrada liberada! A antessala em tempo real chega na próxima etapa (S2).',
-    );
+    await vi.waitFor(() => {
+      expect(router.state.location.pathname).toBe(`/sessao/${sessionId}`);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('re-evaluates session entry immediately on visibilitychange when returning to the tab', async () => {

@@ -1,4 +1,5 @@
 import type { GameSessionSummary } from '@searud/shared';
+import { useRouter } from '@tanstack/react-router';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ApiRequestError, scheduleSession, updateSession } from '../../lib/api';
 import {
@@ -11,7 +12,6 @@ import {
 } from '../../lib/session-entry';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
-import { Modal, ModalClose } from '../ui/Modal';
 import { Notification } from '../ui/Notification';
 import { Panel } from '../ui/Panel';
 import { TextField } from '../ui/TextField';
@@ -29,9 +29,9 @@ type SessionFeedback =
   { status: 'idle' } | { status: 'ok'; message: string } | { status: 'error'; message: string };
 
 /**
- * Main campaign block showing the next scheduled session, live entry eligibility clock
- * (15s interval + `visibilitychange`), S2 info modal, and GM schedule/entry controls
- * (S1 spec, 6.5 / DP-11 / R04).
+ * Main campaign block showing the next open session (`prepared`, `live`, or `paused`), live entry
+ * eligibility clock (15s interval + `visibilitychange`), direct navigation to `/sessao/$sessionId`,
+ * and GM schedule/entry controls (S1 spec 6.5 / DP-11 / R04; S2 spec 6.2).
  */
 export function NextSessionCard({
   campaignId,
@@ -39,8 +39,8 @@ export function NextSessionCard({
   session,
   onSessionChange,
 }: NextSessionCardProps) {
+  const router = useRouter();
   const [now, setNow] = useState<Date>(() => new Date());
-  const [enterModalOpen, setEnterModalOpen] = useState(false);
 
   const [isRescheduling, setIsRescheduling] = useState(false);
   const [titleInput, setTitleInput] = useState('');
@@ -67,10 +67,9 @@ export function NextSessionCard({
     };
   }, []);
 
-  // Reset inline editor and modal state when switching campaigns.
+  // Reset inline editor state when switching campaigns.
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset editor when navigating to another campaign
   useEffect(() => {
-    setEnterModalOpen(false);
     setIsRescheduling(false);
     setTitleInput('');
     setDateTimeInput('');
@@ -79,8 +78,11 @@ export function NextSessionCard({
   }, [campaignId]);
 
   const entryState = getSessionEntryState(session, now);
-  const entryBadge = getSessionEntryBadge(entryState);
-  const entryMessage = getSessionEntryMessage(entryState);
+  const entryBadge = getSessionEntryBadge(entryState, session?.status);
+  const entryMessage = getSessionEntryMessage(entryState, session?.status);
+  const canEnter = session !== null && (entryState === 'open' || entryState === 'live');
+  const canManageSchedule =
+    session !== null && (session.status === 'prepared' || session.status === 'paused');
   const isBusy = pendingAction !== 'none';
 
   function openRescheduleForm() {
@@ -231,17 +233,17 @@ export function NextSessionCard({
 
       <div className="session-card__actions">
         <Button
-          disabled={entryState !== 'open'}
+          disabled={!canEnter}
           onClick={() => {
-            if (entryState === 'open') {
-              setEnterModalOpen(true);
+            if (canEnter && session !== null) {
+              void router.navigate({ href: `/sessao/${encodeURIComponent(session.id)}` });
             }
           }}
         >
           Entrar na sessão
         </Button>
 
-        {isGm && session !== null ? (
+        {isGm && canManageSchedule ? (
           <>
             <Button disabled={isBusy} onClick={() => void handleToggleEntry()}>
               {pendingAction === 'toggle'
@@ -307,7 +309,7 @@ export function NextSessionCard({
         </form>
       ) : null}
 
-      {isGm && session !== null && isRescheduling ? (
+      {isGm && canManageSchedule && isRescheduling ? (
         <form
           className="campaign-form session-card__form"
           aria-label="Reagendar sessão"
@@ -348,20 +350,6 @@ export function NextSessionCard({
           </div>
         </form>
       ) : null}
-
-      <Modal
-        open={enterModalOpen}
-        onOpenChange={setEnterModalOpen}
-        title="Entrada liberada"
-        headingLevel={3}
-      >
-        <p className="campaign-modal__text">
-          Entrada liberada! A antessala em tempo real chega na próxima etapa (S2).
-        </p>
-        <div className="campaign-modal__actions">
-          <ModalClose>Entendi</ModalClose>
-        </div>
-      </Modal>
     </Panel>
   );
 }

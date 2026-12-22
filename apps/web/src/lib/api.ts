@@ -20,6 +20,8 @@ import {
   type NotificationsResponse,
   NotificationsResponseSchema,
   type ScheduleSessionRequest,
+  type SessionBootstrapResponse,
+  SessionBootstrapResponseSchema,
   type UpdateCampaignRequest,
   type UpdatePreferencesRequest,
   type UpdateSessionRequest,
@@ -323,4 +325,45 @@ export function acceptInviteLink(code: string): Promise<AcceptInviteResponse> {
     AcceptInviteResponseSchema,
     { method: 'POST' },
   );
+}
+
+/** Structured outcome of `GET /api/sessions/:sessionId` bootstrap fetch (S2 spec 5.1, R10). */
+export type FetchSessionBootstrapResult =
+  | { status: 'ok'; data: SessionBootstrapResponse }
+  | { status: 'not_found' }
+  | { status: 'entry_closed'; message: string };
+
+const DEFAULT_ENTRY_CLOSED_MESSAGE = 'A entrada nesta sessão ainda não foi liberada.';
+
+/**
+ * `GET /api/sessions/:sessionId`: loads the viewer-projected initial session state and metadata
+ * before opening the realtime WebSocket. Maps HTTP 404 to `not_found` and HTTP 403 to
+ * `entry_closed` so the route can render dedicated states without opaque WS reconnect loops.
+ */
+export async function fetchSessionBootstrap(
+  sessionId: string,
+  init?: Pick<ApiFetchInit, 'signal'>,
+): Promise<FetchSessionBootstrapResult> {
+  const response = await fetch(
+    `/api/sessions/${encodeURIComponent(sessionId)}`,
+    buildRequestInit(init),
+  );
+  if (response.status === 404) {
+    return { status: 'not_found' };
+  }
+  if (response.status === 403) {
+    const error = await parseErrorResponse(response);
+    return {
+      status: 'entry_closed',
+      message: error.serverMessage ?? DEFAULT_ENTRY_CLOSED_MESSAGE,
+    };
+  }
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+  const data: unknown = await response.json();
+  return {
+    status: 'ok',
+    data: SessionBootstrapResponseSchema.parse(data),
+  };
 }
