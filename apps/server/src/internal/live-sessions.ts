@@ -1,7 +1,10 @@
 import { type ApiError, LiveSessionsResponseSchema } from '@searud/shared';
+import { asc, eq } from 'drizzle-orm';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { errors, type JWTPayload, type JWTVerifyGetKey, jwtVerify } from 'jose';
 import { GOOGLE_ISSUER } from '../auth/oidc';
+import type { Executor } from '../db/client';
+import { gameSessions } from '../db/schema';
 import { normalizeEmail } from '../whitelist/parse';
 
 // The live-session lock of the deploy (spec 2.8 and 7.5, DP-25, ADR 0006).
@@ -29,15 +32,32 @@ export interface LiveSession {
   readonly id: string;
 }
 
-/** Tells which game sessions are live right now. The S2 brings the real one. */
+/** Tells which game sessions are live right now. */
 export interface LiveSessionProvider {
   listLive(): Promise<readonly LiveSession[]>;
 }
 
-/** The S0 provider: there are no game sessions yet, so nothing is ever live. */
+/** The S0 stub provider: reports no live sessions (kept for DB-free unit tests). */
 export const noLiveSessions: LiveSessionProvider = {
   listLive: async () => [],
 };
+
+/**
+ * Real S2 provider for the deploy lock (S2 spec 5.2, ADR 0006, S2 DP-11).
+ * Queries only `status = 'live'` ordered by `started_at ASC, id ASC`; `prepared`, `paused` and
+ * `completed` sessions never block deploys.
+ */
+export function createDbLiveSessionProvider(orm: Executor): LiveSessionProvider {
+  return {
+    async listLive(): Promise<readonly LiveSession[]> {
+      return orm
+        .select({ id: gameSessions.id })
+        .from(gameSessions)
+        .where(eq(gameSessions.status, 'live'))
+        .orderBy(asc(gameSessions.startedAt), asc(gameSessions.id));
+    },
+  };
+}
 
 export interface LiveSessionsDeps {
   /** The one audience the token may be minted for: `PUBLIC_URL`, without a trailing slash. */

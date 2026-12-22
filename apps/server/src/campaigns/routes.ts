@@ -229,7 +229,7 @@ export function registerCampaignRoutes(scope: FastifyInstance, deps: CampaignRou
           reply,
           409,
           'session_not_prepared',
-          'Only prepared sessions can be edited',
+          'Only prepared or paused sessions can be edited',
         );
       }
       const session: GameSessionSummary = result.session;

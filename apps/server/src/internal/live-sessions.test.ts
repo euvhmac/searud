@@ -9,7 +9,12 @@ import {
   sharedFakeGoogleKeys,
   TEST_DEPLOY_SA_EMAIL,
 } from '../test/google';
-import { type LiveSessionProvider, noLiveSessions } from './live-sessions';
+import { scriptedDatabase } from '../test/recording';
+import {
+  createDbLiveSessionProvider,
+  type LiveSessionProvider,
+  noLiveSessions,
+} from './live-sessions';
 
 // The live-session lock of the deploy (spec 2.8): the contract the workflow depends on, and above
 // all WHO may ask. Signatures and claims are real (see `test/google.ts`); only the network is not.
@@ -484,5 +489,38 @@ describe('without DEPLOY_SA_EMAIL', () => {
     const { app } = await startApp({ env: { DEPLOY_SA_EMAIL: undefined } });
 
     expect((await request(app, { url: '/health' })).statusCode).toBe(200);
+  });
+});
+
+describe('createDbLiveSessionProvider (S2 default in buildApp)', () => {
+  it('queries game_sessions where status = live ordered by started_at ASC, id ASC when database is provided', async () => {
+    const firstId = '11111111-1111-4111-8111-111111111111';
+    const secondId = '22222222-2222-4222-8222-222222222222';
+    const scripted = scriptedDatabase(() => [[firstId], [secondId]]);
+    testApp = await createTestApp({
+      database: scripted.database,
+      env: { DEPLOY_SA_EMAIL: TEST_DEPLOY_SA_EMAIL },
+      jwks: google.jwks,
+    });
+
+    const response = await ask(testApp.app, bearer(await google.sign()));
+
+    expect(response.statusCode).toBe(200);
+    expect(LiveSessionsResponseSchema.parse(response.json())).toEqual({
+      live: [{ id: firstId }, { id: secondId }],
+    });
+    expect(scripted.queries).toHaveLength(1);
+    expect(scripted.queries[0]?.sql).toBe(
+      'select "id" from "game_sessions" where "game_sessions"."status" = $1 order by "game_sessions"."started_at" asc, "game_sessions"."id" asc',
+    );
+    expect(scripted.queries[0]?.params).toEqual(['live']);
+  });
+
+  it('can also be called directly against an Executor', async () => {
+    const scripted = scriptedDatabase(() => []);
+    const provider = createDbLiveSessionProvider(scripted.database.orm);
+
+    await expect(provider.listLive()).resolves.toEqual([]);
+    expect(scripted.queries[0]?.params).toEqual(['live']);
   });
 });

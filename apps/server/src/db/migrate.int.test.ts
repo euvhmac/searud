@@ -55,6 +55,8 @@ describeWithDatabase('migrations', () => {
           'campaign_invites',
           'campaign_members',
           'campaigns',
+          'game_session_events',
+          'game_session_snapshots',
           'game_sessions',
           'sessions',
           'user_preferences',
@@ -74,6 +76,12 @@ describeWithDatabase('migrations', () => {
             'campaign_invite_links_one_active_idx',
             'game_sessions_campaign_number_unique',
             'game_sessions_one_prepared_idx',
+            'game_sessions_one_open_idx',
+            'game_sessions_live_idx',
+            'game_session_events_session_seq_unique',
+            'game_session_events_command_id_unique',
+            'game_session_snapshots_session_seq_unique',
+            'game_session_snapshots_one_opening_idx',
           ]),
         );
       },
@@ -85,12 +93,12 @@ describeWithDatabase('migrations', () => {
     await withTestDatabase(
       async ({ database }) => {
         await runMigrations(database, MIGRATIONS_DIR);
-        expect(await appliedMigrations(database)).toBe(2);
+        expect(await appliedMigrations(database)).toBe(3);
 
         await runMigrations(database, MIGRATIONS_DIR);
         await runMigrations(database, MIGRATIONS_DIR);
 
-        expect(await appliedMigrations(database)).toBe(2);
+        expect(await appliedMigrations(database)).toBe(3);
       },
       { migrate: false },
     );
@@ -293,6 +301,219 @@ describeWithDatabase('migrations', () => {
       await pool.query(`insert into game_sessions (campaign_id, number) values ($1, 2)`, [
         campaignId,
       ]);
+    });
+
+    it('enforces S2 realtime session constraints, event log uniqueness and snapshot indexes', async () => {
+      const { pool } = testDb().database;
+      const gm = await pool.query<{ id: string }>(
+        `insert into users (google_sub, email, name)
+         values ('sub-s2-gm', 's2-gm@example.com', 'Mestre S2') returning id`,
+      );
+      const gmId = gm.rows[0]?.id;
+      const actor = await pool.query<{ id: string }>(
+        `insert into users (google_sub, email, name)
+         values ('sub-s2-actor', 's2-actor@example.com', 'Aldo') returning id`,
+      );
+      const actorId = actor.rows[0]?.id;
+
+      const campaign = await pool.query<{ id: string }>(
+        `insert into campaigns (name, ruleset, gm_user_id)
+         values ('Ashen Keep', 'sotdl', $1) returning id`,
+        [gmId],
+      );
+      const campaignId = campaign.rows[0]?.id;
+
+      // game_sessions: last_seq default 0, CHECK (last_seq >= 0), nullable lifecycle timestamps
+      await expect(
+        pool.query(`insert into game_sessions (campaign_id, number, last_seq) values ($1, 1, -1)`, [
+          campaignId,
+        ]),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      const session1 = await pool.query<{
+        id: string;
+        last_seq: number;
+        started_at: Date | null;
+        paused_at: Date | null;
+        completed_at: Date | null;
+      }>(
+        `insert into game_sessions (campaign_id, number, status, started_at)
+         values ($1, 1, 'live', now())
+         returning id, last_seq, started_at, paused_at, completed_at`,
+        [campaignId],
+      );
+      const session1Id = session1.rows[0]?.id;
+      expect(session1.rows[0]?.last_seq).toBe(0);
+      expect(session1.rows[0]?.started_at).toBeInstanceOf(Date);
+      expect(session1.rows[0]?.paused_at).toBeNull();
+      expect(session1.rows[0]?.completed_at).toBeNull();
+
+      // game_sessions_one_open_idx blocks prepared/live/paused while another open session exists
+      await expect(
+        pool.query(
+          `insert into game_sessions (campaign_id, number, status) values ($1, 2, 'prepared')`,
+          [campaignId],
+        ),
+      ).rejects.toMatchObject({ code: '23505', constraint: 'game_sessions_one_open_idx' });
+
+      await pool.query(
+        `update game_sessions set status = 'paused', paused_at = now() where id = $1`,
+        [session1Id],
+      );
+      await expect(
+        pool.query(
+          `insert into game_sessions (campaign_id, number, status) values ($1, 2, 'prepared')`,
+          [campaignId],
+        ),
+      ).rejects.toMatchObject({ code: '23505', constraint: 'game_sessions_one_open_idx' });
+
+      // Completing session 1 frees the partial unique index for session 2
+      await pool.query(
+        `update game_sessions set status = 'completed', completed_at = now() where id = $1`,
+        [session1Id],
+      );
+      const session2 = await pool.query<{ id: string }>(
+        `insert into game_sessions (campaign_id, number, status)
+         values ($1, 2, 'prepared') returning id`,
+        [campaignId],
+      );
+      const session2Id = session2.rows[0]?.id;
+
+      // game_session_events: CHECK (seq >= 1), UNIQUE (session_id, seq), partial UNIQUE command_id
+      const publicAudience = JSON.stringify({ scope: 'public' });
+      const samplePayload = JSON.stringify({ ready: true });
+      const cmdId = '11111111-1111-4111-8111-111111111111';
+
+      await expect(
+        pool.query(
+          `insert into game_session_events
+             (session_id, seq, type, actor_user_id, actor_display_name, audience, payload)
+           values ($1, 0, 'session.opened', $2, 'Mestre S2', $3::jsonb, $4::jsonb)`,
+          [session1Id, gmId, publicAudience, samplePayload],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      await pool.query(
+        `insert into game_session_events
+           (session_id, seq, type, actor_user_id, actor_display_name, command_id, audience, payload)
+         values ($1, 1, 'participant.ready_changed', $2, 'Aldo', $3, $4::jsonb, $5::jsonb)`,
+        [session1Id, actorId, cmdId, publicAudience, samplePayload],
+      );
+
+      // Duplicate (session_id, seq) fails
+      await expect(
+        pool.query(
+          `insert into game_session_events
+             (session_id, seq, type, actor_user_id, actor_display_name, audience, payload)
+           values ($1, 1, 'participant.ready_changed', $2, 'Aldo', $3::jsonb, $4::jsonb)`,
+          [session1Id, actorId, publicAudience, samplePayload],
+        ),
+      ).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'game_session_events_session_seq_unique',
+      });
+
+      // Duplicate non-null (session_id, command_id) fails
+      await expect(
+        pool.query(
+          `insert into game_session_events
+             (session_id, seq, type, actor_user_id, actor_display_name, command_id, audience, payload)
+           values ($1, 2, 'participant.ready_changed', $2, 'Aldo', $3, $4::jsonb, $5::jsonb)`,
+          [session1Id, actorId, cmdId, publicAudience, samplePayload],
+        ),
+      ).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'game_session_events_command_id_unique',
+      });
+
+      // Multiple NULL command_ids in the same session are allowed, and same seq in session 2 is allowed
+      await pool.query(
+        `insert into game_session_events
+           (session_id, seq, type, actor_user_id, actor_display_name, command_id, audience, payload)
+         values
+           ($1, 2, 'session.paused', $2, 'Mestre S2', null, $4::jsonb, $5::jsonb),
+           ($1, 3, 'session.resumed', $2, 'Mestre S2', null, $4::jsonb, $5::jsonb),
+           ($3, 1, 'session.opened', $2, 'Mestre S2', $6, $4::jsonb, $5::jsonb)`,
+        [session1Id, gmId, session2Id, publicAudience, samplePayload, cmdId],
+      );
+
+      // Deleting actor user sets actor_user_id = NULL without losing the event row
+      await pool.query('delete from users where id = $1', [actorId]);
+      const preserved = await pool.query<{
+        actor_user_id: string | null;
+        actor_display_name: string;
+      }>(
+        `select actor_user_id, actor_display_name from game_session_events
+         where session_id = $1 and seq = 1`,
+        [session1Id],
+      );
+      expect(preserved.rows[0]).toEqual({ actor_user_id: null, actor_display_name: 'Aldo' });
+
+      // game_session_snapshots: CHECK constraints, UNIQUE (session_id, seq), partial UNIQUE opening
+      const stateJson = JSON.stringify({ stateVersion: 1, lastSeq: 1 });
+      await expect(
+        pool.query(
+          `insert into game_session_snapshots (session_id, seq, kind, state)
+           values ($1, -1, 'opening', $2::jsonb)`,
+          [session1Id, stateJson],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      await expect(
+        pool.query(
+          `insert into game_session_snapshots (session_id, seq, kind, state)
+           values ($1, 1, 'invalid', $2::jsonb)`,
+          [session1Id, stateJson],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      await expect(
+        pool.query(
+          `insert into game_session_snapshots (session_id, seq, kind, state_version, state)
+           values ($1, 1, 'opening', 0, $2::jsonb)`,
+          [session1Id, stateJson],
+        ),
+      ).rejects.toMatchObject({ code: '23514' });
+
+      await pool.query(
+        `insert into game_session_snapshots (session_id, seq, kind, state)
+         values ($1, 1, 'opening', $2::jsonb)`,
+        [session1Id, stateJson],
+      );
+
+      // Duplicate (session_id, seq) fails
+      await expect(
+        pool.query(
+          `insert into game_session_snapshots (session_id, seq, kind, state)
+           values ($1, 1, 'checkpoint', $2::jsonb)`,
+          [session1Id, stateJson],
+        ),
+      ).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'game_session_snapshots_session_seq_unique',
+      });
+
+      // Second 'opening' snapshot on the same session fails even at a different seq
+      await expect(
+        pool.query(
+          `insert into game_session_snapshots (session_id, seq, kind, state)
+           values ($1, 2, 'opening', $2::jsonb)`,
+          [session1Id, stateJson],
+        ),
+      ).rejects.toMatchObject({
+        code: '23505',
+        constraint: 'game_session_snapshots_one_opening_idx',
+      });
+
+      // Multiple checkpoints and a closing snapshot at distinct seqs succeed
+      await pool.query(
+        `insert into game_session_snapshots (session_id, seq, kind, state)
+         values
+           ($1, 2, 'checkpoint', $2::jsonb),
+           ($1, 3, 'checkpoint', $2::jsonb),
+           ($1, 4, 'closing', $2::jsonb)`,
+        [session1Id, stateJson],
+      );
     });
   });
 });

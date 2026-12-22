@@ -15,6 +15,13 @@
       "when": 1797279654624,
       "tag": "0001_s1_campaigns_and_prefs",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797941770845,
+      "tag": "0002_s2_realtime_sessions",
+      "breakpoints": true
     }
   ]
 }

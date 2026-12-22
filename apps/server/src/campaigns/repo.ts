@@ -48,6 +48,17 @@ const GAME_SESSION_COLUMNS = {
 
 const UNIQUE_VIOLATION_CODE = '23505';
 const ONE_PREPARED_INDEX = 'game_sessions_one_prepared_idx';
+const ONE_OPEN_INDEX = 'game_sessions_one_open_idx';
+const OPEN_SESSION_STATUSES = ['prepared', 'live', 'paused'] as const;
+const EDITABLE_SESSION_STATUSES = ['prepared', 'paused'] as const;
+
+function isOpenSessionStatus(status: string): boolean {
+  return status === 'prepared' || status === 'live' || status === 'paused';
+}
+
+function isEditableSessionStatus(status: string): boolean {
+  return status === 'prepared' || status === 'paused';
+}
 
 function displayNameOf(name: string | null): string {
   const trimmed = name?.trim();
@@ -184,16 +195,21 @@ export async function listUserCampaigns(db: Executor, userId: string): Promise<C
     memberCountByCampaign.set(row.campaignId, row.count);
   }
 
-  const preparedRows = await db
+  const openRows = await db
     .select({
       campaignId: gameSessions.campaignId,
       ...GAME_SESSION_COLUMNS,
     })
     .from(gameSessions)
-    .where(and(inArray(gameSessions.campaignId, campaignIds), eq(gameSessions.status, 'prepared')));
+    .where(
+      and(
+        inArray(gameSessions.campaignId, campaignIds),
+        inArray(gameSessions.status, OPEN_SESSION_STATUSES),
+      ),
+    );
 
   const nextSessionByCampaign = new Map<string, GameSessionSummary>();
-  for (const row of preparedRows) {
+  for (const row of openRows) {
     nextSessionByCampaign.set(row.campaignId, toGameSessionSummary(row));
   }
 
@@ -360,18 +376,13 @@ export async function getCampaignDetail(
   const sessionRows = await db
     .select(GAME_SESSION_COLUMNS)
     .from(gameSessions)
-    .where(
-      and(
-        eq(gameSessions.campaignId, campaignId),
-        inArray(gameSessions.status, ['prepared', 'completed']),
-      ),
-    )
+    .where(eq(gameSessions.campaignId, campaignId))
     .orderBy(desc(gameSessions.number));
 
   let nextSession: GameSessionSummary | null = null;
   const completedSessions: GameSessionSummary[] = [];
   for (const row of sessionRows) {
-    if (row.status === 'prepared' && nextSession === null) {
+    if (isOpenSessionStatus(row.status) && nextSession === null) {
       nextSession = toGameSessionSummary(row);
     } else if (row.status === 'completed') {
       completedSessions.push(toGameSessionSummary(row));
@@ -552,7 +563,8 @@ export type ScheduleSessionResult =
 
 /**
  * Schedules the next `prepared` game session (`number = max(number) + 1`, starting at `1`) inside
- * a transaction. Only one `prepared` session may exist per campaign in S1 (S1 DP-07).
+ * a transaction. At most one open session (`prepared`, `live` or `paused`) may exist per campaign
+ * (S2 spec 5.1, S2 DP-11).
  */
 export async function scheduleNextSession(
   db: Executor,
@@ -577,12 +589,12 @@ export async function scheduleNextSession(
       const [stats] = await tx
         .select({
           maxNumber: sql<number>`(coalesce(max(${gameSessions.number}), 0))::int`,
-          preparedCount: sql<number>`(count(*) filter (where ${gameSessions.status} = 'prepared'))::int`,
+          openCount: sql<number>`(count(*) filter (where ${gameSessions.status} in ('prepared', 'live', 'paused')))::int`,
         })
         .from(gameSessions)
         .where(eq(gameSessions.campaignId, campaignId));
 
-      if ((stats?.preparedCount ?? 0) > 0) {
+      if ((stats?.openCount ?? 0) > 0) {
         return { kind: 'session_already_scheduled' };
       }
 
@@ -605,7 +617,7 @@ export async function scheduleNextSession(
       return { kind: 'ok', session: toGameSessionSummary(created) };
     });
   } catch (error) {
-    if (isUniqueViolation(error, ONE_PREPARED_INDEX)) {
+    if (isUniqueViolation(error, ONE_OPEN_INDEX) || isUniqueViolation(error, ONE_PREPARED_INDEX)) {
       return { kind: 'session_already_scheduled' };
     }
     throw error;
@@ -619,8 +631,8 @@ export type UpdatePreparedSessionResult =
   | { readonly kind: 'session_not_prepared' };
 
 /**
- * Updates `title`, `scheduledFor` and/or `entryOpen` on a `prepared` session belonging to
- * `campaignId`. Only the active GM may call this.
+ * Updates `title`, `scheduledFor` and/or `entryOpen` on a `prepared` or `paused` session belonging
+ * to `campaignId` (S2 spec 5.1, domain D8). Only the active GM may call this.
  */
 export async function updatePreparedSession(
   db: Executor,
@@ -641,7 +653,7 @@ export async function updatePreparedSession(
     .limit(1);
 
   if (existing === undefined) return { kind: 'not_found' };
-  if (existing.status !== 'prepared') return { kind: 'session_not_prepared' };
+  if (!isEditableSessionStatus(existing.status)) return { kind: 'session_not_prepared' };
 
   const hasChanges =
     patch.title !== undefined || patch.scheduledFor !== undefined || patch.entryOpen !== undefined;
@@ -672,7 +684,7 @@ export async function updatePreparedSession(
       and(
         eq(gameSessions.id, sessionId),
         eq(gameSessions.campaignId, campaignId),
-        eq(gameSessions.status, 'prepared'),
+        inArray(gameSessions.status, EDITABLE_SESSION_STATUSES),
       ),
     )
     .returning(GAME_SESSION_COLUMNS);

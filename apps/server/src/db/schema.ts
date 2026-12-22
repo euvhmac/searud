@@ -1,3 +1,4 @@
+import type { AuthoritativeSessionState, EventAudience } from '@searud/shared';
 import { sql } from 'drizzle-orm';
 import {
   boolean,
@@ -14,7 +15,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-// Tables fixed by the specs (S0 2.6, S1 3). The login table is `sessions`; the game sessions
+// Tables fixed by the specs (S0 2.6, S1 3, S2 3). The login table is `sessions`; the game sessions
 // table is `game_sessions` (S0 DP-24). After changing this file run `pnpm --filter @searud/server
 // run db:generate` and commit the new SQL under `drizzle/`: CI fails if it is out of date.
 // Every migration must work with the previous app revision (expand, migrate, contract; S0 DP-29).
@@ -187,6 +188,10 @@ export const gameSessions = pgTable(
     status: text('status').notNull().default('prepared'),
     scheduledFor: timestamp('scheduled_for', { withTimezone: true }),
     entryOpenedAt: timestamp('entry_opened_at', { withTimezone: true }),
+    startedAt: timestamp('started_at', { withTimezone: true }),
+    pausedAt: timestamp('paused_at', { withTimezone: true }),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+    lastSeq: integer('last_seq').notNull().default(0),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -195,10 +200,67 @@ export const gameSessions = pgTable(
     uniqueIndex('game_sessions_one_prepared_idx')
       .on(t.campaignId)
       .where(sql`${t.status} = 'prepared'`),
+    uniqueIndex('game_sessions_one_open_idx')
+      .on(t.campaignId)
+      .where(sql`${t.status} in ('prepared', 'live', 'paused')`),
+    index('game_sessions_live_idx').on(t.id).where(sql`${t.status} = 'live'`),
     check('game_sessions_number_positive', sql`${t.number} >= 1`),
     check(
       'game_sessions_status_valid',
       sql`${t.status} in ('prepared', 'live', 'paused', 'completed')`,
     ),
+    check('game_sessions_last_seq_non_negative', sql`${t.lastSeq} >= 0`),
+  ],
+);
+
+export const gameSessionEvents = pgTable(
+  'game_session_events',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    type: text('type').notNull(),
+    actorUserId: uuid('actor_user_id').references(() => users.id, { onDelete: 'set null' }),
+    actorDisplayName: text('actor_display_name').notNull(),
+    commandId: uuid('command_id'),
+    audience: jsonb('audience').$type<EventAudience>().notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('game_session_events_session_seq_unique').on(t.sessionId, t.seq),
+    uniqueIndex('game_session_events_command_id_unique')
+      .on(t.sessionId, t.commandId)
+      .where(sql`${t.commandId} is not null`),
+    check('game_session_events_seq_positive', sql`${t.seq} >= 1`),
+  ],
+);
+
+export const gameSessionSnapshots = pgTable(
+  'game_session_snapshots',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => gameSessions.id, { onDelete: 'cascade' }),
+    seq: integer('seq').notNull(),
+    kind: text('kind').notNull(),
+    stateVersion: integer('state_version').notNull().default(1),
+    state: jsonb('state').$type<AuthoritativeSessionState>().notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique('game_session_snapshots_session_seq_unique').on(t.sessionId, t.seq),
+    uniqueIndex('game_session_snapshots_one_opening_idx')
+      .on(t.sessionId)
+      .where(sql`${t.kind} = 'opening'`),
+    check('game_session_snapshots_seq_non_negative', sql`${t.seq} >= 0`),
+    check(
+      'game_session_snapshots_kind_valid',
+      sql`${t.kind} in ('opening', 'checkpoint', 'closing')`,
+    ),
+    check('game_session_snapshots_state_version_positive', sql`${t.stateVersion} >= 1`),
   ],
 );
