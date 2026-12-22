@@ -25,10 +25,10 @@ export const CLOSE_HEARTBEAT_TIMEOUT = 4001;
 /** Close code of a socket refused because its user already has MAX_SOCKETS_PER_USER open. */
 export const CLOSE_TOO_MANY_SOCKETS = 4002;
 /**
- * The biggest message the server accepts. The messages of this channel are a few bytes long, and
- * the library's own limit is 100 MiB, which one client could make the server hold in memory.
+ * The biggest message the server accepts across WebSocket endpoints (16 KiB; S2 DP-02).
+ * The library's own limit is 100 MiB, which one client could make the server hold in memory.
  */
-export const WS_MAX_PAYLOAD_BYTES = 1024;
+export const WS_MAX_PAYLOAD_BYTES = 16_384;
 
 /** What the channel uses of a WebSocket. The `ws` socket fits it; the unit tests use a fake. */
 export interface DiagnosticSocket {
