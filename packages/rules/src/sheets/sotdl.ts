@@ -37,6 +37,9 @@ export const SotdlAttributesSchema = z
 
 export type SotdlAttributes = z.infer<typeof SotdlAttributesSchema>;
 
+/** Upper bound for stored SotDL sheet HP fields (`baseMaxHp` and `currentHp`, S3 spec 5.1). */
+export const MAX_SOTDL_HP = 1000;
+
 const sotdlActorCommonFields = {
   ruleset: z.literal('sotdl').default('sotdl').meta({
     description: 'Ruleset discriminator fixed to "sotdl".',
@@ -50,10 +53,10 @@ const sotdlActorCommonFields = {
   attributes: SotdlAttributesSchema.meta({
     description: 'Base primary attribute scores before equipment and active effect modifiers.',
   }),
-  baseMaxHp: z.number().int().min(1).max(1000).meta({
+  baseMaxHp: z.number().int().min(1).max(MAX_SOTDL_HP).meta({
     description: 'Base maximum HP before passive max_hp modifiers (1-1000).',
   }),
-  currentHp: z.number().int().min(0).max(1000).meta({
+  currentHp: z.number().int().min(0).max(MAX_SOTDL_HP).meta({
     description: 'Current HP countdown value from maxHp down to 0 (S3 DP-06).',
   }),
   baseDefense: z.number().int().min(0).max(40).optional().meta({

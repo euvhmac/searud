@@ -535,6 +535,26 @@ describe('SotdlCreatureSchema and instantiateCreature', () => {
     expect(derived.difficulty).toBe(25);
     expect(derived.perceptionScore).toBe(9); // 7 intellect + 2 bonus
     expect(derived.perceptionMod).toBe(-1);
+
+    // Clamps initial currentHp safely to schema bound (1000) when passive max_hp pushes computed maxHp above 1000
+    const colossusDef = SotdlCreatureSchema.parse({
+      ...ghoulDef,
+      id: 'ash_colossus',
+      name: 'Colosso de Escória',
+      maxHp: 1000,
+      passiveEffects: [
+        {
+          id: 'iron_carapace',
+          name: 'carapaça de ferro',
+          visualIcon: 'iron_carapace',
+          defaultDurationTurns: 10,
+          modifiers: [{ kind: 'modify_stat', stat: 'max_hp', operation: 'add', value: 50 }],
+        },
+      ],
+    });
+    const colossusSheet = instantiateCreature(colossusDef, { id: 'colossus-1' });
+    expect(colossusSheet.currentHp).toBe(1000);
+    expect(computeSotdlDerivedStats(colossusSheet).maxHp).toBe(1050);
   });
 
   it('exports Draft 2020-12 JSON Schemas for all SotDL schemas', () => {

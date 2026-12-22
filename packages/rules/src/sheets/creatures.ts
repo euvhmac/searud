@@ -8,6 +8,7 @@ import {
 import { z } from '../zod';
 import {
   computeSotdlDerivedStats,
+  MAX_SOTDL_HP,
   SotdlAttributesSchema,
   type SotdlCreatureSheet,
   SotdlCreatureSheetSchema,
@@ -138,12 +139,13 @@ export function instantiateCreature(
   });
 
   const computed = computeSotdlDerivedStats(draft, {}, options.settings ?? DEFAULT_SOTDL_SETTINGS);
-  if (computed.maxHp === draft.currentHp) {
+  const initialCurrentHp = Math.min(computed.maxHp, MAX_SOTDL_HP);
+  if (initialCurrentHp === draft.currentHp) {
     return draft;
   }
 
   return SotdlCreatureSheetSchema.parse({
     ...draft,
-    currentHp: computed.maxHp,
+    currentHp: initialCurrentHp,
   });
 }

@@ -10,6 +10,7 @@ import {
 } from './items';
 import {
   computeSotdlDerivedStats,
+  MAX_SOTDL_HP,
   SotdlAttributesSchema,
   type SotdlCharacterSheet,
   SotdlCharacterSheetSchema,
@@ -210,12 +211,13 @@ export function instantiateCharacterFromClass(
   });
 
   const computed = computeSotdlDerivedStats(draft, options.itemCatalog ?? {}, settings);
-  if (computed.maxHp === draft.currentHp) {
+  const initialCurrentHp = Math.min(computed.maxHp, MAX_SOTDL_HP);
+  if (initialCurrentHp === draft.currentHp) {
     return draft;
   }
 
   return SotdlCharacterSheetSchema.parse({
     ...draft,
-    currentHp: computed.maxHp,
+    currentHp: initialCurrentHp,
   });
 }
