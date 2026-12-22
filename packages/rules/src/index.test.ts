@@ -4,9 +4,13 @@ import {
   ActiveEffectInstanceSchema,
   ActorSheetSchema,
   AtomicEffectSchema,
+  advanceTurnEnd,
+  advanceTurnStart,
+  applyEffectInstance,
   buildActorFormulaContext,
   collectReferencedAttributes,
   computeSotdlDerivedStats,
+  createEngineState,
   createSeededRng,
   createSequenceRng,
   DiceFormulaStringSchema,
@@ -25,12 +29,15 @@ import {
   instantiateCreature,
   LogOriginSchema,
   MAX_FORMULA_LENGTH,
+  MAX_TRIGGER_DEPTH,
   PACKAGE_NAME,
   PassiveModifierSchema,
   parseFormula,
   RARITY_IDS,
   RarityIdSchema,
   RuleLogEntrySchema,
+  removeEffectInstances,
+  resolveAction,
   resolveBoonsAndBanes,
   SlugIdSchema,
   SOTDL_ALLOWED_FORMULA_PATHS,
@@ -43,6 +50,7 @@ import {
   TargetSelectorSchema,
   TriggerEventSchema,
   tokenizeFormula,
+  useInventoryItem,
   z,
 } from './index';
 
@@ -260,5 +268,103 @@ describe('@searud/rules', () => {
     ).toBe(12);
     expect(SOTDL_ALLOWED_FORMULA_PATHS).toContain('agility');
     expect(SOTDL_ALLOWED_FORMULA_PATHS).toContain('agility_score');
+  });
+
+  it('re-exports the pure rules engine runtime (state, effects, turn lifecycle, actions, items)', () => {
+    expect(MAX_TRIGGER_DEPTH).toBe(3);
+
+    const tonic = ItemDefinitionSchema.parse({
+      id: 'ash_tonic',
+      name: 'Tônico de Cinza',
+      rarity: 'common',
+      category: 'consumable',
+      equipSlot: null,
+      visualIcon: 'ash_tonic',
+      consumeOnUse: true,
+      grantedActions: [
+        {
+          id: 'drink_tonic',
+          name: 'Beber Tônico',
+          target: { kind: 'self' },
+          resolution: {
+            kind: 'automatic',
+            effects: [{ kind: 'heal', target: { kind: 'self' }, amount: '2' }],
+          },
+        },
+      ],
+    });
+    const baldo = SotdlActorSheetSchema.parse({
+      id: 'baldo',
+      name: 'Baldo',
+      kind: 'character',
+      attributes: { strength: 11, agility: 10, intellect: 10, will: 10 },
+      baseMaxHp: 14,
+      currentHp: 10,
+      baseSpeed: 5,
+      inventory: [{ instanceId: 'inv-tonic', itemId: tonic.id, quantity: 1, equippedSlot: null }],
+    });
+    const bleed = EffectDefinitionSchema.parse({
+      id: 'bleeding',
+      name: 'sangramento',
+      visualIcon: 'bleeding',
+      tags: ['bleed'],
+      defaultDurationTurns: 1,
+      triggers: [
+        {
+          event: 'on_turn_end',
+          effects: [
+            { kind: 'deal_damage', target: { kind: 'self' }, amount: '2', damageType: 'bleed' },
+          ],
+        },
+      ],
+    });
+
+    const initialState = createEngineState({
+      ruleset: 'sotdl',
+      actors: [baldo],
+      itemCatalog: { [tonic.id]: tonic },
+    });
+
+    const afterItem = useInventoryItem(
+      initialState,
+      { actorId: 'baldo', inventoryInstanceId: 'inv-tonic' },
+      createSequenceRng([]),
+    );
+    expect(afterItem.consumed).toBe(true);
+    expect(afterItem.remainingQuantity).toBe(0);
+
+    const afterApply = applyEffectInstance(
+      afterItem.state,
+      { targetId: 'baldo', effect: bleed, origin: { kind: 'gm', label: 'armadilha' } },
+      createSequenceRng([]),
+    );
+    const afterStart = advanceTurnStart(afterApply.state, 'baldo', createSequenceRng([]));
+    const afterEnd = advanceTurnEnd(afterStart.state, 'baldo', createSequenceRng([]));
+    expect(afterEnd.expiredEffects).toHaveLength(1);
+
+    const afterRemove = removeEffectInstances(afterApply.state, {
+      targetId: 'baldo',
+      effectId: 'bleeding',
+      origin: { kind: 'gm', label: 'cura' },
+    });
+    expect(afterRemove.removed).toHaveLength(1);
+
+    const autoResult = resolveAction(
+      afterEnd.state,
+      {
+        actorId: 'baldo',
+        action: ActionDefinitionSchema.parse({
+          id: 'rally',
+          name: 'Fôlego',
+          target: { kind: 'self' },
+          resolution: {
+            kind: 'automatic',
+            effects: [{ kind: 'heal', target: { kind: 'self' }, amount: '1' }],
+          },
+        }),
+      },
+      createSequenceRng([]),
+    );
+    expect(autoResult.outcome.kind).toBe('automatic');
   });
 });
