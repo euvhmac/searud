@@ -207,6 +207,19 @@ function toStringSet(
   return values instanceof Set ? values : new Set<string>(values);
 }
 
+function mergeKnownEffectIds(
+  knownEffectIds: ReadonlySet<string> | undefined,
+  inlineEffectIds: ReadonlySet<string>,
+): ReadonlySet<string> | undefined {
+  if (knownEffectIds === undefined) {
+    return undefined;
+  }
+  if (inlineEffectIds.size === 0) {
+    return knownEffectIds;
+  }
+  return new Set<string>([...knownEffectIds, ...inlineEffectIds]);
+}
+
 function readCustomParams(issue: z.core.$ZodIssue): Readonly<Record<string, unknown>> | undefined {
   if (issue.code !== 'custom') {
     return undefined;
@@ -372,6 +385,15 @@ function mapCustomZodIssue(issue: z.core.$ZodIssue, path: string): DryRunIssue {
       code: 'INVALID_PER_ELAPSED_TURN',
       message: '"perElapsedTurn: true" só é permitido com "operation": "add".',
       suggestion: 'Troque "operation" para "add" ou remova "perElapsedTurn".',
+    };
+  }
+
+  if (issue.message.startsWith('Duplicate armor style id')) {
+    return {
+      path,
+      code: 'DUPLICATE_ID',
+      message: `Identificador de estilo de armadura duplicado: ${issue.message}`,
+      suggestion: 'Atribua um slug snake_case único para cada estilo em "armorStyles".',
     };
   }
 
@@ -1118,7 +1140,10 @@ export function validateAndDryRunEffect(
 
   const semanticIssues: DryRunIssue[] = [
     ...validateFormulaAttributeBindings(formulas, ruleset, freeCustomStats),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   ];
   if (semanticIssues.length > 0) {
     return { ok: false, issues: semanticIssues };
@@ -1172,7 +1197,10 @@ export function validateAndDryRunAction(
 
   const semanticIssues: DryRunIssue[] = [
     ...validateFormulaAttributeBindings(formulas, ruleset, freeCustomStats),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   ];
   if (semanticIssues.length > 0) {
     return { ok: false, issues: semanticIssues };
@@ -1241,7 +1269,10 @@ export function validateAndDryRunItem(
   const semanticIssues: DryRunIssue[] = [
     ...checkDuplicateIds(item.grantedActions, 'grantedActions', `o item "${item.id}"`),
     ...validateFormulaAttributeBindings(formulas, ruleset, freeCustomStats),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   ];
   if (semanticIssues.length > 0) {
     return { ok: false, issues: semanticIssues };
@@ -1381,7 +1412,10 @@ export function validateAndDryRunClass(
       `a classe "${characterClass.id}"`,
     ),
     ...validateFormulaAttributeBindings(formulas, 'sotdl', undefined),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   ];
 
   if (options.itemCatalog !== undefined) {
@@ -1505,7 +1539,10 @@ export function validateAndDryRunCreature(
     ...checkDuplicateIds(creature.actions, 'actions', `a criatura "${creature.id}"`),
     ...checkDuplicateIds(passiveEffects, 'passiveEffects', `a criatura "${creature.id}"`),
     ...validateFormulaAttributeBindings(formulas, 'sotdl', undefined),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   ];
   if (semanticIssues.length > 0) {
     return { ok: false, issues: semanticIssues };
@@ -1542,6 +1579,33 @@ export function validateAndDryRunCreature(
   try {
     const afterStart = advanceTurnStart(state, 'dry_run_actor', passiveRng);
     advanceTurnEnd(afterStart.state, 'dry_run_actor', passiveRng);
+
+    if (
+      passiveEffects.some((passive) =>
+        passive.triggers.some((trigger) => trigger.event === 'on_damaged'),
+      )
+    ) {
+      const pokeAction = ActionDefinitionSchema.parse({
+        id: 'dry_run_poke',
+        name: 'Toque de Teste',
+        target: { kind: 'target' },
+        resolution: {
+          kind: 'automatic',
+          effects: [
+            { kind: 'deal_damage', target: { kind: 'target' }, amount: '1', damageType: 'untyped' },
+          ],
+        },
+      });
+      resolveAction(
+        state,
+        {
+          actorId: 'dry_run_target',
+          action: pokeAction,
+          targetIds: ['dry_run_actor'],
+        },
+        passiveRng,
+      );
+    }
   } catch (error) {
     runtimeIssues.push(mapRuntimeErrorToIssue(error, 'passiveEffects'));
   }
@@ -1643,7 +1707,10 @@ export function validateAndDryRunBattlemap(
 
   semanticIssues.push(
     ...validateFormulaAttributeBindings(formulas, ruleset, freeCustomStats),
-    ...validateRemoveEffectReferences(removeRefs, knownEffectIds),
+    ...validateRemoveEffectReferences(
+      removeRefs,
+      mergeKnownEffectIds(knownEffectIds, inlineEffectIds),
+    ),
   );
 
   if (semanticIssues.length > 0) {

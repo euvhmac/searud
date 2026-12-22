@@ -549,6 +549,78 @@ describe('validateAndDryRun* validators (S3 spec 7)', () => {
     }
   });
 
+  it('merges inline and passive effect IDs into knownEffectIds on standalone validators and catches duplicate armor styles', () => {
+    const selfRemovingCreature = {
+      ...sampleCreature(),
+      passiveEffects: [
+        {
+          id: 'ash_shell',
+          name: 'casca de cinza',
+          visualIcon: 'ash_shell',
+          defaultDurationTurns: 3,
+          triggers: [
+            {
+              event: 'on_damaged' as const,
+              effects: [
+                {
+                  kind: 'remove_effect' as const,
+                  target: { kind: 'self' as const },
+                  effectId: 'ash_shell',
+                  mode: 'oldest' as const,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    expect(validateAndDryRunCreature(selfRemovingCreature, { knownEffectIds: [] }).ok).toBe(true);
+
+    const missingRefCreature = {
+      ...sampleCreature(),
+      passiveEffects: [
+        {
+          id: 'ash_shell',
+          name: 'casca de cinza',
+          visualIcon: 'ash_shell',
+          defaultDurationTurns: 3,
+          triggers: [
+            {
+              event: 'on_damaged' as const,
+              effects: [
+                {
+                  kind: 'remove_effect' as const,
+                  target: { kind: 'self' as const },
+                  effectId: 'nonexistent_effect',
+                  mode: 'oldest' as const,
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const missingRefRes = validateAndDryRunCreature(missingRefCreature, { knownEffectIds: [] });
+    expect(missingRefRes.ok).toBe(false);
+    if (!missingRefRes.ok) {
+      expect(missingRefRes.issues.some((i) => i.code === 'UNKNOWN_EFFECT_REFERENCE')).toBe(true);
+    }
+
+    const dupStyleClass = {
+      ...sampleClass(),
+      armorStyles: [
+        { id: 'same_style', name: 'Estilo A', visualKey: 'knight_a' },
+        { id: 'same_style', name: 'Estilo B', visualKey: 'knight_b' },
+      ],
+    };
+    const dupStyleRes = validateAndDryRunClass(dupStyleClass);
+    expect(dupStyleRes.ok).toBe(false);
+    if (!dupStyleRes.ok) {
+      expect(dupStyleRes.issues.some((i) => i.code === 'DUPLICATE_ID')).toBe(true);
+    }
+  });
+
   it('validates every JSON example embedded in docs/regras/guia-conteudo-ia.md', () => {
     const currentDir = dirname(fileURLToPath(import.meta.url));
     const guidePath = resolve(
