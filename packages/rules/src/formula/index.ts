@@ -15,6 +15,23 @@ export type {
   UnaryOperator,
 } from './ast';
 export { FORMULA_FUNCTION_NAMES } from './ast';
+export type {
+  AttributeReadBreakdown,
+  BoonsBanesResolution,
+  DiceRollBreakdown,
+  FormulaAttributeMap,
+  FormulaAttributeRecord,
+  FormulaAttributeValue,
+  FormulaEvaluationContext,
+  FormulaEvaluationErrorCode,
+  FormulaEvaluationResult,
+} from './evaluator';
+export {
+  collectReferencedAttributes,
+  evaluateFormula,
+  FormulaEvaluationError,
+  resolveBoonsAndBanes,
+} from './evaluator';
 export { tokenizeFormula } from './lexer';
 export type { FormulaParseErrorCode } from './limits';
 export {

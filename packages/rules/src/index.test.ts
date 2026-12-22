@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  collectReferencedAttributes,
   createSeededRng,
   createSequenceRng,
   DiceFormulaStringSchema,
+  evaluateFormula,
+  FormulaEvaluationError,
   FormulaParseError,
   FormulaStringSchema,
   MAX_FORMULA_LENGTH,
@@ -10,6 +13,7 @@ import {
   parseFormula,
   RARITY_IDS,
   RarityIdSchema,
+  resolveBoonsAndBanes,
   SlugIdSchema,
   SOTDL_ATTRIBUTE_IDS,
   SotdlAttributeIdSchema,
@@ -44,5 +48,25 @@ describe('@searud/rules', () => {
     expect(FormulaStringSchema.parse('1d20 + @agility')).toBe('1d20 + @agility');
     expect(DiceFormulaStringSchema.parse('2d6')).toBe('2d6');
     expect(() => parseFormula('1d20 - 1 bane')).toThrow(FormulaParseError);
+  });
+
+  it('re-exports the deterministic formula evaluator, boons/banes resolver and attribute collector', () => {
+    const boons = resolveBoonsAndBanes(3, 1, createSequenceRng([2, 5]));
+    expect(boons.net).toBe(2);
+    expect(boons.delta).toBe(5);
+
+    const evaluated = evaluateFormula(
+      '1d20 + @agility + 1 boon',
+      { attributes: { agility: 2 } },
+      createSequenceRng([12, 4]),
+    );
+    expect(evaluated.total).toBe(18);
+    expect(collectReferencedAttributes('1d20 + @agility + @power boons')).toEqual([
+      'agility',
+      'power',
+    ]);
+    expect(() => evaluateFormula('10 / 0', {}, createSequenceRng([]))).toThrow(
+      FormulaEvaluationError,
+    );
   });
 });
