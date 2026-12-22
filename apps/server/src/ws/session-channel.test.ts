@@ -301,13 +301,22 @@ describe('serveSessionSocket (unit with FakeSessionSocket and fake timers)', () 
 
   async function openFake(
     participant: SessionParticipant,
-    opts: { afterSeq?: number; maxBufferedBytes?: number } = {},
+    opts: {
+      afterSeq?: number;
+      maxBufferedBytes?: number;
+      sessionEligibility?: {
+        readonly status: GameSessionDetail['status'];
+        readonly scheduledFor: string | null;
+        readonly entryOpenedAt: string | null;
+      };
+    } = {},
   ): Promise<FakeSessionSocket> {
     const socket = new FakeSessionSocket();
     const logger = createLogger('info', { write: (line) => void lines.push(line) });
     await serveSessionSocket(socket, {
       sessionId: SESSION_ID,
       viewer: participant,
+      sessionEligibility: opts.sessionEligibility,
       afterSeq: opts.afterSeq ?? 0,
       counter,
       ephemeralTracker,
@@ -517,6 +526,56 @@ describe('serveSessionSocket (unit with FakeSessionSocket and fake timers)', () 
 
     const pausedPlayer = await openFake(ACTIVE_MEMBERS[1] as SessionParticipant);
     expect(pausedPlayer.closedWith).toEqual({ code: CLOSE_ENTRY_CLOSED, reason: 'entry closed' });
+  });
+
+  it('honors null entryOpenedAt from fresh sessionEligibility even if cached room had entry open', async () => {
+    // Hydrate room while entryOpenedAt is non-null in cache.
+    const gmSocket = await openFake(ACTIVE_MEMBERS[0] as SessionParticipant);
+    expect(gmSocket.closedWith).toBeUndefined();
+
+    // Fresh DB context reports entryOpenedAt = null (GM closed entry); player must receive 4004.
+    const playerSocket = await openFake(ACTIVE_MEMBERS[1] as SessionParticipant, {
+      sessionEligibility: {
+        status: 'prepared',
+        scheduledFor: null,
+        entryOpenedAt: null,
+      },
+    });
+    expect(playerSocket.closedWith).toEqual({ code: CLOSE_ENTRY_CLOSED, reason: 'entry closed' });
+    expect(playerSocket.sent).toEqual([]);
+  });
+
+  it('clears cursor and ruler immediately when a member is disconnected via disconnectMember', async () => {
+    const gmSocket = await openFake(ACTIVE_MEMBERS[0] as SessionParticipant);
+    const playerSocket = await openFake(ACTIVE_MEMBERS[1] as SessionParticipant);
+    playerSocket.sayJson({ type: 'ephemeral', payload: { kind: 'cursor.move', x: 25, y: 75 } });
+    vi.advanceTimersByTime(EPHEMERAL_MIN_INTERVAL_MS);
+    playerSocket.sayJson({
+      type: 'ephemeral',
+      payload: { kind: 'ruler.update', startX: 0, startY: 0, endX: 10, endY: 10 },
+    });
+    gmSocket.sent.length = 0;
+
+    expect(roomManager.disconnectMember(CAMPAIGN_ID, PLAYER_1.id)).toBe(1);
+    expect(playerSocket.closedWith?.code).toBe(4003);
+    expect(gmSocket.sent).toContainEqual({
+      type: 'ephemeral',
+      event: {
+        kind: 'cursor.leave',
+        userId: PLAYER_1.id,
+        displayName: PLAYER_1.name,
+        role: 'player',
+      },
+    });
+    expect(gmSocket.sent).toContainEqual({
+      type: 'ephemeral',
+      event: {
+        kind: 'ruler.clear',
+        userId: PLAYER_1.id,
+        displayName: PLAYER_1.name,
+        role: 'player',
+      },
+    });
   });
 
   it('rejects both GM and players with 4005 when session is completed', async () => {

@@ -486,10 +486,11 @@ export async function serveSessionSocket(
     return;
   }
 
+  const eligibilitySource = options.sessionEligibility ?? room.session;
   const eligibilityInput: SessionEntryEligibilityInput = {
     status: room.state.status,
-    scheduledFor: options.sessionEligibility?.scheduledFor ?? room.session.scheduledFor,
-    entryOpenedAt: options.sessionEligibility?.entryOpenedAt ?? room.session.entryOpenedAt,
+    scheduledFor: eligibilitySource.scheduledFor,
+    entryOpenedAt: eligibilitySource.entryOpenedAt,
   };
   if (viewer.role === 'player' && !canEnterSession(eligibilityInput, 'player', now())) {
     log.info({ sessionId, userId: viewer.userId }, 'ws.session_entry_closed');
@@ -510,6 +511,7 @@ export async function serveSessionSocket(
       closing = true;
       clearTimeout(idleTimer);
       idleTimer = undefined;
+      cleanupRoomOnce();
       socket.close(code, reason);
     },
   };

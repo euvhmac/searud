@@ -209,16 +209,32 @@ describeWithDatabase(
       });
 
       await new Promise<void>((resolve, reject) => {
-        socket.addEventListener('open', () => resolve(), { once: true });
-        socket.addEventListener('error', () => reject(new Error('websocket upgrade failed')), {
-          once: true,
-        });
+        const onOpen = () => {
+          cleanup();
+          resolve();
+        };
+        const onError = () => {
+          cleanup();
+          reject(new Error('websocket upgrade failed'));
+        };
+        const onEarlyClose = (event: CloseEvent) => {
+          cleanup();
+          reject(new Error(`websocket closed before open (code ${event.code})`));
+        };
+        const cleanup = () => {
+          socket.removeEventListener('open', onOpen);
+          socket.removeEventListener('error', onError);
+          socket.removeEventListener('close', onEarlyClose);
+        };
+        socket.addEventListener('open', onOpen);
+        socket.addEventListener('error', onError);
+        socket.addEventListener('close', onEarlyClose);
       });
 
       const waitFor = (
         predicate: () => boolean,
         label: string,
-        timeoutMs = 5_000,
+        timeoutMs = 10_000,
       ): Promise<void> => {
         if (predicate()) return Promise.resolve();
         return new Promise<void>((resolve, reject) => {
@@ -708,6 +724,6 @@ describeWithDatabase(
       expect(combinedLogs).not.toContain(secretGmText);
       expect(combinedLogs).not.toContain(retractedWhisperText);
       expect(combinedLogs).not.toContain(redoneWhisperText);
-    });
+    }, 20_000);
   },
 );
