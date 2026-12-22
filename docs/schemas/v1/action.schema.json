@@ -1,0 +1,1123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://searud.vhmac.com/schemas/v1/action.schema.json",
+  "type": "object",
+  "properties": {
+    "id": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "name": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "description": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "tags": {
+      "$ref": "#/$defs/__schema5"
+    },
+    "target": {
+      "$ref": "#/$defs/__schema8"
+    },
+    "resolution": {
+      "$ref": "#/$defs/__schema23"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "target",
+    "resolution"
+  ],
+  "additionalProperties": false,
+  "title": "ActionDefinition",
+  "description": "Reusable declarative action definition combining metadata, target selector, and closed resolution mode.",
+  "$defs": {
+    "__schema0": {
+      "description": "Unique snake_case slug identifying this action (e.g. \"infected_claw\").",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema1": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "SlugId",
+      "description": "Lowercase snake_case identifier starting with an ASCII letter (1-64 characters)."
+    },
+    "__schema2": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Human-readable pt-BR action name displayed in the HUD and log."
+    },
+    "__schema3": {
+      "default": "",
+      "description": "Human-readable pt-BR description of the action.",
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema4": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "__schema5": {
+      "default": [],
+      "description": "Tags matched by roll and bonus-damage modifiers (e.g. [\"melee\", \"fire\"]).",
+      "$ref": "#/$defs/__schema6"
+    },
+    "__schema6": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema7": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9_]{0,63}$",
+      "title": "TagId",
+      "description": "Lowercase snake_case tag used to match modifiers and rule filters (1-64 chars)."
+    },
+    "__schema8": {
+      "description": "Selector describing the valid targets for this action.",
+      "$ref": "#/$defs/__schema22"
+    },
+    "__schema9": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema10"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "title": "SelfTargetSelector",
+      "description": "Selects the acting actor or the bearer of the triggering effect."
+    },
+    "__schema10": {
+      "type": "string",
+      "const": "self",
+      "description": "Targets the actor executing the action or carrying the triggering effect."
+    },
+    "__schema11": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema12"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "title": "PrimaryTargetSelector",
+      "description": "Selects the primary target chosen for the action."
+    },
+    "__schema12": {
+      "type": "string",
+      "const": "target",
+      "description": "Targets the primary actor selected when invoking the action."
+    },
+    "__schema13": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema14"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "title": "AttackerTargetSelector",
+      "description": "Selects the attacking actor inside reactive triggers such as on_damaged."
+    },
+    "__schema14": {
+      "type": "string",
+      "const": "attacker",
+      "description": "Targets the actor that dealt damage in a reactive trigger (e.g. on_damaged)."
+    },
+    "__schema15": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "maxTargets": {
+          "$ref": "#/$defs/__schema17"
+        }
+      },
+      "required": [
+        "kind",
+        "maxTargets"
+      ],
+      "additionalProperties": false,
+      "title": "MultipleTargetSelector",
+      "description": "Selects up to maxTargets explicit target actors."
+    },
+    "__schema16": {
+      "type": "string",
+      "const": "multiple",
+      "description": "Targets up to maxTargets explicitly selected actors."
+    },
+    "__schema17": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Maximum number of distinct targets accepted by the action (1-20)."
+    },
+    "__schema18": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "shape": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "sizeSquares": {
+          "$ref": "#/$defs/__schema21"
+        }
+      },
+      "required": [
+        "kind",
+        "shape",
+        "sizeSquares"
+      ],
+      "additionalProperties": false,
+      "title": "AreaTargetSelector",
+      "description": "Selects actors inside a square or radius area measured in grid cells."
+    },
+    "__schema19": {
+      "type": "string",
+      "const": "area",
+      "description": "Targets actors inside a declarative area over the square grid."
+    },
+    "__schema20": {
+      "type": "string",
+      "enum": [
+        "square",
+        "radius"
+      ],
+      "title": "AreaShape",
+      "description": "Shape of the area on the square grid (square or radius)."
+    },
+    "__schema21": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20,
+      "description": "Size or radius of the area measured in square grid cells (1-20)."
+    },
+    "__schema22": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema9"
+        },
+        {
+          "$ref": "#/$defs/__schema11"
+        },
+        {
+          "$ref": "#/$defs/__schema13"
+        },
+        {
+          "$ref": "#/$defs/__schema15"
+        },
+        {
+          "$ref": "#/$defs/__schema18"
+        }
+      ],
+      "title": "TargetSelector",
+      "description": "Closed selector defining which actor(s) an action or atomic effect applies to (self, target, attacker, multiple, or area)."
+    },
+    "__schema23": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema24"
+        },
+        {
+          "$ref": "#/$defs/__schema102"
+        },
+        {
+          "$ref": "#/$defs/__schema114"
+        }
+      ],
+      "title": "ActionResolution",
+      "description": "Mechanical resolution mode (attack, challenge, or automatic)."
+    },
+    "__schema24": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema25"
+        },
+        "attackAttribute": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "rollFormula": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "boons": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "banes": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "defenseStat": {
+          "$ref": "#/$defs/__schema34"
+        },
+        "onHit": {
+          "$ref": "#/$defs/__schema35"
+        },
+        "onMiss": {
+          "$ref": "#/$defs/__schema100"
+        }
+      },
+      "required": [
+        "kind",
+        "defenseStat",
+        "onHit"
+      ],
+      "additionalProperties": false,
+      "title": "AttackResolution",
+      "description": "Resolves an attack roll against a defender statistic and executes onHit or onMiss atomic effects."
+    },
+    "__schema25": {
+      "type": "string",
+      "const": "attack",
+      "description": "Discriminator for attack actions rolled against a target defense statistic."
+    },
+    "__schema26": {
+      "description": "Primary attribute used for the default \"1d20 + @<attackAttribute>\" attack roll (required if rollFormula is omitted).",
+      "$ref": "#/$defs/__schema27"
+    },
+    "__schema27": {
+      "type": "string",
+      "enum": [
+        "strength",
+        "agility",
+        "intellect",
+        "will"
+      ],
+      "title": "SotdlAttributeId",
+      "description": "Primary attribute identifier in the SotDL ruleset."
+    },
+    "__schema28": {
+      "description": "Custom attack roll formula overriding the default \"1d20 + @<attackAttribute>\" (required if attackAttribute is omitted).",
+      "$ref": "#/$defs/__schema29"
+    },
+    "__schema29": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "title": "FormulaString",
+      "description": "Searud dice and attribute formula (e.g. \"1d20 + @agility + 1 boon\" or \"2d6 + 3\"), validated against the AST grammar and anti-DoS limits."
+    },
+    "__schema30": {
+      "description": "Inherent boons granted by this attack action (0-10).",
+      "$ref": "#/$defs/__schema31"
+    },
+    "__schema31": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "__schema32": {
+      "description": "Inherent banes imposed by this attack action (0-10).",
+      "$ref": "#/$defs/__schema33"
+    },
+    "__schema33": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "__schema34": {
+      "type": "string",
+      "enum": [
+        "defense",
+        "strength_score",
+        "agility_score",
+        "intellect_score",
+        "will_score"
+      ],
+      "title": "DefenseStatId",
+      "description": "Defender statistic that the attack roll total must meet or beat to hit."
+    },
+    "__schema35": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      },
+      "description": "Ordered atomic effects executed when the attack hits (1-10)."
+    },
+    "__schema36": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema37"
+        },
+        {
+          "$ref": "#/$defs/__schema45"
+        },
+        {
+          "$ref": "#/$defs/__schema51"
+        },
+        {
+          "$ref": "#/$defs/__schema94"
+        }
+      ],
+      "title": "AtomicEffect",
+      "description": "Closed union of atomic effects executed by actions and effect triggers (deal_damage, heal, apply_effect, remove_effect)."
+    },
+    "__schema37": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "target": {
+          "$ref": "#/$defs/__schema39"
+        },
+        "amount": {
+          "$ref": "#/$defs/__schema40"
+        },
+        "damageType": {
+          "$ref": "#/$defs/__schema41"
+        },
+        "tags": {
+          "$ref": "#/$defs/__schema43"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "amount",
+        "damageType"
+      ],
+      "additionalProperties": false,
+      "title": "DealDamageEffect",
+      "description": "Evaluates a damage formula, reduces target current HP, and logs with origin."
+    },
+    "__schema38": {
+      "type": "string",
+      "const": "deal_damage",
+      "description": "Discriminator for atomic damage application."
+    },
+    "__schema39": {
+      "description": "Selector identifying who receives the damage.",
+      "$ref": "#/$defs/__schema22"
+    },
+    "__schema40": {
+      "description": "Formula evaluated to determine the damage amount (e.g. \"1d6 + 2\" or \"1d3\").",
+      "$ref": "#/$defs/__schema29"
+    },
+    "__schema41": {
+      "description": "Standardized damage type applied to the target.",
+      "$ref": "#/$defs/__schema42"
+    },
+    "__schema42": {
+      "type": "string",
+      "enum": [
+        "physical",
+        "slashing",
+        "piercing",
+        "bludgeoning",
+        "fire",
+        "cold",
+        "lightning",
+        "acid",
+        "poison",
+        "necrotic",
+        "psychic",
+        "holy",
+        "bleed",
+        "untyped"
+      ],
+      "title": "DamageTypeId",
+      "description": "Standardized snake_case damage type identifier."
+    },
+    "__schema43": {
+      "description": "Optional extra tags matched by bonus_damage passive modifiers.",
+      "$ref": "#/$defs/__schema44"
+    },
+    "__schema44": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema45": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema46"
+        },
+        "target": {
+          "$ref": "#/$defs/__schema47"
+        },
+        "amount": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "tags": {
+          "$ref": "#/$defs/__schema49"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "amount"
+      ],
+      "additionalProperties": false,
+      "title": "HealEffect",
+      "description": "Evaluates a healing formula, restores target HP up to maxHp, and logs with origin."
+    },
+    "__schema46": {
+      "type": "string",
+      "const": "heal",
+      "description": "Discriminator for atomic healing."
+    },
+    "__schema47": {
+      "description": "Selector identifying who receives the healing.",
+      "$ref": "#/$defs/__schema22"
+    },
+    "__schema48": {
+      "description": "Formula evaluated to determine the healing amount (e.g. \"@healing_rate\").",
+      "$ref": "#/$defs/__schema29"
+    },
+    "__schema49": {
+      "description": "Optional tags classifying the healing effect.",
+      "$ref": "#/$defs/__schema50"
+    },
+    "__schema50": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema51": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "target": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "effect": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "durationTurns": {
+          "$ref": "#/$defs/__schema93"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "effect"
+      ],
+      "additionalProperties": false,
+      "title": "ApplyEffectAtomic",
+      "description": "Applies a new independent ActiveEffectInstance with finite duration to the selected target(s)."
+    },
+    "__schema52": {
+      "type": "string",
+      "const": "apply_effect",
+      "description": "Discriminator for applying a new independent active effect instance."
+    },
+    "__schema53": {
+      "description": "Selector identifying who receives the new effect instance.",
+      "$ref": "#/$defs/__schema22"
+    },
+    "__schema54": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "name": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "description": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "visualIcon": {
+          "$ref": "#/$defs/__schema59"
+        },
+        "tags": {
+          "$ref": "#/$defs/__schema60"
+        },
+        "defaultDurationTurns": {
+          "$ref": "#/$defs/__schema62"
+        },
+        "modifiers": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "triggers": {
+          "$ref": "#/$defs/__schema88"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "visualIcon",
+        "defaultDurationTurns"
+      ],
+      "additionalProperties": false,
+      "title": "EffectDefinition",
+      "description": "Reusable declarative effect definition with mandatory finite duration, passive modifiers, and triggers."
+    },
+    "__schema55": {
+      "description": "Unique snake_case slug identifying this effect definition (e.g. \"bleeding\").",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema56": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Human-readable pt-BR name displayed in the HUD and log (e.g. \"sangramento\")."
+    },
+    "__schema57": {
+      "default": "",
+      "description": "Human-readable pt-BR description of what the effect does.",
+      "$ref": "#/$defs/__schema58"
+    },
+    "__schema58": {
+      "type": "string",
+      "maxLength": 400
+    },
+    "__schema59": {
+      "description": "Logical icon key used to render this effect in the HUD (e.g. \"bleeding\").",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema60": {
+      "default": [],
+      "description": "Tags classifying this effect for removal filters and rule interactions (0-12).",
+      "$ref": "#/$defs/__schema61"
+    },
+    "__schema61": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema62": {
+      "description": "Mandatory finite default duration in target turns (1-100); effects cannot be infinite.",
+      "$ref": "#/$defs/__schema63"
+    },
+    "__schema63": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100,
+      "title": "EffectDurationTurns",
+      "description": "Finite effect duration in target turns (1-100); infinite durations are forbidden by design."
+    },
+    "__schema64": {
+      "default": [],
+      "description": "Passive stat, roll, or bonus-damage modifiers active while this effect lasts.",
+      "$ref": "#/$defs/__schema65"
+    },
+    "__schema65": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema66"
+      }
+    },
+    "__schema66": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema67"
+        },
+        {
+          "$ref": "#/$defs/__schema74"
+        },
+        {
+          "$ref": "#/$defs/__schema81"
+        },
+        {
+          "$ref": "#/$defs/__schema83"
+        }
+      ],
+      "title": "PassiveModifier",
+      "description": "Closed union of passive modifiers carried by active effects or equipped items (modify_stat, grant_boon, grant_bane, bonus_damage)."
+    },
+    "__schema67": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema68"
+        },
+        "stat": {
+          "$ref": "#/$defs/__schema69"
+        },
+        "operation": {
+          "$ref": "#/$defs/__schema70"
+        },
+        "value": {
+          "$ref": "#/$defs/__schema71"
+        },
+        "perElapsedTurn": {
+          "$ref": "#/$defs/__schema72"
+        }
+      },
+      "required": [
+        "kind",
+        "stat",
+        "operation",
+        "value"
+      ],
+      "additionalProperties": false,
+      "title": "StatModifier",
+      "description": "Passive modifier that alters a derived actor stat while the effect is active or the item is equipped."
+    },
+    "__schema68": {
+      "type": "string",
+      "const": "modify_stat",
+      "description": "Discriminator for passive actor stat modifiers."
+    },
+    "__schema69": {
+      "type": "string",
+      "enum": [
+        "strength",
+        "agility",
+        "intellect",
+        "will",
+        "perception",
+        "defense",
+        "max_hp",
+        "healing_rate",
+        "speed",
+        "power"
+      ],
+      "title": "ModifiableStatId",
+      "description": "Target actor statistic to modify."
+    },
+    "__schema70": {
+      "type": "string",
+      "enum": [
+        "add",
+        "multiply",
+        "min",
+        "max"
+      ],
+      "title": "StatModifierOperation",
+      "description": "Arithmetic operation applied to the stat."
+    },
+    "__schema71": {
+      "type": "number",
+      "minimum": -1000,
+      "maximum": 1000,
+      "description": "Finite numeric operand for the stat modification (-1000 to 1000)."
+    },
+    "__schema72": {
+      "description": "When true (allowed only with operation \"add\"), scales the modifier by (1 + elapsedTurns) while active.",
+      "$ref": "#/$defs/__schema73"
+    },
+    "__schema73": {
+      "type": "boolean"
+    },
+    "__schema74": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema75"
+        },
+        "count": {
+          "$ref": "#/$defs/__schema76"
+        },
+        "appliesTo": {
+          "$ref": "#/$defs/__schema77"
+        },
+        "filterAttribute": {
+          "$ref": "#/$defs/__schema78"
+        },
+        "filterTags": {
+          "$ref": "#/$defs/__schema79"
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "appliesTo"
+      ],
+      "additionalProperties": false,
+      "title": "GrantBoonModifier",
+      "description": "Passive modifier that adds boons to matching rolls."
+    },
+    "__schema75": {
+      "type": "string",
+      "const": "grant_boon",
+      "description": "Discriminator for passive modifiers that grant boons."
+    },
+    "__schema76": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10,
+      "description": "Number of boons or banes contributed to matching rolls (1-10)."
+    },
+    "__schema77": {
+      "type": "string",
+      "enum": [
+        "attacks",
+        "attribute_rolls",
+        "all_rolls",
+        "defenses_against"
+      ],
+      "title": "RollModifierScope",
+      "description": "Category of rolls affected; defenses_against applies to attackers targeting the bearer."
+    },
+    "__schema78": {
+      "description": "Optional primary attribute filter restricting which rolls receive the modifier.",
+      "$ref": "#/$defs/__schema27"
+    },
+    "__schema79": {
+      "description": "Optional tags that an action must include for this modifier to apply.",
+      "$ref": "#/$defs/__schema80"
+    },
+    "__schema80": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      }
+    },
+    "__schema81": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema82"
+        },
+        "count": {
+          "$ref": "#/$defs/__schema76"
+        },
+        "appliesTo": {
+          "$ref": "#/$defs/__schema77"
+        },
+        "filterAttribute": {
+          "$ref": "#/$defs/__schema78"
+        },
+        "filterTags": {
+          "$ref": "#/$defs/__schema79"
+        }
+      },
+      "required": [
+        "kind",
+        "count",
+        "appliesTo"
+      ],
+      "additionalProperties": false,
+      "title": "GrantBaneModifier",
+      "description": "Passive modifier that imposes banes on matching rolls."
+    },
+    "__schema82": {
+      "type": "string",
+      "const": "grant_bane",
+      "description": "Discriminator for passive modifiers that impose banes."
+    },
+    "__schema83": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema84"
+        },
+        "amount": {
+          "$ref": "#/$defs/__schema85"
+        },
+        "damageType": {
+          "$ref": "#/$defs/__schema86"
+        },
+        "requiredTags": {
+          "$ref": "#/$defs/__schema87"
+        }
+      },
+      "required": [
+        "kind",
+        "amount",
+        "requiredTags"
+      ],
+      "additionalProperties": false,
+      "title": "DamageBonusModifier",
+      "description": "Passive modifier that adds extra damage whenever deal_damage includes all requiredTags."
+    },
+    "__schema84": {
+      "type": "string",
+      "const": "bonus_damage",
+      "description": "Discriminator for passive bonus damage modifiers matched by tags."
+    },
+    "__schema85": {
+      "description": "Formula evaluated to compute the extra damage (e.g. \"1d6\").",
+      "$ref": "#/$defs/__schema29"
+    },
+    "__schema86": {
+      "description": "Optional damage type for the bonus damage (defaults to the base damage type).",
+      "$ref": "#/$defs/__schema42"
+    },
+    "__schema87": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema7"
+      },
+      "description": "Non-empty list of tags that must all be present on the action/effect for the bonus damage to apply."
+    },
+    "__schema88": {
+      "default": [],
+      "description": "Triggered atomic effects fired on lifecycle or reactive events.",
+      "$ref": "#/$defs/__schema89"
+    },
+    "__schema89": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema90"
+      }
+    },
+    "__schema90": {
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/__schema91"
+        },
+        "effects": {
+          "$ref": "#/$defs/__schema92"
+        }
+      },
+      "required": [
+        "event",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "title": "EffectTriggerRule",
+      "description": "Associates a closed trigger event with the atomic effects executed when it fires."
+    },
+    "__schema91": {
+      "type": "string",
+      "enum": [
+        "on_apply",
+        "on_turn_start",
+        "on_turn_end",
+        "on_hit",
+        "on_miss",
+        "on_damaged",
+        "on_expire"
+      ],
+      "title": "TriggerEvent",
+      "description": "Lifecycle or reactive event that fires this rule."
+    },
+    "__schema92": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      },
+      "description": "Ordered atomic effects executed when this trigger fires (1-10)."
+    },
+    "__schema93": {
+      "description": "Optional finite duration override in turns (1-100); defaults to effect.defaultDurationTurns.",
+      "$ref": "#/$defs/__schema63"
+    },
+    "__schema94": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema95"
+        },
+        "target": {
+          "$ref": "#/$defs/__schema96"
+        },
+        "effectId": {
+          "$ref": "#/$defs/__schema97"
+        },
+        "tag": {
+          "$ref": "#/$defs/__schema98"
+        },
+        "mode": {
+          "$ref": "#/$defs/__schema99"
+        }
+      },
+      "required": [
+        "kind",
+        "target",
+        "mode"
+      ],
+      "additionalProperties": false,
+      "title": "RemoveEffectAtomic",
+      "description": "Removes matching active effect instances by effectId and/or tag (oldest or all)."
+    },
+    "__schema95": {
+      "type": "string",
+      "const": "remove_effect",
+      "description": "Discriminator for removing active effect instances."
+    },
+    "__schema96": {
+      "description": "Selector identifying whose active effect instances are removed.",
+      "$ref": "#/$defs/__schema22"
+    },
+    "__schema97": {
+      "description": "Optional effect definition slug to match (at least one of effectId or tag is required).",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema98": {
+      "description": "Optional tag to match active effects (at least one of effectId or tag is required).",
+      "$ref": "#/$defs/__schema7"
+    },
+    "__schema99": {
+      "type": "string",
+      "enum": [
+        "oldest",
+        "all"
+      ],
+      "title": "RemoveEffectMode",
+      "description": "Removal strategy: oldest matching instance or all matching instances."
+    },
+    "__schema100": {
+      "description": "Optional atomic effects executed when the attack misses (0-10).",
+      "$ref": "#/$defs/__schema101"
+    },
+    "__schema101": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      }
+    },
+    "__schema102": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema103"
+        },
+        "attribute": {
+          "$ref": "#/$defs/__schema104"
+        },
+        "targetNumber": {
+          "$ref": "#/$defs/__schema105"
+        },
+        "boons": {
+          "$ref": "#/$defs/__schema107"
+        },
+        "banes": {
+          "$ref": "#/$defs/__schema109"
+        },
+        "onSuccess": {
+          "$ref": "#/$defs/__schema111"
+        },
+        "onFailure": {
+          "$ref": "#/$defs/__schema112"
+        }
+      },
+      "required": [
+        "kind",
+        "attribute",
+        "onSuccess"
+      ],
+      "additionalProperties": false,
+      "title": "ChallengeResolution",
+      "description": "Resolves an attribute challenge against targetNumber (default 10) and executes onSuccess or onFailure."
+    },
+    "__schema103": {
+      "type": "string",
+      "const": "challenge",
+      "description": "Discriminator for unopposed attribute challenge actions."
+    },
+    "__schema104": {
+      "type": "string",
+      "enum": [
+        "strength",
+        "agility",
+        "intellect",
+        "will",
+        "perception"
+      ],
+      "title": "ChallengeAttributeId",
+      "description": "Actor attribute rolled as \"1d20 + @<attribute>\"."
+    },
+    "__schema105": {
+      "default": 10,
+      "description": "Target number the roll must meet or beat to succeed (1-40, default 10).",
+      "$ref": "#/$defs/__schema106"
+    },
+    "__schema106": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40
+    },
+    "__schema107": {
+      "description": "Inherent boons granted by this challenge action (0-10).",
+      "$ref": "#/$defs/__schema108"
+    },
+    "__schema108": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "__schema109": {
+      "description": "Inherent banes imposed by this challenge action (0-10).",
+      "$ref": "#/$defs/__schema110"
+    },
+    "__schema110": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "__schema111": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      },
+      "description": "Ordered atomic effects executed when the challenge succeeds (0-10; may be empty for resist or narrative checks)."
+    },
+    "__schema112": {
+      "description": "Optional atomic effects executed when the challenge fails (0-10).",
+      "$ref": "#/$defs/__schema113"
+    },
+    "__schema113": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      }
+    },
+    "__schema114": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/__schema115"
+        },
+        "effects": {
+          "$ref": "#/$defs/__schema116"
+        }
+      },
+      "required": [
+        "kind",
+        "effects"
+      ],
+      "additionalProperties": false,
+      "title": "AutomaticResolution",
+      "description": "Applies atomic effects directly without rolling to hit or rolling a challenge."
+    },
+    "__schema115": {
+      "type": "string",
+      "const": "automatic",
+      "description": "Discriminator for automatic actions applied without a hit or challenge roll."
+    },
+    "__schema116": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema36"
+      },
+      "description": "Ordered atomic effects applied directly to the selected target(s) (1-10)."
+    }
+  }
+}

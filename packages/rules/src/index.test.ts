@@ -7,7 +7,11 @@ import {
   advanceTurnEnd,
   advanceTurnStart,
   applyEffectInstance,
+  BattlemapDefinitionSchema,
   buildActorFormulaContext,
+  buildContentJsonSchemas,
+  CampaignSeedSchema,
+  CONTENT_JSON_SCHEMA_NAMES,
   collectReferencedAttributes,
   computeSotdlDerivedStats,
   createEngineState,
@@ -16,6 +20,7 @@ import {
   DiceFormulaStringSchema,
   EffectDefinitionSchema,
   EffectTriggerRuleSchema,
+  EncounterTableSchema,
   EquipSlotSchema,
   evaluateFormula,
   FormulaEvaluationError,
@@ -27,6 +32,7 @@ import {
   ItemDefinitionSchema,
   instantiateCharacterFromClass,
   instantiateCreature,
+  LocalityDefinitionSchema,
   LogOriginSchema,
   MAX_FORMULA_LENGTH,
   MAX_TRIGGER_DEPTH,
@@ -39,6 +45,7 @@ import {
   removeEffectInstances,
   resolveAction,
   resolveBoonsAndBanes,
+  rollEncounterTable,
   SlugIdSchema,
   SOTDL_ALLOWED_FORMULA_PATHS,
   SOTDL_ATTRIBUTE_IDS,
@@ -51,6 +58,13 @@ import {
   TriggerEventSchema,
   tokenizeFormula,
   useInventoryItem,
+  validateAndDryRunAction,
+  validateAndDryRunBattlemap,
+  validateAndDryRunCampaignSeed,
+  validateAndDryRunClass,
+  validateAndDryRunCreature,
+  validateAndDryRunEffect,
+  validateAndDryRunItem,
   z,
 } from './index';
 
@@ -366,5 +380,50 @@ describe('@searud/rules', () => {
       createSequenceRng([]),
     );
     expect(autoResult.outcome.kind).toBe('automatic');
+  });
+
+  it('re-exports battlemap/seed schemas, dry-run validators, and Draft 2020-12 JSON Schema builder', () => {
+    const table = EncounterTableSchema.parse({
+      id: 'smoke_table',
+      name: 'Encontros',
+      dice: '1d6',
+      entries: [{ rangeMin: 1, rangeMax: 6, outcome: { kind: 'nothing', narration: 'Calmo.' } }],
+    });
+    expect(rollEncounterTable(table, createSequenceRng([4])).roll.total).toBe(4);
+
+    const locality = LocalityDefinitionSchema.parse({
+      id: 'courtyard',
+      name: 'Pátio',
+      area: { kind: 'rect', x: 0, y: 0, width: 4, height: 4 },
+      encounterTable: table,
+    });
+    const map = BattlemapDefinitionSchema.parse({
+      id: 'smoke_map',
+      name: 'Mapa Teste',
+      imageKey: 'maps/smoke_map',
+      grid: { kind: 'square', columns: 8, rows: 8, cellSizePx: 64 },
+      playerSpawns: [{ x: 0, y: 0 }],
+      localities: [locality],
+    });
+    expect(validateAndDryRunBattlemap(map).ok).toBe(true);
+
+    const seed = CampaignSeedSchema.parse({
+      schemaVersion: 1,
+      id: 'smoke_seed',
+      name: 'Campanha Teste',
+      ruleset: 'free',
+      rulesetSettings: { allowPlayerFreeRolls: true },
+      battlemaps: [map],
+    });
+    expect(validateAndDryRunCampaignSeed(seed).ok).toBe(true);
+    expect(typeof validateAndDryRunEffect).toBe('function');
+    expect(typeof validateAndDryRunAction).toBe('function');
+    expect(typeof validateAndDryRunItem).toBe('function');
+    expect(typeof validateAndDryRunClass).toBe('function');
+    expect(typeof validateAndDryRunCreature).toBe('function');
+
+    const schemas = buildContentJsonSchemas();
+    expect(Object.keys(schemas)).toEqual([...CONTENT_JSON_SCHEMA_NAMES]);
+    expect(schemas.creature.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
   });
 });
