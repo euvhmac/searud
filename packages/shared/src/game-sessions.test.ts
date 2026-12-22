@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  GameSessionDetailSchema,
   GameSessionStatusSchema,
   GameSessionSummarySchema,
   ScheduleSessionRequestSchema,
@@ -7,6 +8,7 @@ import {
 } from './index';
 
 const validSessionId = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
+const validCampaignId = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
 const validIso = '2026-12-20T22:00:00.000Z';
 const validIsoNoMs = '2026-12-20T22:00:00Z';
 const validIsoWithOffset = '2026-12-20T19:00:00-03:00';
@@ -153,5 +155,59 @@ describe('UpdateSessionRequestSchema', () => {
     ['non-string title', { title: 42 }],
   ])('rejects %s', (_label, value) => {
     expect(UpdateSessionRequestSchema.safeParse(value).success).toBe(false);
+  });
+});
+
+describe('GameSessionDetailSchema', () => {
+  const validDetail = {
+    id: validSessionId,
+    campaignId: validCampaignId,
+    number: 1,
+    title: 'A Chegada à Cruzamento',
+    status: 'prepared' as const,
+    scheduledFor: validIso,
+    entryOpenedAt: validIso,
+    startedAt: null,
+    pausedAt: null,
+    completedAt: null,
+    lastSeq: 0,
+  };
+
+  it('keeps GameSessionSummarySchema intact with exactly 6 fields', () => {
+    expect(Object.keys(GameSessionSummarySchema.shape).sort()).toEqual([
+      'entryOpenedAt',
+      'id',
+      'number',
+      'scheduledFor',
+      'status',
+      'title',
+    ]);
+  });
+
+  it('accepts prepared, live, paused and completed session details', () => {
+    expect(GameSessionDetailSchema.safeParse(validDetail).success).toBe(true);
+    expect(
+      GameSessionDetailSchema.safeParse({
+        ...validDetail,
+        status: 'completed',
+        startedAt: validIso,
+        pausedAt: validIsoNoMs,
+        completedAt: validIso,
+        lastSeq: 42,
+      }).success,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['non-uuid campaignId', { ...validDetail, campaignId: 'camp-1' }],
+    ['missing campaignId', { ...validDetail, campaignId: undefined }],
+    ['naive startedAt', { ...validDetail, startedAt: '2026-12-20T22:00:00' }],
+    ['naive pausedAt', { ...validDetail, pausedAt: '2026-12-20T22:00:00' }],
+    ['naive completedAt', { ...validDetail, completedAt: '2026-12-20T22:00:00' }],
+    ['negative lastSeq', { ...validDetail, lastSeq: -1 }],
+    ['non-integer lastSeq', { ...validDetail, lastSeq: 1.5 }],
+    ['missing lastSeq', { ...validDetail, lastSeq: undefined }],
+  ])('rejects %s', (_label, value) => {
+    expect(GameSessionDetailSchema.safeParse(value).success).toBe(false);
   });
 });
