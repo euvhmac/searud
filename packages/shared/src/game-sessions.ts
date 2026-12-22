@@ -18,6 +18,19 @@ export const GameSessionSummarySchema = z.object({
 });
 export type GameSessionSummary = z.infer<typeof GameSessionSummarySchema>;
 
+/**
+ * Full game session metadata including realtime lifecycle timestamps and last persisted `seq`
+ * (S2 spec 2.1). Extends `GameSessionSummarySchema` without altering its 6 S1 fields.
+ */
+export const GameSessionDetailSchema = GameSessionSummarySchema.extend({
+  campaignId: z.uuid(),
+  startedAt: z.iso.datetime().nullable(),
+  pausedAt: z.iso.datetime().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+  lastSeq: z.number().int().min(0),
+});
+export type GameSessionDetail = z.infer<typeof GameSessionDetailSchema>;
+
 /** `POST /api/campaigns/:campaignId/sessions`: schedules the next `prepared` session. */
 export const ScheduleSessionRequestSchema = z.object({
   title: z.string().trim().max(100).default(''),
