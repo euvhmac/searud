@@ -2,6 +2,7 @@ import './zod';
 
 export const PACKAGE_NAME = '@searud/rules' as const;
 
+export * from './engine';
 export type { AttributeReadBreakdown, DiceRollBreakdown } from './formula';
 export * from './formula';
 export * from './ids';
