@@ -471,4 +471,72 @@ describe('engine/resolve-action', () => {
       ),
     ).toThrow(EngineExecutionError);
   });
+
+  it('scopes per-target onHit/onMiss effects to the resolved defender even when atomic effects repeat area/multiple selectors', () => {
+    const emberSphere = ActionDefinitionSchema.parse({
+      id: 'ember_sphere',
+      name: 'Esfera de Brasa',
+      tags: ['fire', 'spell'],
+      target: { kind: 'area', shape: 'radius', sizeSquares: 2 },
+      resolution: {
+        kind: 'attack',
+        attackAttribute: 'intellect',
+        defenseStat: 'agility_score',
+        onHit: [
+          {
+            kind: 'deal_damage',
+            target: { kind: 'area', shape: 'radius', sizeSquares: 2 },
+            amount: '2d6',
+            damageType: 'fire',
+          },
+        ],
+        onMiss: [
+          {
+            kind: 'deal_damage',
+            target: { kind: 'area', shape: 'radius', sizeSquares: 2 },
+            amount: '1d6',
+            damageType: 'fire',
+          },
+        ],
+      },
+    });
+
+    const state = createEngineState({
+      ruleset: 'sotdl',
+      actors: [
+        makeActor({ id: 'mage', name: 'Corvus', intellect: 12 }),
+        makeActor({ id: 'foe-1', name: 'Carniçal 1', agility: 12, currentHp: 20, baseMaxHp: 20 }),
+        makeActor({ id: 'foe-2', name: 'Carniçal 2', agility: 12, currentHp: 20, baseMaxHp: 20 }),
+      ],
+    });
+
+    // foe-1: 1d20 [12] + @intellect (+2) = 14 >= 12 (HIT) -> 2d6 [4, 3] = 7 damage to foe-1 ONLY
+    // foe-2: 1d20 [5] + @intellect (+2) = 7 < 12 (MISS) -> 1d6 [2] = 2 damage to foe-2 ONLY
+    const result = resolveAction(
+      state,
+      { actorId: 'mage', action: emberSphere, targetIds: ['foe-1', 'foe-2'] },
+      createSequenceRng([12, 4, 3, 5, 2]),
+    );
+
+    expect(result.outcome.kind).toBe('attack');
+    if (result.outcome.kind === 'attack') {
+      expect(result.outcome.attacks.map((attack) => [attack.targetId, attack.hit])).toEqual([
+        ['foe-1', true],
+        ['foe-2', false],
+      ]);
+    }
+    const damageLogs = result.logs.filter((entry) => entry.kind === 'damage_applied');
+    expect(damageLogs.map((entry) => [entry.targetId, entry.amount])).toEqual([
+      ['foe-1', 7],
+      ['foe-2', 2],
+    ]);
+    expect(
+      getActor(result.state, 'foe-1')?.ruleset === 'sotdl' &&
+        getActor(result.state, 'foe-1')?.currentHp,
+    ).toBe(13);
+    expect(
+      getActor(result.state, 'foe-2')?.ruleset === 'sotdl' &&
+        getActor(result.state, 'foe-2')?.currentHp,
+    ).toBe(18);
+  });
 });
