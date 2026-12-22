@@ -1,0 +1,1655 @@
+{
+  "schemaVersion": 1,
+  "id": "cinzas_de_valgris",
+  "name": "Cinzas de Valgris",
+  "description": "Vila fronteiriça arruinada após uma vigília profana sob a capela desabada. Quatro sobreviventes entram na praça da forca entre cinzas, carroças partidas e criaturas de carvão que rondam as catacumbas.",
+  "ruleset": "sotdl",
+  "rulesetSettings": {
+    "startingLevel": 0,
+    "useCorruption": true,
+    "useInsanity": true,
+    "startingEquipment": "standard",
+    "diagonalRule": "one_square"
+  },
+  "effects": [
+    {
+      "id": "bleeding",
+      "name": "sangramento",
+      "description": "Ferimento aberto que continua drenando sangue ao fim de cada turno.",
+      "visualIcon": "bleeding",
+      "tags": ["bleed"],
+      "defaultDurationTurns": 2,
+      "modifiers": [],
+      "triggers": [
+        {
+          "event": "on_turn_end",
+          "effects": [
+            {
+              "kind": "deal_damage",
+              "target": { "kind": "self" },
+              "amount": "1d3",
+              "damageType": "bleed",
+              "tags": ["bleed"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frightened",
+      "name": "amedrontado",
+      "description": "Pavor frio que trava os braços e impõe 1 perdição em ataques e testes de atributo.",
+      "visualIcon": "frightened",
+      "tags": ["fear", "mental"],
+      "defaultDurationTurns": 2,
+      "modifiers": [
+        {
+          "kind": "grant_bane",
+          "count": 1,
+          "appliesTo": "all_rolls"
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "id": "aging_curse",
+      "name": "maldição da ferrugem",
+      "description": "Entorpece tendões e ossos: impõe -1 cumulativo em Agilidade por turno e reduz o deslocamento pela metade.",
+      "visualIcon": "aging_curse",
+      "tags": ["curse"],
+      "defaultDurationTurns": 3,
+      "modifiers": [
+        {
+          "kind": "modify_stat",
+          "stat": "agility",
+          "operation": "add",
+          "value": -1,
+          "perElapsedTurn": true
+        },
+        {
+          "kind": "modify_stat",
+          "stat": "speed",
+          "operation": "multiply",
+          "value": 0.5
+        }
+      ],
+      "triggers": []
+    },
+    {
+      "id": "ember_ward",
+      "name": "manto de brasa",
+      "description": "Véu de cinza incandescente que fere com fagulhas quem acerta o portador.",
+      "visualIcon": "ember_ward",
+      "tags": ["fire", "ward", "spell"],
+      "defaultDurationTurns": 3,
+      "modifiers": [],
+      "triggers": [
+        {
+          "event": "on_damaged",
+          "effects": [
+            {
+              "kind": "deal_damage",
+              "target": { "kind": "attacker" },
+              "amount": "1d3",
+              "damageType": "fire",
+              "tags": ["fire"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "staggered",
+      "name": "desequilibrado",
+      "description": "Postura quebrada e guarda aberta: concede 1 dádiva a quem atacar o portador.",
+      "visualIcon": "staggered",
+      "tags": ["physical", "debuff"],
+      "defaultDurationTurns": 1,
+      "modifiers": [
+        {
+          "kind": "grant_boon",
+          "count": 1,
+          "appliesTo": "defenses_against"
+        }
+      ],
+      "triggers": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "shove_off_balance",
+      "name": "Empurrão de Guarda",
+      "description": "Encontrão brusco com o ombro para abrir brecha na postura do adversário.",
+      "tags": ["melee"],
+      "target": { "kind": "target" },
+      "resolution": {
+        "kind": "attack",
+        "attackAttribute": "strength",
+        "defenseStat": "agility_score",
+        "onHit": [
+          {
+            "kind": "apply_effect",
+            "target": { "kind": "target" },
+            "durationTurns": 1,
+            "effect": {
+              "id": "staggered",
+              "name": "desequilibrado",
+              "description": "Postura quebrada e guarda aberta: concede 1 dádiva a quem atacar o portador.",
+              "visualIcon": "staggered",
+              "tags": ["physical", "debuff"],
+              "defaultDurationTurns": 1,
+              "modifiers": [
+                {
+                  "kind": "grant_boon",
+                  "count": 1,
+                  "appliesTo": "defenses_against"
+                }
+              ],
+              "triggers": []
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "iron_resolve",
+      "name": "Fôlego de Trincheira",
+      "description": "Respira fundo entre a fumaça e tenta sacudir o medo que trava os braços.",
+      "tags": ["mental"],
+      "target": { "kind": "self" },
+      "resolution": {
+        "kind": "challenge",
+        "attribute": "will",
+        "targetNumber": 10,
+        "onSuccess": [
+          {
+            "kind": "remove_effect",
+            "target": { "kind": "self" },
+            "effectId": "frightened",
+            "mode": "oldest"
+          },
+          {
+            "kind": "heal",
+            "target": { "kind": "self" },
+            "amount": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "chipped_short_sword",
+      "name": "Espada Curta Lascada",
+      "description": "Lâmina de ferro simples com gume lascado, manchas de ferrugem seca e cabo de madeira enrolado em corda encerada.",
+      "rarity": "common",
+      "category": "weapon",
+      "equipSlot": "main_hand",
+      "visualIcon": "chipped_short_sword",
+      "handPieceKey": "hand_chipped_short_sword",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "short_sword_slash",
+          "name": "Corte Curto",
+          "description": "Golpe rápido de curto alcance com a lâmina lascada.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6",
+                "damageType": "slashing",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "worn_iron_mace",
+      "name": "Maça de Ferro Gasto",
+      "description": "Maça pesada de ferro fosco e cabo de madeira rija, amassada por antigas vigílias de estrada.",
+      "rarity": "common",
+      "category": "weapon",
+      "equipSlot": "main_hand",
+      "visualIcon": "worn_iron_mace",
+      "handPieceKey": "hand_worn_iron_mace",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "iron_mace_blow",
+          "name": "Golpe de Maça",
+          "description": "Pancada direta para quebrar ossos e escudos gastos.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 1",
+                "damageType": "bludgeoning",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "frontier_longsword",
+      "name": "Espada Longa de Fronteira",
+      "description": "Aço comum de forja pesada, guarda reta riscada por choques de batalha e empunhadura de couro seco.",
+      "rarity": "common",
+      "category": "weapon",
+      "equipSlot": "main_hand",
+      "visualIcon": "frontier_longsword",
+      "handPieceKey": "hand_frontier_longsword",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "longsword_cut",
+          "name": "Corte de Espada Longa",
+          "description": "Talho amplo de fronteira buscando fendas na armadura.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 2",
+                "damageType": "slashing",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "ashwood_staff",
+      "name": "Cajado de Freixo Queimado",
+      "description": "Vara comprida de freixo endurecido na brasa, com virola de ferro gasto e nós polidos por anos de marcha.",
+      "rarity": "common",
+      "category": "weapon",
+      "equipSlot": "two_hand",
+      "visualIcon": "ashwood_staff",
+      "handPieceKey": "hand_ashwood_staff",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "staff_strike",
+          "name": "Pancada de Cajado",
+          "description": "Golpe defensivo com a ponta ferrada do cajado.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6",
+                "damageType": "bludgeoning",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "boiled_linen_bandage",
+      "name": "Atadura de Linho Fervido",
+      "description": "Tira grossa de linho fervido com cinza de salgueiro, guardada em pano oleado para estancar sangramentos.",
+      "rarity": "common",
+      "category": "consumable",
+      "equipSlot": null,
+      "visualIcon": "boiled_linen_bandage",
+      "tags": ["healing", "consumable"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "apply_linen_bandage",
+          "name": "Aplicar Atadura",
+          "description": "Enfaixa cortes abertos, estanca o sangramento e recupera um pouco de fôlego.",
+          "tags": ["healing"],
+          "target": { "kind": "self" },
+          "resolution": {
+            "kind": "automatic",
+            "effects": [
+              {
+                "kind": "remove_effect",
+                "target": { "kind": "self" },
+                "effectId": "bleeding",
+                "mode": "all"
+              },
+              {
+                "kind": "heal",
+                "target": { "kind": "self" },
+                "amount": "1d3 + 1",
+                "tags": ["healing"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": true
+    },
+    {
+      "id": "patched_gambeson",
+      "name": "Gibão Remendado",
+      "description": "Gibão acolchoado de lã crua e retalhos de couro costurados com fio grosso sobre os ombros.",
+      "rarity": "common",
+      "category": "armor",
+      "equipSlot": "armor",
+      "visualIcon": "patched_gambeson",
+      "tags": ["armor", "light"],
+      "equippedModifiers": [
+        {
+          "kind": "modify_stat",
+          "stat": "defense",
+          "operation": "add",
+          "value": 1
+        }
+      ],
+      "grantedActions": [],
+      "consumeOnUse": false
+    },
+    {
+      "id": "iron_rimmed_buckler",
+      "name": "Escudo de Tábuas e Ferro",
+      "description": "Escudo redondo de tábuas grossas unidas por aros de ferro rebitado e marcas fundas de machado.",
+      "rarity": "common",
+      "category": "shield",
+      "equipSlot": "off_hand",
+      "visualIcon": "iron_rimmed_buckler",
+      "tags": ["shield"],
+      "equippedModifiers": [
+        {
+          "kind": "modify_stat",
+          "stat": "defense",
+          "operation": "add",
+          "value": 1
+        }
+      ],
+      "grantedActions": [],
+      "consumeOnUse": false
+    },
+    {
+      "id": "ratchet_heavy_crossbow",
+      "name": "Besta Pesada de Catraca",
+      "description": "Arco de aço bem temperado preso a uma coronha de carvalho escuro com catraca de ferro e corda encerada.",
+      "rarity": "uncommon",
+      "category": "weapon",
+      "equipSlot": "two_hand",
+      "visualIcon": "ratchet_heavy_crossbow",
+      "handPieceKey": "hand_ratchet_heavy_crossbow",
+      "tags": ["ranged", "weapon"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "crossbow_bolt",
+          "name": "Disparo de Virote",
+          "description": "Disparo tenso de virote curto capaz de perfurar couro e malha gasta.",
+          "tags": ["ranged", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "agility",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 2",
+                "damageType": "piercing",
+                "tags": ["ranged", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "ashroot_tonic",
+      "name": "Tônico de Raiz-Cinza",
+      "description": "Frasco de vidro soprado liso com rolha selada a cera escura, contendo decocção amarga de raiz-cinza.",
+      "rarity": "uncommon",
+      "category": "consumable",
+      "equipSlot": null,
+      "visualIcon": "ashroot_tonic",
+      "tags": ["healing", "consumable"],
+      "equippedModifiers": [],
+      "grantedActions": [
+        {
+          "id": "drink_ashroot_tonic",
+          "name": "Beber Tônico de Raiz-Cinza",
+          "description": "Aquece o peito e recupera vigor conforme a taxa de cura do portador.",
+          "tags": ["healing"],
+          "target": { "kind": "self" },
+          "resolution": {
+            "kind": "automatic",
+            "effects": [
+              {
+                "kind": "heal",
+                "target": { "kind": "self" },
+                "amount": "@healing_rate + 2",
+                "tags": ["healing"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": true
+    },
+    {
+      "id": "masterwork_flanged_mace",
+      "name": "Maça Flangeada de Mestre Ferreiro",
+      "description": "Cabeça de aço de seis aletas bem temperadas, gravação sutil na virola e pomo maciço de equilíbrio impecável.",
+      "rarity": "rare",
+      "category": "weapon",
+      "equipSlot": "main_hand",
+      "visualIcon": "masterwork_flanged_mace",
+      "handPieceKey": "hand_masterwork_flanged_mace",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [
+        {
+          "kind": "grant_boon",
+          "count": 1,
+          "appliesTo": "attacks",
+          "filterAttribute": "strength",
+          "filterTags": ["melee"]
+        }
+      ],
+      "grantedActions": [
+        {
+          "id": "flanged_mace_smash",
+          "name": "Impacto Flangeado",
+          "description": "Golpe contundente que amassa placas e abre a guarda do alvo.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 2",
+                "damageType": "bludgeoning",
+                "tags": ["melee", "weapon"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 1,
+                "effect": {
+                  "id": "staggered",
+                  "name": "desequilibrado",
+                  "description": "Postura quebrada e guarda aberta: concede 1 dádiva a quem atacar o portador.",
+                  "visualIcon": "staggered",
+                  "tags": ["physical", "debuff"],
+                  "defaultDurationTurns": 1,
+                  "modifiers": [
+                    {
+                      "kind": "grant_boon",
+                      "count": 1,
+                      "appliesTo": "defenses_against"
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "riveted_chainmail",
+      "name": "Cota de Malha Rebitada",
+      "description": "Obra de armeiro de fronteira: anéis de aço fechados por rebites firmes sobre forro grosso de couro curtido.",
+      "rarity": "rare",
+      "category": "armor",
+      "equipSlot": "armor",
+      "visualIcon": "riveted_chainmail",
+      "tags": ["armor", "medium"],
+      "equippedModifiers": [
+        {
+          "kind": "modify_stat",
+          "stat": "defense",
+          "operation": "add",
+          "value": 3
+        },
+        {
+          "kind": "modify_stat",
+          "stat": "max_hp",
+          "operation": "add",
+          "value": 2
+        }
+      ],
+      "grantedActions": [],
+      "consumeOnUse": false
+    },
+    {
+      "id": "vaelen_ancient_blade",
+      "name": "Lâmina Antiga de Vaelen",
+      "description": "Espada de nobre de linhagem extinta, com canal fundo incrustado de prata fosca, inscrição gasta e pedra opaca no pomo.",
+      "rarity": "epic",
+      "category": "weapon",
+      "equipSlot": "main_hand",
+      "visualIcon": "vaelen_ancient_blade",
+      "handPieceKey": "hand_vaelen_ancient_blade",
+      "tags": ["melee", "weapon"],
+      "equippedModifiers": [
+        {
+          "kind": "grant_boon",
+          "count": 1,
+          "appliesTo": "attacks",
+          "filterTags": ["melee"]
+        },
+        {
+          "kind": "bonus_damage",
+          "amount": "1d3",
+          "damageType": "slashing",
+          "requiredTags": ["melee"]
+        }
+      ],
+      "grantedActions": [
+        {
+          "id": "vaelen_execution_cut",
+          "name": "Talho de Vaelen",
+          "description": "Corte preciso cuja lâmina antiga rasga aço gasto e carne morta com a mesma facilidade.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "2d6 + 1",
+                "damageType": "slashing",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "fallen_order_reliquary_staff",
+      "name": "Cajado Relicário da Ordem Caída",
+      "description": "Relíquia de ordem antiga com pano gasto de votos enrolado no cabo e inscrições de oração no ferro que guardam um brilho pálido quase invisível.",
+      "rarity": "legendary",
+      "category": "relic",
+      "equipSlot": "two_hand",
+      "visualIcon": "fallen_order_reliquary_staff",
+      "handPieceKey": "hand_fallen_order_reliquary_staff",
+      "tags": ["relic", "fire", "spell"],
+      "equippedModifiers": [
+        {
+          "kind": "modify_stat",
+          "stat": "power",
+          "operation": "add",
+          "value": 1
+        },
+        {
+          "kind": "bonus_damage",
+          "amount": "1d6",
+          "damageType": "fire",
+          "requiredTags": ["fire", "spell"]
+        }
+      ],
+      "grantedActions": [
+        {
+          "id": "reliquary_cinder_burst",
+          "name": "Estouro do Relicário",
+          "description": "Libera um sopro seco de cinzas e brasas sobre os alvos próximos ao topo do cajado.",
+          "tags": ["fire", "spell"],
+          "target": {
+            "kind": "area",
+            "shape": "radius",
+            "sizeSquares": 2
+          },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "intellect",
+            "defenseStat": "agility_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + @power",
+                "damageType": "fire",
+                "tags": ["fire", "spell"]
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    },
+    {
+      "id": "last_executioner_bone_scythe",
+      "name": "Foice de Osso do Último Carrasco",
+      "description": "Artefato amaldiçoado de lâmina enegrecida e cabo de osso amarelado com manchas de sangue seco que nunca saem; um fiapo de sombra imóvel acompanha o gume.",
+      "rarity": "mythic",
+      "category": "weapon",
+      "equipSlot": "two_hand",
+      "visualIcon": "last_executioner_bone_scythe",
+      "handPieceKey": "hand_last_executioner_bone_scythe",
+      "tags": ["melee", "weapon", "bleed"],
+      "equippedModifiers": [
+        {
+          "kind": "grant_boon",
+          "count": 1,
+          "appliesTo": "attacks",
+          "filterTags": ["melee"]
+        },
+        {
+          "kind": "bonus_damage",
+          "amount": "1d6",
+          "damageType": "necrotic",
+          "requiredTags": ["melee"]
+        }
+      ],
+      "grantedActions": [
+        {
+          "id": "executioner_reap",
+          "name": "Ceifa do Carrasco",
+          "description": "Arco largo da lâmina curva que rasga fundo e deixa o ferimento sangrando.",
+          "tags": ["melee", "weapon", "bleed"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "2d6 + 2",
+                "damageType": "slashing",
+                "tags": ["melee", "weapon", "bleed"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 2,
+                "effect": {
+                  "id": "bleeding",
+                  "name": "sangramento",
+                  "description": "Ferimento aberto que continua drenando sangue ao fim de cada turno.",
+                  "visualIcon": "bleeding",
+                  "tags": ["bleed"],
+                  "defaultDurationTurns": 2,
+                  "modifiers": [],
+                  "triggers": [
+                    {
+                      "event": "on_turn_end",
+                      "effects": [
+                        {
+                          "kind": "deal_damage",
+                          "target": { "kind": "self" },
+                          "amount": "1d3",
+                          "damageType": "bleed",
+                          "tags": ["bleed"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "consumeOnUse": false
+    }
+  ],
+  "classes": [
+    {
+      "id": "ash_oathsworn",
+      "name": "Juramentado das Cinzas",
+      "description": "Linha de frente maciça que segura a brecha com maça e escudo, preso a um juramento antigo contra as criaturas das ruínas.",
+      "visualArchetype": "knight",
+      "armorStyles": [
+        {
+          "id": "vanguard_mail",
+          "name": "Malha de Vanguarda",
+          "visualKey": "knight_vanguard_mail"
+        },
+        {
+          "id": "riveted_plate",
+          "name": "Peitoral Rebitado e Tabardo",
+          "visualKey": "knight_riveted_plate"
+        },
+        {
+          "id": "closed_helm_plate",
+          "name": "Placas Completas e Elmo Fechado",
+          "visualKey": "knight_closed_helm_plate"
+        }
+      ],
+      "startingAttributes": {
+        "strength": 12,
+        "agility": 9,
+        "intellect": 9,
+        "will": 11
+      },
+      "startingHp": 14,
+      "startingSpeed": 5,
+      "startingPower": 0,
+      "startingEquipmentIds": [
+        "worn_iron_mace",
+        "iron_rimmed_buckler",
+        "patched_gambeson",
+        "boiled_linen_bandage"
+      ],
+      "startingActions": [
+        {
+          "id": "shield_bash",
+          "name": "Investida de Escudo",
+          "description": "Avança com o escudo de ferro para abalar o equilíbrio do inimigo.",
+          "tags": ["melee"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "defenseStat": "agility_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d3 + 1",
+                "damageType": "bludgeoning",
+                "tags": ["melee"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 1,
+                "effect": {
+                  "id": "staggered",
+                  "name": "desequilibrado",
+                  "description": "Postura quebrada e guarda aberta: concede 1 dádiva a quem atacar o portador.",
+                  "visualIcon": "staggered",
+                  "tags": ["physical", "debuff"],
+                  "defaultDurationTurns": 1,
+                  "modifiers": [
+                    {
+                      "kind": "grant_boon",
+                      "count": 1,
+                      "appliesTo": "defenses_against"
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "frontier_mercenary",
+      "name": "Mercenário da Fronteira",
+      "description": "Combatente calejado de manto rasgado e aço confiável, acostumado a abrir caminho na força bruta antes de ser cercado.",
+      "visualArchetype": "warrior",
+      "armorStyles": [
+        {
+          "id": "padded_mercenary",
+          "name": "Gibão Acolchoado e Elmo Aberto",
+          "visualKey": "warrior_padded_mercenary"
+        },
+        {
+          "id": "brigandine_cloak",
+          "name": "Brigantina e Capa Rasgada",
+          "visualKey": "warrior_brigandine_cloak"
+        },
+        {
+          "id": "heavy_frontier_steel",
+          "name": "Placas de Fronteira e Ombreiras",
+          "visualKey": "warrior_heavy_frontier_steel"
+        }
+      ],
+      "startingAttributes": {
+        "strength": 12,
+        "agility": 11,
+        "intellect": 9,
+        "will": 10
+      },
+      "startingHp": 13,
+      "startingSpeed": 6,
+      "startingPower": 0,
+      "startingEquipmentIds": ["frontier_longsword", "patched_gambeson", "ashroot_tonic"],
+      "startingActions": [
+        {
+          "id": "impetuous_strike",
+          "name": "Golpe Impetuoso",
+          "description": "Investida decidida com espada longa, sacrificando cautela para garantir o corte.",
+          "tags": ["melee", "weapon"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "boons": 1,
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 2",
+                "damageType": "slashing",
+                "tags": ["melee", "weapon"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "soot_conjuror",
+      "name": "Conjurador da Fuligem",
+      "description": "Sobrevivente encapuzado que dobra brasas e cinzas com gestos ásperos, pagando caro por cada centelha invocada.",
+      "visualArchetype": "mage",
+      "armorStyles": [
+        {
+          "id": "hermit_robe",
+          "name": "Robe de Eremita",
+          "visualKey": "mage_hermit_robe"
+        },
+        {
+          "id": "corded_satchel_robe",
+          "name": "Robe com Bolsas e Cordas",
+          "visualKey": "mage_corded_satchel_robe"
+        },
+        {
+          "id": "fallen_order_vestments",
+          "name": "Vestes Rasgadas de Ordem Caída",
+          "visualKey": "mage_fallen_order_vestments"
+        }
+      ],
+      "startingAttributes": {
+        "strength": 9,
+        "agility": 10,
+        "intellect": 12,
+        "will": 11
+      },
+      "startingHp": 10,
+      "startingSpeed": 5,
+      "startingPower": 1,
+      "startingEquipmentIds": ["ashwood_staff", "boiled_linen_bandage"],
+      "startingActions": [
+        {
+          "id": "ember_sphere",
+          "name": "Esfera de Brasa",
+          "description": "Lança uma esfera pesada de fogo e fuligem que explode entre os alvos da área.",
+          "tags": ["fire", "spell"],
+          "target": {
+            "kind": "area",
+            "shape": "radius",
+            "sizeSquares": 2
+          },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "intellect",
+            "defenseStat": "agility_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + @power",
+                "damageType": "fire",
+                "tags": ["fire", "spell"]
+              }
+            ],
+            "onMiss": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "max(1, floor((1d6 + @power) / 2))",
+                "damageType": "fire",
+                "tags": ["fire", "spell"]
+              }
+            ]
+          }
+        },
+        {
+          "id": "ash_veil",
+          "name": "Véu de Cinza",
+          "description": "Ergue um manto de cinzas quentes em volta do corpo para queimar quem ousar golpeá-lo.",
+          "tags": ["fire", "spell", "ward"],
+          "target": { "kind": "self" },
+          "resolution": {
+            "kind": "automatic",
+            "effects": [
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "self" },
+                "durationTurns": 3,
+                "effect": {
+                  "id": "ember_ward",
+                  "name": "manto de brasa",
+                  "description": "Véu de cinza incandescente que fere com fagulhas quem acerta o portador.",
+                  "visualIcon": "ember_ward",
+                  "tags": ["fire", "ward", "spell"],
+                  "defaultDurationTurns": 3,
+                  "modifiers": [],
+                  "triggers": [
+                    {
+                      "event": "on_damaged",
+                      "effects": [
+                        {
+                          "kind": "deal_damage",
+                          "target": { "kind": "attacker" },
+                          "amount": "1d3",
+                          "damageType": "fire",
+                          "tags": ["fire"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "ruins_watcher",
+      "name": "Vigia das Ruínas",
+      "description": "Batedor curvado sob capuz escuro, paciente atrás de muros caídos até soltar o virote farpado na garganta da presa.",
+      "visualArchetype": "crossbowman",
+      "armorStyles": [
+        {
+          "id": "hooded_leather",
+          "name": "Couro Gasto e Capuz",
+          "visualKey": "crossbowman_hooded_leather"
+        },
+        {
+          "id": "studded_quiver_coat",
+          "name": "Couro Batido com Aljava",
+          "visualKey": "crossbowman_studded_quiver_coat"
+        },
+        {
+          "id": "dark_mantle_plates",
+          "name": "Manto Escuro e Placas Leves",
+          "visualKey": "crossbowman_dark_mantle_plates"
+        }
+      ],
+      "startingAttributes": {
+        "strength": 10,
+        "agility": 12,
+        "intellect": 11,
+        "will": 9
+      },
+      "startingHp": 11,
+      "startingSpeed": 6,
+      "startingPower": 0,
+      "startingEquipmentIds": [
+        "ratchet_heavy_crossbow",
+        "chipped_short_sword",
+        "patched_gambeson",
+        "boiled_linen_bandage"
+      ],
+      "startingActions": [
+        {
+          "id": "barbed_quarrel",
+          "name": "Virote Farpado",
+          "description": "Disparo certeiro com ponta denteada que abre sangramento contínuo no alvo.",
+          "tags": ["ranged", "weapon", "bleed"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "agility",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 1",
+                "damageType": "piercing",
+                "tags": ["ranged", "weapon", "bleed"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 2,
+                "effect": {
+                  "id": "bleeding",
+                  "name": "sangramento",
+                  "description": "Ferimento aberto que continua drenando sangue ao fim de cada turno.",
+                  "visualIcon": "bleeding",
+                  "tags": ["bleed"],
+                  "defaultDurationTurns": 2,
+                  "modifiers": [],
+                  "triggers": [
+                    {
+                      "event": "on_turn_end",
+                      "effects": [
+                        {
+                          "kind": "deal_damage",
+                          "target": { "kind": "self" },
+                          "amount": "1d3",
+                          "damageType": "bleed",
+                          "tags": ["bleed"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "creatures": [
+    {
+      "id": "catacomb_ghoul",
+      "name": "Carniçal das Catacumbas",
+      "description": "Cadáver magro e curvado de pele acinzentada, unhas quebradas sujas de barro e mandíbula manchada que espreita sob as lajes da capela.",
+      "visualModel": "ghoul",
+      "difficulty": 10,
+      "size": 1,
+      "tags": ["undead"],
+      "attributes": {
+        "strength": 11,
+        "agility": 12,
+        "intellect": 6,
+        "will": 9
+      },
+      "maxHp": 14,
+      "defense": 12,
+      "perceptionBonus": 2,
+      "speed": 6,
+      "power": 0,
+      "actions": [
+        {
+          "id": "infected_claw",
+          "name": "Garra Infecta",
+          "description": "Rasgo faminto que abre carne e deixa o ferimento sangrando por dois turnos.",
+          "tags": ["melee", "bleed"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "agility",
+            "boons": 1,
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + 1",
+                "damageType": "slashing",
+                "tags": ["melee", "bleed"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 2,
+                "effect": {
+                  "id": "bleeding",
+                  "name": "sangramento",
+                  "description": "Ferimento aberto que continua drenando sangue ao fim de cada turno.",
+                  "visualIcon": "bleeding",
+                  "tags": ["bleed"],
+                  "defaultDurationTurns": 2,
+                  "modifiers": [],
+                  "triggers": [
+                    {
+                      "event": "on_turn_end",
+                      "effects": [
+                        {
+                          "kind": "deal_damage",
+                          "target": { "kind": "self" },
+                          "amount": "1d3",
+                          "damageType": "bleed",
+                          "tags": ["bleed"]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "slag_imp",
+      "name": "Diabrete de Escória",
+      "description": "Criatura miúda de couro rachado como carvão, olhos em brasa e mandíbula larga que cospe escória quente do alto dos telhados furados.",
+      "visualModel": "slag_imp",
+      "difficulty": 10,
+      "size": 0.5,
+      "tags": ["fiend", "fire"],
+      "attributes": {
+        "strength": 8,
+        "agility": 13,
+        "intellect": 9,
+        "will": 10
+      },
+      "maxHp": 10,
+      "defense": 13,
+      "perceptionBonus": 1,
+      "speed": 6,
+      "power": 1,
+      "actions": [
+        {
+          "id": "ember_spit",
+          "name": "Cuspe de Brasa",
+          "description": "Esguicho de escória incandescente lançado a média distância.",
+          "tags": ["ranged", "fire"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "agility",
+            "defenseStat": "agility_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + @power",
+                "damageType": "fire",
+                "tags": ["ranged", "fire"]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "gallows_husk",
+      "name": "Esfolado da Forca",
+      "description": "Resto ambulante com nó de corda podre no pescoço e farrapos manchados que espalha pavor e ferrugem viva pelos becos da praça.",
+      "visualModel": "gallows_husk",
+      "difficulty": 25,
+      "size": 1,
+      "tags": ["undead", "fear"],
+      "attributes": {
+        "strength": 11,
+        "agility": 10,
+        "intellect": 8,
+        "will": 13
+      },
+      "maxHp": 20,
+      "defense": 12,
+      "perceptionBonus": 1,
+      "speed": 5,
+      "power": 1,
+      "actions": [
+        {
+          "id": "noose_gaze",
+          "name": "Olhar da Forca",
+          "description": "Encara o alvo com órbitas vazias e um estalo seco no pescoço, semeando pavor gelado.",
+          "tags": ["fear", "mental"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "will",
+            "defenseStat": "will_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6",
+                "damageType": "psychic",
+                "tags": ["fear", "mental"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 2,
+                "effect": {
+                  "id": "frightened",
+                  "name": "amedrontado",
+                  "description": "Pavor frio que trava os braços e impõe 1 perdição em ataques e testes de atributo.",
+                  "visualIcon": "frightened",
+                  "tags": ["fear", "mental"],
+                  "defaultDurationTurns": 2,
+                  "modifiers": [
+                    {
+                      "kind": "grant_bane",
+                      "count": 1,
+                      "appliesTo": "all_rolls"
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "rusted_touch",
+          "name": "Toque de Ferrugem",
+          "description": "Dedos frios de osso e cinza que travam as juntas do alvo e desaceleram seu passo.",
+          "tags": ["melee", "curse"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "agility",
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d3 + 1",
+                "damageType": "necrotic",
+                "tags": ["melee", "curse"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 3,
+                "effect": {
+                  "id": "aging_curse",
+                  "name": "maldição da ferrugem",
+                  "description": "Entorpece tendões e ossos: impõe -1 cumulativo em Agilidade por turno e reduz o deslocamento pela metade.",
+                  "visualIcon": "aging_curse",
+                  "tags": ["curse"],
+                  "defaultDurationTurns": 3,
+                  "modifiers": [
+                    {
+                      "kind": "modify_stat",
+                      "stat": "agility",
+                      "operation": "add",
+                      "value": -1,
+                      "perElapsedTurn": true
+                    },
+                    {
+                      "kind": "modify_stat",
+                      "stat": "speed",
+                      "operation": "multiply",
+                      "value": 0.5
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "charcoal_horned_brute",
+      "name": "Bruto de Carvão e Chifre",
+      "description": "Demônio corcunda maior que um homem, de braços longos até os joelhos, chifres curvos, espinhos nas costas e pele de carvão rachada com fendas em brasa.",
+      "visualModel": "horned_fiend",
+      "difficulty": 50,
+      "size": 2,
+      "tags": ["fiend", "fire"],
+      "attributes": {
+        "strength": 14,
+        "agility": 10,
+        "intellect": 8,
+        "will": 12
+      },
+      "maxHp": 38,
+      "defense": 14,
+      "perceptionBonus": 1,
+      "speed": 6,
+      "power": 2,
+      "actions": [
+        {
+          "id": "horned_rend",
+          "name": "Dilacerar com Garras",
+          "description": "Golpe brutal das mãos enormes com garras que arremessa o oponente fora de eixo.",
+          "tags": ["melee", "bleed"],
+          "target": { "kind": "target" },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "strength",
+            "boons": 1,
+            "defenseStat": "defense",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "2d6 + 2",
+                "damageType": "slashing",
+                "tags": ["melee", "bleed"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 1,
+                "effect": {
+                  "id": "staggered",
+                  "name": "desequilibrado",
+                  "description": "Postura quebrada e guarda aberta: concede 1 dádiva a quem atacar o portador.",
+                  "visualIcon": "staggered",
+                  "tags": ["physical", "debuff"],
+                  "defaultDurationTurns": 1,
+                  "modifiers": [
+                    {
+                      "kind": "grant_boon",
+                      "count": 1,
+                      "appliesTo": "defenses_against"
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "cinder_bellow",
+          "name": "Urro de Fornalha",
+          "description": "Rugido de brasa e fumaça que queima e apavora quem luta perto da criatura.",
+          "tags": ["fire", "fear"],
+          "target": {
+            "kind": "area",
+            "shape": "radius",
+            "sizeSquares": 2
+          },
+          "resolution": {
+            "kind": "attack",
+            "attackAttribute": "will",
+            "defenseStat": "will_score",
+            "onHit": [
+              {
+                "kind": "deal_damage",
+                "target": { "kind": "target" },
+                "amount": "1d6 + @power",
+                "damageType": "fire",
+                "tags": ["fire"]
+              },
+              {
+                "kind": "apply_effect",
+                "target": { "kind": "target" },
+                "durationTurns": 2,
+                "effect": {
+                  "id": "frightened",
+                  "name": "amedrontado",
+                  "description": "Pavor frio que trava os braços e impõe 1 perdição em ataques e testes de atributo.",
+                  "visualIcon": "frightened",
+                  "tags": ["fear", "mental"],
+                  "defaultDurationTurns": 2,
+                  "modifiers": [
+                    {
+                      "kind": "grant_bane",
+                      "count": 1,
+                      "appliesTo": "all_rolls"
+                    }
+                  ],
+                  "triggers": []
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "passiveEffects": [
+        {
+          "id": "furnace_hide",
+          "name": "pele de fornalha",
+          "description": "Quando ferido, as rachaduras de carvão espirram brasas contra o atacante.",
+          "visualIcon": "ember_ward",
+          "tags": ["fire", "aura"],
+          "defaultDurationTurns": 100,
+          "modifiers": [],
+          "triggers": [
+            {
+              "event": "on_damaged",
+              "effects": [
+                {
+                  "kind": "deal_damage",
+                  "target": { "kind": "attacker" },
+                  "amount": "1d3",
+                  "damageType": "fire",
+                  "tags": ["fire"]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "battlemaps": [
+    {
+      "id": "valgris_chapel_ruins",
+      "name": "Vila de Valgris — Ruínas da Capela",
+      "description": "Planta vista de cima do setor oeste da vila: nave desabada da capela ao norte, praça da forca com carroça tombada ao sul e porta de ferro das catacumbas a leste.",
+      "imageKey": "maps/valgris_chapel_ruins",
+      "grid": {
+        "kind": "square",
+        "columns": 24,
+        "rows": 14,
+        "cellSizePx": 100
+      },
+      "playerSpawns": [
+        { "x": 2, "y": 6 },
+        { "x": 2, "y": 7 },
+        { "x": 3, "y": 6 },
+        { "x": 3, "y": 7 }
+      ],
+      "interactions": [
+        {
+          "id": "catacomb_iron_door",
+          "name": "Porta de Ferro das Catacumbas",
+          "x": 19,
+          "y": 5,
+          "kind": "door",
+          "challengeAction": {
+            "id": "pick_catacomb_lock",
+            "name": "Arrombar Fechadura Enferrujada",
+            "description": "Força o trinco corroído da porta de ferro sem disparar a mola quebrada.",
+            "tags": ["exploration"],
+            "target": { "kind": "self" },
+            "resolution": {
+              "kind": "challenge",
+              "attribute": "agility",
+              "targetNumber": 10,
+              "onSuccess": [],
+              "onFailure": [
+                {
+                  "kind": "deal_damage",
+                  "target": { "kind": "self" },
+                  "amount": "1d3",
+                  "damageType": "piercing",
+                  "tags": ["trap"]
+                }
+              ]
+            }
+          },
+          "notes": "Fechadura pesada de ferro corroído que protege a escada de pedra para as catacumbas sob a capela. Sucesso em Agilidade (alvo 10) destranca sem barulho."
+        },
+        {
+          "id": "overturned_supply_cart",
+          "name": "Carroça Tombada",
+          "x": 9,
+          "y": 10,
+          "kind": "object",
+          "notes": "Carroça de madeira partida com barris rachados e sacos rasgados; serve de cobertura baixa e esconde suprimentos secos."
+        }
+      ],
+      "localities": [
+        {
+          "id": "collapsed_chapel",
+          "name": "Capela Desabada",
+          "description": "Nave de blocos de pedra com telhado furado, caibros partidos, altar rachado e cheiro forte de fuligem e barro molhado.",
+          "area": {
+            "kind": "rect",
+            "x": 11,
+            "y": 1,
+            "width": 11,
+            "height": 6
+          },
+          "encounterTable": {
+            "id": "collapsed_chapel_encounters",
+            "name": "Encontros na Capela Desabada",
+            "dice": "1d6",
+            "entries": [
+              {
+                "rangeMin": 1,
+                "rangeMax": 2,
+                "outcome": {
+                  "kind": "creatures",
+                  "creatureId": "catacomb_ghoul",
+                  "countFormula": "1d3"
+                }
+              },
+              {
+                "rangeMin": 3,
+                "rangeMax": 3,
+                "outcome": {
+                  "kind": "hazard",
+                  "action": {
+                    "id": "falling_slate_beam",
+                    "name": "Caibro de Ardósia Solto",
+                    "description": "Telhas quebradas e um caibro podre cedem do telhado furado da capela.",
+                    "tags": ["hazard"],
+                    "target": { "kind": "self" },
+                    "resolution": {
+                      "kind": "challenge",
+                      "attribute": "agility",
+                      "targetNumber": 10,
+                      "onSuccess": [],
+                      "onFailure": [
+                        {
+                          "kind": "deal_damage",
+                          "target": { "kind": "self" },
+                          "amount": "1d6",
+                          "damageType": "bludgeoning",
+                          "tags": ["hazard"]
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "rangeMin": 4,
+                "rangeMax": 4,
+                "outcome": {
+                  "kind": "creatures",
+                  "creatureId": "slag_imp",
+                  "countFormula": "2"
+                }
+              },
+              {
+                "rangeMin": 5,
+                "rangeMax": 5,
+                "outcome": {
+                  "kind": "ambient",
+                  "narration": "O vento uiva pelos arcos quebrados e derruba pó de reboco seco sobre as lajes rachadas."
+                }
+              },
+              {
+                "rangeMin": 6,
+                "rangeMax": 6,
+                "outcome": {
+                  "kind": "nothing",
+                  "narration": "A nave arruinada permanece em silêncio pesado; apenas cinza fria se move junto ao altar."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "gallows_square",
+          "name": "Praça da Forca",
+          "description": "Largo de barro batido e poças escuras com a plataforma da forca ao centro, carroça tombada e corpos cobertos por panos manchados.",
+          "area": {
+            "kind": "rect",
+            "x": 4,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          },
+          "encounterTable": {
+            "id": "gallows_square_encounters",
+            "name": "Encontros na Praça da Forca",
+            "dice": "1d6",
+            "entries": [
+              {
+                "rangeMin": 1,
+                "rangeMax": 1,
+                "outcome": {
+                  "kind": "creatures",
+                  "creatureId": "charcoal_horned_brute",
+                  "countFormula": "1"
+                }
+              },
+              {
+                "rangeMin": 2,
+                "rangeMax": 3,
+                "outcome": {
+                  "kind": "creatures",
+                  "creatureId": "gallows_husk",
+                  "countFormula": "1d2"
+                }
+              },
+              {
+                "rangeMin": 4,
+                "rangeMax": 4,
+                "outcome": {
+                  "kind": "npc",
+                  "npcName": "Bram, o Coveiro de Valgris",
+                  "attitude": "wary",
+                  "notes": "Escondido sob a carroça tombada com uma lanterna apagada; conhece uma passagem lateral para a capela se o grupo provar que não serve às criaturas."
+                }
+              },
+              {
+                "rangeMin": 5,
+                "rangeMax": 5,
+                "outcome": {
+                  "kind": "ambient",
+                  "narration": "A corda seca da forca range devagar sob a brisa fria enquanto um corvo salta entre os panos manchados."
+                }
+              },
+              {
+                "rangeMin": 6,
+                "rangeMax": 6,
+                "outcome": {
+                  "kind": "nothing",
+                  "narration": "A praça de barro batido e poças escuras segue deserta por enquanto."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

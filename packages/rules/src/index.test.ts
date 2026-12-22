@@ -17,6 +17,7 @@ import {
   createEngineState,
   createSeededRng,
   createSequenceRng,
+  DEMO_CAMPAIGN_ID,
   DiceFormulaStringSchema,
   EffectDefinitionSchema,
   EffectTriggerRuleSchema,
@@ -34,6 +35,7 @@ import {
   instantiateCreature,
   LocalityDefinitionSchema,
   LogOriginSchema,
+  loadDemoCampaignSeed,
   MAX_FORMULA_LENGTH,
   MAX_TRIGGER_DEPTH,
   PACKAGE_NAME,
@@ -425,5 +427,12 @@ describe('@searud/rules', () => {
     const schemas = buildContentJsonSchemas();
     expect(Object.keys(schemas)).toEqual([...CONTENT_JSON_SCHEMA_NAMES]);
     expect(schemas.creature.$schema).toBe('https://json-schema.org/draft/2020-12/schema');
+  });
+
+  it('re-exports the validated demo campaign seed loader', () => {
+    const demoSeed = loadDemoCampaignSeed();
+    expect(demoSeed.id).toBe(DEMO_CAMPAIGN_ID);
+    expect(demoSeed.ruleset).toBe('sotdl');
+    expect(validateAndDryRunCampaignSeed(demoSeed).ok).toBe(true);
   });
 });
