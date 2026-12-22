@@ -3,7 +3,7 @@ import { createLocalJWKSet, type JWTVerifyGetKey } from 'jose';
 import { buildApp } from '../app';
 import { type Env, loadServerConfig, type ServerConfig } from '../config';
 import { createDatabase, type Database } from '../db/client';
-import type { LiveSessionProvider } from '../internal/live-sessions';
+import { type LiveSessionProvider, noLiveSessions } from '../internal/live-sessions';
 import { createLogger } from '../logger';
 import { closedPort } from './db';
 import { FakeOidc, TestClock } from './fakes';
@@ -64,7 +64,10 @@ export interface TestAppOptions {
   readonly database?: Database;
   /** Google's signing keys (see `test/google.ts`). Without it Google publishes no keys at all. */
   readonly jwks?: JWTVerifyGetKey;
-  /** Which game sessions are live. Without it, none (the S0's provider). */
+  /**
+   * Which game sessions are live. Without it: uses `noLiveSessions` when no `database` is passed
+   * (preserving DB-free unit tests), or the real Postgres provider when `database` is provided.
+   */
   readonly liveSessions?: LiveSessionProvider;
 }
 
@@ -98,7 +101,8 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       logger,
       oidc,
       jwks: options.jwks ?? NO_GOOGLE_KEYS,
-      liveSessions: options.liveSessions,
+      liveSessions:
+        options.liveSessions ?? (options.database === undefined ? noLiveSessions : undefined),
       now: clock.now,
     });
   } catch (error) {

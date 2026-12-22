@@ -734,5 +734,166 @@ describeWithDatabase('/api/campaigns with a real database', () => {
       expect(closeRes.statusCode).toBe(200);
       expect(GameSessionSummarySchema.parse(closeRes.json()).entryOpenedAt).toBeNull();
     });
+
+    it('exposes live and paused sessions in nextSession, allows editing paused sessions, and blocks scheduling until completed (S2 DP-11)', async () => {
+      const gm = await logInAs({ subject: 'sub-gm', email: 'gm@example.com', name: 'Mestre' });
+      const campaign = await createCampaignViaApi(gm, {
+        name: 'Mesa Contínua',
+        ruleset: 'sotdl',
+        rulesetSettings: DEFAULT_SOTDL_SETTINGS,
+      });
+
+      const createdRes = await request(testApp.app, {
+        method: 'POST',
+        url: `/api/campaigns/${campaign.id}/sessions`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: { title: 'A Noite Longa', scheduledFor: '2026-12-22T20:00:00.000Z' },
+      });
+      expect(createdRes.statusCode).toBe(201);
+      const session = GameSessionSummarySchema.parse(createdRes.json());
+
+      // Move session to `live`.
+      await orm()
+        .update(gameSessions)
+        .set({ status: 'live', startedAt: testApp.clock.now() })
+        .where(eq(gameSessions.id, session.id));
+
+      // `live` session appears in both list and detail `nextSession`.
+      const listLive = CampaignListResponseSchema.parse(
+        (
+          await request(testApp.app, { url: '/api/campaigns', headers: { cookie: gm.cookie } })
+        ).json(),
+      );
+      expect(listLive.campaigns[0]?.nextSession).toMatchObject({
+        id: session.id,
+        status: 'live',
+      });
+
+      const detailLive = CampaignDetailSchema.parse(
+        (
+          await request(testApp.app, {
+            url: `/api/campaigns/${campaign.id}`,
+            headers: { cookie: gm.cookie },
+          })
+        ).json(),
+      );
+      expect(detailLive.nextSession).toMatchObject({ id: session.id, status: 'live' });
+      expect(detailLive.completedSessions).toEqual([]);
+
+      // Scheduling another session while `live` -> 409 session_already_scheduled.
+      const scheduleWhileLive = await request(testApp.app, {
+        method: 'POST',
+        url: `/api/campaigns/${campaign.id}/sessions`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: { title: 'Próxima', scheduledFor: '2026-12-29T20:00:00.000Z' },
+      });
+      expect(scheduleWhileLive.statusCode).toBe(409);
+      expect(ApiErrorSchema.parse(scheduleWhileLive.json()).error).toBe(
+        'session_already_scheduled',
+      );
+
+      // Editing a `live` session -> 409 session_not_prepared.
+      const patchWhileLive = await request(testApp.app, {
+        method: 'PATCH',
+        url: `/api/campaigns/${campaign.id}/sessions/${session.id}`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: { title: 'Editada ao vivo' },
+      });
+      expect(patchWhileLive.statusCode).toBe(409);
+      expect(ApiErrorSchema.parse(patchWhileLive.json()).error).toBe('session_not_prepared');
+
+      // Move session to `paused`.
+      testApp.clock.advance(30 * MINUTE_MS);
+      await orm()
+        .update(gameSessions)
+        .set({ status: 'paused', pausedAt: testApp.clock.now() })
+        .where(eq(gameSessions.id, session.id));
+
+      // `paused` session appears in list and detail `nextSession`.
+      const listPaused = CampaignListResponseSchema.parse(
+        (
+          await request(testApp.app, { url: '/api/campaigns', headers: { cookie: gm.cookie } })
+        ).json(),
+      );
+      expect(listPaused.campaigns[0]?.nextSession).toMatchObject({
+        id: session.id,
+        status: 'paused',
+      });
+
+      const detailPaused = CampaignDetailSchema.parse(
+        (
+          await request(testApp.app, {
+            url: `/api/campaigns/${campaign.id}`,
+            headers: { cookie: gm.cookie },
+          })
+        ).json(),
+      );
+      expect(detailPaused.nextSession).toMatchObject({ id: session.id, status: 'paused' });
+
+      // Scheduling another session while `paused` -> 409 session_already_scheduled.
+      const scheduleWhilePaused = await request(testApp.app, {
+        method: 'POST',
+        url: `/api/campaigns/${campaign.id}/sessions`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: { title: 'Próxima', scheduledFor: '2026-12-29T20:00:00.000Z' },
+      });
+      expect(scheduleWhilePaused.statusCode).toBe(409);
+      expect(ApiErrorSchema.parse(scheduleWhilePaused.json()).error).toBe(
+        'session_already_scheduled',
+      );
+
+      // Editing a `paused` session is allowed (domain D8: resume on another date).
+      testApp.clock.advance(5 * MINUTE_MS);
+      const reopenedAt = testApp.clock.now().toISOString();
+      const patchPaused = await request(testApp.app, {
+        method: 'PATCH',
+        url: `/api/campaigns/${campaign.id}/sessions/${session.id}`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: {
+          title: 'A Noite Longa (Parte II)',
+          scheduledFor: '2026-12-29T20:00:00.000Z',
+          entryOpen: true,
+        },
+      });
+      expect(patchPaused.statusCode).toBe(200);
+      expect(GameSessionSummarySchema.parse(patchPaused.json())).toEqual({
+        id: session.id,
+        number: 1,
+        title: 'A Noite Longa (Parte II)',
+        status: 'paused',
+        scheduledFor: '2026-12-29T20:00:00.000Z',
+        entryOpenedAt: reopenedAt,
+      });
+
+      // Completing session 1 moves it to `completedSessions` and unlocks scheduling session 2.
+      await orm()
+        .update(gameSessions)
+        .set({ status: 'completed', completedAt: testApp.clock.now() })
+        .where(eq(gameSessions.id, session.id));
+
+      const detailCompleted = CampaignDetailSchema.parse(
+        (
+          await request(testApp.app, {
+            url: `/api/campaigns/${campaign.id}`,
+            headers: { cookie: gm.cookie },
+          })
+        ).json(),
+      );
+      expect(detailCompleted.nextSession).toBeNull();
+      expect(detailCompleted.completedSessions.map((s) => s.id)).toEqual([session.id]);
+
+      const nextRes = await request(testApp.app, {
+        method: 'POST',
+        url: `/api/campaigns/${campaign.id}/sessions`,
+        headers: { ...OWN_ORIGIN, cookie: gm.cookie },
+        payload: { title: 'Capítulo 2', scheduledFor: '2027-01-05T20:00:00.000Z' },
+      });
+      expect(nextRes.statusCode).toBe(201);
+      expect(GameSessionSummarySchema.parse(nextRes.json())).toMatchObject({
+        number: 2,
+        title: 'Capítulo 2',
+        status: 'prepared',
+      });
+    });
   });
 });

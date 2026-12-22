@@ -620,4 +620,187 @@ describe('POST /api/campaigns/:campaignId/sessions and PATCH .../sessions/:sessi
       preparedApp.clock.now().toISOString(),
     );
   });
+
+  it('maps Postgres 23505 on game_sessions_one_open_idx to 409 session_already_scheduled', async () => {
+    const { app } = await startApp(
+      withAuth(({ sql }) => {
+        if (sql.includes('from "campaign_members" inner join "campaigns"'))
+          return [['gm', 'sotdl']];
+        if (sql.includes('for update')) return [[CAMPAIGN_ID]];
+        if (sql.includes('from "game_sessions"')) return [[1, 0]];
+        if (sql.startsWith('insert into "game_sessions"')) {
+          const pgError = Object.assign(new Error('duplicate key value'), {
+            code: '23505',
+            constraint: 'game_sessions_one_open_idx',
+          });
+          throw Object.assign(new Error('Failed query'), { cause: pgError });
+        }
+        return [];
+      }),
+    );
+
+    const response = await request(app.app, {
+      method: 'POST',
+      url: `/api/campaigns/${CAMPAIGN_ID}/sessions`,
+      headers: { ...OWN_ORIGIN, cookie: SESSION_COOKIE },
+      payload: { title: 'Sessão 2', scheduledFor: '2026-12-20T22:00:00.000Z' },
+    });
+
+    expect(response.statusCode).toBe(409);
+    expect(ApiErrorSchema.parse(response.json()).error).toBe('session_already_scheduled');
+  });
+
+  it('allows editing a paused session and rejects editing a live session with 409 session_not_prepared', async () => {
+    const { app: liveApp } = await startApp(
+      withAuth(({ sql }) => {
+        if (sql.includes('from "campaign_members" inner join "campaigns"'))
+          return [['gm', 'sotdl']];
+        if (sql.includes('from "game_sessions"')) {
+          return [[SESSION_ID, 1, 'Ao vivo', 'live', '2026-12-20T20:00:00.000Z', null]];
+        }
+        return [];
+      }),
+    );
+
+    const liveRes = await request(liveApp.app, {
+      method: 'PATCH',
+      url: `/api/campaigns/${CAMPAIGN_ID}/sessions/${SESSION_ID}`,
+      headers: { ...OWN_ORIGIN, cookie: SESSION_COOKIE },
+      payload: { title: 'Bloqueada' },
+    });
+    expect(liveRes.statusCode).toBe(409);
+    expect(ApiErrorSchema.parse(liveRes.json()).error).toBe('session_not_prepared');
+    await liveApp.close();
+    testApp = undefined;
+
+    const { app: pausedApp, queries } = await startApp(
+      withAuth(({ sql, params }) => {
+        if (sql.includes('from "campaign_members" inner join "campaigns"'))
+          return [['gm', 'sotdl']];
+        if (sql.startsWith('select "id", "number"')) {
+          return [[SESSION_ID, 1, 'Pausada', 'paused', '2026-12-20T20:00:00.000Z', null]];
+        }
+        if (sql.startsWith('update "game_sessions"')) {
+          return [[SESSION_ID, 1, 'Retomada', 'paused', '2026-12-27T20:00:00.000Z', params[3]]];
+        }
+        return [];
+      }),
+    );
+
+    const pausedRes = await request(pausedApp.app, {
+      method: 'PATCH',
+      url: `/api/campaigns/${CAMPAIGN_ID}/sessions/${SESSION_ID}`,
+      headers: { ...OWN_ORIGIN, cookie: SESSION_COOKIE },
+      payload: {
+        title: 'Retomada',
+        scheduledFor: '2026-12-27T20:00:00.000Z',
+        entryOpen: true,
+      },
+    });
+    expect(pausedRes.statusCode).toBe(200);
+    expect(GameSessionSummarySchema.parse(pausedRes.json())).toEqual({
+      id: SESSION_ID,
+      number: 1,
+      title: 'Retomada',
+      status: 'paused',
+      scheduledFor: '2026-12-27T20:00:00.000Z',
+      entryOpenedAt: pausedApp.clock.now().toISOString(),
+    });
+    const updateQuery = queries.find((q) => q.sql.startsWith('update "game_sessions"'));
+    expect(updateQuery?.params).toEqual(expect.arrayContaining(['prepared', 'paused']));
+  });
+
+  it('returns live and paused open sessions in GET /api/campaigns and GET /api/campaigns/:campaignId', async () => {
+    const joinedAt = '2026-12-12T10:00:00.000Z';
+    const { app: listApp, queries: listQueries } = await startApp(
+      withAuth(({ sql }) => {
+        if (sql.includes('from "campaign_members" inner join "campaigns"')) {
+          return [
+            [CAMPAIGN_ID, 'Mesa Ao Vivo', '', 'sotdl', 'gm', joinedAt],
+            [CAMPAIGN_B_ID, 'Mesa Pausada', '', 'free', 'player', joinedAt],
+          ];
+        }
+        if (sql.includes('group by "campaign_members"."campaign_id"')) {
+          return [
+            [CAMPAIGN_ID, 3],
+            [CAMPAIGN_B_ID, 2],
+          ];
+        }
+        if (sql.includes('from "game_sessions"')) {
+          return [
+            [CAMPAIGN_ID, SESSION_ID, 1, 'Sessão Viva', 'live', '2026-12-20T20:00:00.000Z', null],
+            [
+              CAMPAIGN_B_ID,
+              'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+              2,
+              'Sessão Pausada',
+              'paused',
+              '2026-12-22T20:00:00.000Z',
+              null,
+            ],
+          ];
+        }
+        return [];
+      }),
+    );
+
+    const listRes = await request(listApp.app, {
+      url: '/api/campaigns',
+      headers: { cookie: SESSION_COOKIE },
+    });
+    expect(listRes.statusCode).toBe(200);
+    const listBody = CampaignListResponseSchema.parse(listRes.json());
+    expect(listBody.campaigns.map((c) => c.nextSession?.status)).toEqual(['live', 'paused']);
+    const listSessionsQuery = listQueries.find((q) => q.sql.includes('from "game_sessions"'));
+    expect(listSessionsQuery?.params).toEqual(
+      expect.arrayContaining(['prepared', 'live', 'paused']),
+    );
+    await listApp.close();
+    testApp = undefined;
+
+    const { app: detailApp } = await startApp(
+      withAuth(({ sql }) => {
+        if (sql.includes('from "campaign_members" inner join "campaigns"')) {
+          return [
+            [
+              CAMPAIGN_ID,
+              'Mesa Ao Vivo',
+              '',
+              'sotdl',
+              DEFAULT_SOTDL_SETTINGS,
+              true,
+              joinedAt,
+              'player',
+            ],
+          ];
+        }
+        if (sql.includes('from "campaign_members" inner join "users"')) {
+          return [[USER_ID, 'player', joinedAt, USER_NAME, USER_EMAIL]];
+        }
+        if (sql.includes('from "game_sessions"')) {
+          return [
+            [SESSION_ID, 2, 'Sessão Atual', 'paused', '2026-12-22T20:00:00.000Z', null],
+            [
+              'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+              1,
+              'Passada',
+              'completed',
+              '2026-12-15T20:00:00.000Z',
+              null,
+            ],
+          ];
+        }
+        return [];
+      }),
+    );
+
+    const detailRes = await request(detailApp.app, {
+      url: `/api/campaigns/${CAMPAIGN_ID}`,
+      headers: { cookie: SESSION_COOKIE },
+    });
+    expect(detailRes.statusCode).toBe(200);
+    const detail = CampaignDetailSchema.parse(detailRes.json());
+    expect(detail.nextSession).toMatchObject({ id: SESSION_ID, number: 2, status: 'paused' });
+    expect(detail.completedSessions.map((s) => s.number)).toEqual([1]);
+  });
 });

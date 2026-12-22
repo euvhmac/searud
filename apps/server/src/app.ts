@@ -12,8 +12,8 @@ import { registerHealthRoutes } from './http/health';
 import { registerSecurity, trustFrontEnd } from './http/security';
 import { registerSpa } from './http/static';
 import {
+  createDbLiveSessionProvider,
   type LiveSessionProvider,
-  noLiveSessions,
   registerLiveSessionsRoute,
 } from './internal/live-sessions';
 import { registerInviteRoutes } from './invites/routes';
@@ -42,8 +42,8 @@ export interface AppDeps {
    */
   readonly jwks: JWTVerifyGetKey;
   /**
-   * Which game sessions are live, for the deploy lock. Defaults to "none": the S0 has no game
-   * sessions. The S2 passes the real one.
+   * Which game sessions are live, for the deploy lock. Defaults to querying `game_sessions` where
+   * `status = 'live'` in Postgres (S2 spec 5.2, ADR 0006).
    */
   readonly liveSessions?: LiveSessionProvider;
   /** The clock. Defaults to the system clock; tests move it to expire sessions. */
@@ -92,7 +92,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     publicUrl: config.publicUrl,
     deploySaEmail: config.deploySaEmail,
     jwks: deps.jwks,
-    liveSessions: deps.liveSessions ?? noLiveSessions,
+    liveSessions: deps.liveSessions ?? createDbLiveSessionProvider(database.orm),
   });
   registerDiagnosticChannel(app, {
     publicUrl: config.publicUrl,
