@@ -2,18 +2,27 @@ import { describe, expect, it } from 'vitest';
 import {
   ActionDefinitionSchema,
   ActiveEffectInstanceSchema,
+  ActorSheetSchema,
   AtomicEffectSchema,
+  buildActorFormulaContext,
   collectReferencedAttributes,
+  computeSotdlDerivedStats,
   createSeededRng,
   createSequenceRng,
   DiceFormulaStringSchema,
   EffectDefinitionSchema,
   EffectTriggerRuleSchema,
+  EquipSlotSchema,
   evaluateFormula,
   FormulaEvaluationError,
   FormulaParseError,
   FormulaStringSchema,
+  FreeActorSheetSchema,
   formatRuleLogEntryPtBr,
+  InventoryItemInstanceSchema,
+  ItemDefinitionSchema,
+  instantiateCharacterFromClass,
+  instantiateCreature,
   LogOriginSchema,
   MAX_FORMULA_LENGTH,
   PACKAGE_NAME,
@@ -24,8 +33,12 @@ import {
   RuleLogEntrySchema,
   resolveBoonsAndBanes,
   SlugIdSchema,
+  SOTDL_ALLOWED_FORMULA_PATHS,
   SOTDL_ATTRIBUTE_IDS,
+  SotdlActorSheetSchema,
   SotdlAttributeIdSchema,
+  SotdlClassSchema,
+  SotdlCreatureSchema,
   TagIdSchema,
   TargetSelectorSchema,
   TriggerEventSchema,
@@ -159,5 +172,93 @@ describe('@searud/rules', () => {
       origin: { kind: 'effect', id: 'bleeding', label: 'sangramento' },
     });
     expect(formatRuleLogEntryPtBr(logEntry)).toBe('Baldo tomou 3 de dano, origem: sangramento');
+  });
+
+  it('re-exports SotDL and Free actor sheets, items, classes, creatures, derived stats, and @bindings', () => {
+    expect(EquipSlotSchema.parse('main_hand')).toBe('main_hand');
+    const sword = ItemDefinitionSchema.parse({
+      id: 'iron_sword',
+      name: 'Espada de Ferro',
+      rarity: 'common',
+      category: 'weapon',
+      equipSlot: 'main_hand',
+      visualIcon: 'iron_sword',
+      handPieceKey: 'hand_iron_sword',
+    });
+    expect(
+      InventoryItemInstanceSchema.parse({
+        instanceId: 'inv-1',
+        itemId: sword.id,
+        quantity: 1,
+        equippedSlot: 'main_hand',
+      }).equippedSlot,
+    ).toBe('main_hand');
+
+    const cls = SotdlClassSchema.parse({
+      id: 'frontier_warrior',
+      name: 'Guerreiro da Fronteira',
+      visualArchetype: 'warrior',
+      armorStyles: [
+        { id: 'leather', name: 'Couro', visualKey: 'warrior_leather' },
+        { id: 'mail', name: 'Malha', visualKey: 'warrior_mail' },
+      ],
+      startingAttributes: { strength: 12, agility: 11, intellect: 9, will: 10 },
+      startingHp: 14,
+      startingSpeed: 5,
+      startingEquipmentIds: [sword.id],
+    });
+    const hero = instantiateCharacterFromClass(cls, {
+      id: 'hero-1',
+      name: 'Baldo',
+      itemCatalog: { [sword.id]: sword },
+    });
+    expect(SotdlActorSheetSchema.parse(hero).kind).toBe('character');
+    expect(computeSotdlDerivedStats(hero, { [sword.id]: sword }).agilityMod).toBe(1);
+
+    const creatureBlueprint = SotdlCreatureSchema.parse({
+      id: 'ash_hound',
+      name: 'Cão das Cinzas',
+      visualModel: 'ash_hound',
+      difficulty: 10,
+      attributes: { strength: 11, agility: 12, intellect: 6, will: 9 },
+      maxHp: 12,
+      defense: 12,
+      speed: 7,
+      actions: [
+        {
+          id: 'bite',
+          name: 'Mordida',
+          target: { kind: 'target' },
+          resolution: {
+            kind: 'attack',
+            attackAttribute: 'agility',
+            defenseStat: 'defense',
+            onHit: [
+              {
+                kind: 'deal_damage',
+                target: { kind: 'target' },
+                amount: '1d6',
+                damageType: 'piercing',
+              },
+            ],
+          },
+        },
+      ],
+    });
+    const creature = instantiateCreature(creatureBlueprint, { id: 'hound-1' });
+    expect(ActorSheetSchema.parse(creature).ruleset).toBe('sotdl');
+
+    const freeActor = FreeActorSheetSchema.parse({
+      id: 'free-1',
+      name: 'Lira',
+      kind: 'character',
+      customStats: { courage: 2 },
+    });
+    const freeContext = buildActorFormulaContext(freeActor);
+    expect(
+      evaluateFormula('1d20 + @custom.courage', freeContext, createSequenceRng([10])).total,
+    ).toBe(12);
+    expect(SOTDL_ALLOWED_FORMULA_PATHS).toContain('agility');
+    expect(SOTDL_ALLOWED_FORMULA_PATHS).toContain('agility_score');
   });
 });
