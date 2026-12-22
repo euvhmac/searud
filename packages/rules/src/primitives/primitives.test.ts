@@ -416,20 +416,34 @@ describe('ActionDefinitionSchema', () => {
       resolution: {
         kind: 'challenge',
         attribute: 'agility',
-        onSuccess: [
-          {
-            kind: 'remove_effect',
-            target: { kind: 'self' },
-            tag: 'bleed',
-            mode: 'oldest',
-          },
-        ],
+        onSuccess: [],
       },
     });
     expect(challenge.resolution.kind).toBe('challenge');
     if (challenge.resolution.kind === 'challenge') {
       expect(challenge.resolution.targetNumber).toBe(10);
+      expect(challenge.resolution.onSuccess).toEqual([]);
     }
+
+    const resistChallenge = ActionDefinitionSchema.parse({
+      id: 'resist_poison_fumes',
+      name: 'Resistir aos Vapores',
+      target: { kind: 'self' },
+      resolution: {
+        kind: 'challenge',
+        attribute: 'strength',
+        onSuccess: [],
+        onFailure: [
+          {
+            kind: 'deal_damage',
+            target: { kind: 'self' },
+            amount: '1d3',
+            damageType: 'poison',
+          },
+        ],
+      },
+    });
+    expect(resistChallenge.resolution.kind).toBe('challenge');
 
     const automatic = ActionDefinitionSchema.parse({
       id: 'apply_boiled_bandage',

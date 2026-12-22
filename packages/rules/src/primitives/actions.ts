@@ -104,8 +104,9 @@ export const ChallengeResolutionSchema = z
     banes: z.number().int().min(0).max(10).optional().meta({
       description: 'Inherent banes imposed by this challenge action (0-10).',
     }),
-    onSuccess: z.array(AtomicEffectSchema).min(1).max(10).meta({
-      description: 'Ordered atomic effects executed when the challenge succeeds (1-10).',
+    onSuccess: z.array(AtomicEffectSchema).max(10).meta({
+      description:
+        'Ordered atomic effects executed when the challenge succeeds (0-10; may be empty for resist or narrative checks).',
     }),
     onFailure: z.array(AtomicEffectSchema).max(10).optional().meta({
       description: 'Optional atomic effects executed when the challenge fails (0-10).',
