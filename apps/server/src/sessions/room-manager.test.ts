@@ -587,4 +587,56 @@ describe('SessionRoomManager (unit)', () => {
     expect(appRooms.getCachedRoomCount()).toBe(0);
     manager.closeAll();
   });
+
+  it('re-acquires room if invalidated before join enters queue and closes in-flight joins with 1012 on closeAll', async () => {
+    const store = createStore();
+    const repo = createFakeRepo(new Map([[SESSION_ID, store]]));
+    const manager = new SessionRoomManager({ repo, now: () => BASE_TIME });
+
+    // Pre-cache an idle room, start joinRoom, then synchronously invalidate the idle room before
+    // joinRoom's microtask continuation enters the room queue.
+    await manager.getOrHydrateRoom(SESSION_ID);
+    const sub1 = createFakeSubscriber('sub-race', GM);
+    const joinPromise = manager.joinRoom(SESSION_ID, sub1);
+    expect(manager.invalidateIdleRoom(SESSION_ID)).toBe(true);
+
+    const joined = await joinPromise;
+    expect(joined.kind).toBe('joined');
+    expect(manager.hasCachedRoom(SESSION_ID)).toBe(true);
+
+    // Subscriber must be registered on the active room (not a detached entry) so broadcasts reach it.
+    sub1.messages.length = 0;
+    const cmdRes = await manager.executeCommand(SESSION_ID, GM, {
+      type: 'stage.set_scene',
+      commandId: makeUuid(50),
+      title: 'Sala Ativa',
+      subtitle: '',
+    });
+    expect(cmdRes.ok).toBe(true);
+    expect(sub1.messages).toHaveLength(1);
+
+    // Now simulate closeAll() arriving while a second join is awaiting loadActiveCampaignMembers.
+    let releaseMembers: (() => void) | undefined;
+    const membersGate = new Promise<void>((resolve) => {
+      releaseMembers = resolve;
+    });
+    const originalLoadMembers = repo.loadActiveCampaignMembers;
+    repo.loadActiveCampaignMembers = vi.fn(async (campaignId: string) => {
+      await membersGate;
+      return originalLoadMembers(campaignId);
+    });
+
+    const sub2 = createFakeSubscriber('sub-closing', PLAYER_1);
+    const closingJoin = manager.joinRoom(SESSION_ID, sub2);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    manager.closeAll();
+    releaseMembers?.();
+
+    const joinAfterClose = await closingJoin;
+    expect(joinAfterClose.kind).toBe('not_found');
+    expect(sub2.messages).toEqual([]);
+    expect(sub2.closed).toEqual([{ code: CLOSE_SERVICE_RESTART, reason: 'server shutting down' }]);
+  });
 });

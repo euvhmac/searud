@@ -297,9 +297,7 @@ export class SessionRoomManager {
     sessionId: string,
     task: (room: SessionRoomView) => Promise<T>,
   ): Promise<T | undefined> {
-    const entry = await this.getOrHydrateEntry(sessionId);
-    if (entry === undefined) return undefined;
-    return this.runSerialized(entry, () => task(this.toView(entry)));
+    return this.runOnRoom(sessionId, (entry) => task(this.toView(entry)));
   }
 
   /**
@@ -312,80 +310,114 @@ export class SessionRoomManager {
     subscriber: SessionRoomSubscriber,
     afterSeq = 0,
   ): Promise<JoinSessionRoomResult> {
-    const entry = await this.getOrHydrateEntry(sessionId);
-    if (entry === undefined) return { kind: 'not_found' };
-
-    return this.runSerialized(entry, async () => {
-      if (entry.state.status === 'completed') {
-        return {
-          kind: 'completed',
-          session: entry.session,
-          state: entry.state,
-        };
-      }
-
-      entry.members = await this.repo.loadActiveCampaignMembers(entry.campaignId);
-      const viewer = { userId: subscriber.userId, role: subscriber.role } as const;
-      const normalizedAfterSeq = Number.isInteger(afterSeq) && afterSeq >= 0 ? afterSeq : 0;
-      const canReplay =
-        normalizedAfterSeq > 0 &&
-        normalizedAfterSeq <= entry.state.lastSeq &&
-        entry.state.lastSeq - normalizedAfterSeq <= MAX_REPLAY_GAP;
-
-      let replayEvents: ProjectedSessionEvent[] | undefined;
-      if (canReplay) {
-        const missed =
-          sliceRecentEvents(entry, normalizedAfterSeq, entry.state.lastSeq) ??
-          (await this.repo.loadSessionEventsAfterSeq(
+    const result = await this.runOnRoom(
+      sessionId,
+      async (entry): Promise<JoinSessionRoomResult> => {
+        if (this.closed) {
+          safeClose(
+            subscriber,
+            CLOSE_SERVICE_RESTART,
+            'server shutting down',
+            this.logger,
             sessionId,
-            normalizedAfterSeq,
-            entry.state.lastSeq,
-          ));
-        replayEvents = [];
-        for (const event of missed) {
-          const projected = projectSessionEvent(event, viewer);
-          if (projected !== null) {
-            replayEvents.push(projected);
+          );
+          return { kind: 'not_found' };
+        }
+
+        if (entry.state.status === 'completed') {
+          return {
+            kind: 'completed',
+            session: entry.session,
+            state: entry.state,
+          };
+        }
+
+        entry.members = await this.repo.loadActiveCampaignMembers(entry.campaignId);
+        if (this.closed) {
+          safeClose(
+            subscriber,
+            CLOSE_SERVICE_RESTART,
+            'server shutting down',
+            this.logger,
+            sessionId,
+          );
+          return { kind: 'not_found' };
+        }
+
+        const viewer = { userId: subscriber.userId, role: subscriber.role } as const;
+        const normalizedAfterSeq = Number.isInteger(afterSeq) && afterSeq >= 0 ? afterSeq : 0;
+        const canReplay =
+          normalizedAfterSeq > 0 &&
+          normalizedAfterSeq <= entry.state.lastSeq &&
+          entry.state.lastSeq - normalizedAfterSeq <= MAX_REPLAY_GAP;
+
+        let replayEvents: ProjectedSessionEvent[] | undefined;
+        if (canReplay) {
+          const missed =
+            sliceRecentEvents(entry, normalizedAfterSeq, entry.state.lastSeq) ??
+            (await this.repo.loadSessionEventsAfterSeq(
+              sessionId,
+              normalizedAfterSeq,
+              entry.state.lastSeq,
+            ));
+          if (this.closed) {
+            safeClose(
+              subscriber,
+              CLOSE_SERVICE_RESTART,
+              'server shutting down',
+              this.logger,
+              sessionId,
+            );
+            return { kind: 'not_found' };
+          }
+          replayEvents = [];
+          for (const event of missed) {
+            const projected = projectSessionEvent(event, viewer);
+            if (projected !== null) {
+              replayEvents.push(projected);
+            }
           }
         }
-      }
 
-      const wasConnected = hasSubscriberForUser(entry, subscriber.userId);
-      entry.subscribers.set(subscriber.id, subscriber);
-      const presence = buildPresence(entry);
+        const wasConnected = hasSubscriberForUser(entry, subscriber.userId);
+        entry.subscribers.set(subscriber.id, subscriber);
+        const presence = buildPresence(entry);
 
-      const welcome: WsSessionWelcomeMessage =
-        replayEvents !== undefined
-          ? {
-              type: 'welcome',
-              protocolVersion: SESSION_PROTOCOL_VERSION,
-              mode: 'replay',
-              seq: entry.state.lastSeq,
-              events: replayEvents,
-              presence,
-            }
-          : {
-              type: 'welcome',
-              protocolVersion: SESSION_PROTOCOL_VERSION,
-              mode: 'snapshot',
-              seq: entry.state.lastSeq,
-              state: projectSessionState(entry.state, viewer),
-              presence,
-            };
+        const welcome: WsSessionWelcomeMessage =
+          replayEvents !== undefined
+            ? {
+                type: 'welcome',
+                protocolVersion: SESSION_PROTOCOL_VERSION,
+                mode: 'replay',
+                seq: entry.state.lastSeq,
+                events: replayEvents,
+                presence,
+              }
+            : {
+                type: 'welcome',
+                protocolVersion: SESSION_PROTOCOL_VERSION,
+                mode: 'snapshot',
+                seq: entry.state.lastSeq,
+                state: projectSessionState(entry.state, viewer),
+                presence,
+              };
 
-      safeSend(subscriber, welcome, this.logger, sessionId);
+        safeSend(subscriber, welcome, this.logger, sessionId);
 
-      if (!wasConnected) {
-        this.broadcastPresence(entry, presence, subscriber.id);
-      }
+        if (!wasConnected) {
+          this.broadcastPresence(entry, presence, subscriber.id);
+        }
 
-      return {
-        kind: 'joined',
-        welcome,
-        presence,
-        session: entry.session,
-      };
-    });
+        return {
+          kind: 'joined',
+          welcome,
+          presence,
+          session: entry.session,
+        };
+      },
+    );
+
+    return result ?? { kind: 'not_found' };
   }
 
   /**
@@ -427,12 +459,7 @@ export class SessionRoomManager {
     actor: SessionParticipant,
     command: SessionCommand,
   ): Promise<CommitSessionCommandResult> {
-    const entry = await this.getOrHydrateEntry(sessionId);
-    if (entry === undefined) {
-      return { ok: false, code: 'invalid_state', message: 'Sessão não encontrada.' };
-    }
-
-    return this.runSerialized(entry, async () => {
+    const outcome = await this.runOnRoom(sessionId, async (entry) => {
       let result: CommitSessionCommandResult;
       try {
         result = await this.repo.commitSessionCommand({
@@ -451,7 +478,7 @@ export class SessionRoomManager {
           ok: false,
           code: 'internal_error',
           message: 'Não foi possível salvar a ação. Tente novamente.',
-        };
+        } as const;
       }
 
       if (!result.ok) {
@@ -475,6 +502,8 @@ export class SessionRoomManager {
 
       return result;
     });
+
+    return outcome ?? { ok: false, code: 'invalid_state', message: 'Sessão não encontrada.' };
   }
 
   /**
@@ -637,6 +666,19 @@ export class SessionRoomManager {
 
     this.inflightHydrations.set(sessionId, hydration);
     return hydration;
+  }
+
+  private async runOnRoom<T>(
+    sessionId: string,
+    task: (entry: SessionRoomEntry) => Promise<T>,
+  ): Promise<T | undefined> {
+    while (!this.closed) {
+      const entry = await this.getOrHydrateEntry(sessionId);
+      if (entry === undefined || this.closed) return undefined;
+      if (this.rooms.get(sessionId) !== entry) continue;
+      return this.runSerialized(entry, () => task(entry));
+    }
+    return undefined;
   }
 
   private runSerialized<T>(entry: SessionRoomEntry, task: () => Promise<T>): Promise<T> {

@@ -81,7 +81,10 @@ export function registerSessionRoutes(scope: FastifyInstance, deps: SessionRoute
 
     const body: SessionBootstrapResponse = SessionBootstrapResponseSchema.parse({
       session: sessionDetail,
-      campaign: context.campaign,
+      campaign: {
+        ...context.campaign,
+        rulesetLocked: context.campaign.rulesetLocked || room.state.startedAt !== null,
+      },
       viewer: context.viewer,
       members: [...context.members],
       state: projectSessionState(room.state, context.viewer),
