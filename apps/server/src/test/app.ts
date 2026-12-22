@@ -5,6 +5,7 @@ import { type Env, loadServerConfig, type ServerConfig } from '../config';
 import { createDatabase, type Database } from '../db/client';
 import { type LiveSessionProvider, noLiveSessions } from '../internal/live-sessions';
 import { createLogger } from '../logger';
+import { createDbSessionRoomRepository, SessionRoomManager } from '../sessions/room-manager';
 import { closedPort } from './db';
 import { FakeOidc, TestClock } from './fakes';
 
@@ -46,6 +47,7 @@ export function testConfig(
 export interface TestApp {
   readonly app: FastifyInstance;
   readonly database: Database;
+  readonly sessionRooms: SessionRoomManager;
   /** The Google the app talks to: tell it who logs in, or make it fail. */
   readonly oidc: FakeOidc;
   /** The app's clock; move it to expire sessions. */
@@ -69,6 +71,8 @@ export interface TestAppOptions {
    * (preserving DB-free unit tests), or the real Postgres provider when `database` is provided.
    */
   readonly liveSessions?: LiveSessionProvider;
+  /** Optional `SessionRoomManager` override for tests that inspect room state or subscribers. */
+  readonly sessionRooms?: SessionRoomManager;
 }
 
 /** A Google that publishes no keys: every ID token fails to verify against it. */
@@ -92,6 +96,13 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   const config = testConfig(options.env);
   const oidc = new FakeOidc(`${config.publicUrl}/auth/callback`);
   const clock = new TestClock();
+  const sessionRooms =
+    options.sessionRooms ??
+    new SessionRoomManager({
+      repo: createDbSessionRoomRepository(database.orm),
+      now: clock.now,
+      logger,
+    });
 
   let app: FastifyInstance;
   try {
@@ -103,6 +114,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
       jwks: options.jwks ?? NO_GOOGLE_KEYS,
       liveSessions:
         options.liveSessions ?? (options.database === undefined ? noLiveSessions : undefined),
+      sessionRooms,
       now: clock.now,
     });
   } catch (error) {
@@ -113,6 +125,7 @@ export async function createTestApp(options: TestAppOptions = {}): Promise<TestA
   return {
     app,
     database,
+    sessionRooms,
     oidc,
     clock,
     logLines,

@@ -19,6 +19,8 @@ import {
 import { registerInviteRoutes } from './invites/routes';
 import type { AppLogger } from './logger';
 import { registerPreferencesRoutes } from './preferences/routes';
+import { createDbSessionRoomRepository, SessionRoomManager } from './sessions/room-manager';
+import { registerSessionRoutes } from './sessions/routes';
 import { registerDiagnosticChannel, WS_MAX_PAYLOAD_BYTES } from './ws/diagnostic';
 
 /** Requests per minute per IP on `/api/*`. In memory: one instance (max-instances = 1). */
@@ -46,6 +48,11 @@ export interface AppDeps {
    * `status = 'live'` in Postgres (S2 spec 5.2, ADR 0006).
    */
   readonly liveSessions?: LiveSessionProvider;
+  /**
+   * In-memory cache of live session rooms. Defaults to a new `SessionRoomManager` backed by
+   * `database.orm`; injected in tests that inspect or attach subscribers directly.
+   */
+  readonly sessionRooms?: SessionRoomManager;
   /** The clock. Defaults to the system clock; tests move it to expire sessions. */
   readonly now?: () => Date;
 }
@@ -74,6 +81,19 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   await registerSecurity(app, config);
   await app.register(websocket, { options: { maxPayload: WS_MAX_PAYLOAD_BYTES } });
 
+  const sessionRooms =
+    deps.sessionRooms ??
+    new SessionRoomManager({
+      repo: createDbSessionRoomRepository(database.orm),
+      now,
+      logger: deps.logger,
+    });
+
+  // Close all live session WebSockets with 1012 before Fastify finishes shutting down (ADR 0005).
+  app.addHook('onClose', () => {
+    sessionRooms.closeAll();
+  });
+
   registerHealthRoutes(app, { appVersion: config.appVersion, pool: database.pool });
   await registerAuth(app, { config, database, oidc, now });
   // Its own scope, so the API rate limit covers every route under /api and nothing else.
@@ -83,7 +103,8 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       const guardDeps = { isProduction: config.isProduction, database, now };
       registerMeRoute(scope, guardDeps);
       registerPreferencesRoutes(scope, guardDeps);
-      registerCampaignRoutes(scope, guardDeps);
+      registerCampaignRoutes(scope, { ...guardDeps, sessionRooms });
+      registerSessionRoutes(scope, { ...guardDeps, sessionRooms });
       await registerInviteRoutes(scope, guardDeps);
     },
     { prefix: '/api' },
