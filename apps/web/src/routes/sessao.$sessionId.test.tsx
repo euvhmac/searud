@@ -7,9 +7,14 @@ import type {
 } from '@searud/shared';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { StrictMode, useSyncExternalStore } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ChroniclePanel } from '../components/session/ChroniclePanel';
+import { GmControlsBar } from '../components/session/GmControlsBar';
 import { OPENING_CURTAIN_DURATION_MS } from '../components/session/OpeningCurtain';
+import { StageBoard } from '../components/session/StageBoard';
 import { applyGraphicsQuality } from '../lib/preferences';
+import { createSessionClient, type SessionClient } from '../lib/session-ws';
 import { createAppRouter } from '../router';
 import { type FakeSocket, socketAt, stubWebSocket } from '../test/fakes';
 import { stubReducedMotion } from '../test/media';
@@ -146,6 +151,76 @@ function renderAt(path: string) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   const result = render(<RouterProvider router={router} />);
   return { router, ...result };
+}
+
+interface RenderCounts {
+  main: number;
+  controls: number;
+  chronicle: number;
+}
+
+function TrackedControls({
+  canUndo,
+  nextUndoLabel,
+  counts,
+}: {
+  canUndo: boolean;
+  nextUndoLabel: string | null;
+  counts: RenderCounts;
+}) {
+  counts.controls += 1;
+  return (
+    <GmControlsBar
+      status="live"
+      canUndo={canUndo}
+      nextUndoLabel={nextUndoLabel}
+      disabled={false}
+      onUndo={() => {}}
+      onPause={() => {}}
+      onResume={() => {}}
+      onComplete={() => {}}
+    />
+  );
+}
+
+function TrackedChronicle({
+  entries,
+  counts,
+}: {
+  entries: ProjectedSessionState['chronicle'];
+  counts: RenderCounts;
+}) {
+  counts.chronicle += 1;
+  return <ChroniclePanel entries={entries} members={allMembers} isGm />;
+}
+
+function EphemeralIsolationHarness({
+  client,
+  counts,
+}: {
+  client: SessionClient;
+  counts: RenderCounts;
+}) {
+  counts.main += 1;
+  const snapshot = useSyncExternalStore(client.subscribe, client.getSnapshot, client.getSnapshot);
+  return (
+    <>
+      <TrackedControls
+        canUndo={snapshot.state.canUndo}
+        nextUndoLabel={snapshot.state.nextUndoLabel}
+        counts={counts}
+      />
+      <TrackedChronicle entries={snapshot.state.chronicle} counts={counts} />
+      <StageBoard
+        client={client}
+        viewerUserId={gmUser.id}
+        viewerRole="gm"
+        status={snapshot.state.status}
+        scene={snapshot.state.scene}
+        isConnected={snapshot.connectionStatus === 'connected'}
+      />
+    </>
+  );
 }
 
 describe('/sessao/$sessionId route', () => {
@@ -303,6 +378,10 @@ describe('/sessao/$sessionId route', () => {
     });
     fireEvent.click(within(sceneForm).getByRole('button', { name: 'Salvar cena' }));
 
+    // Inputs keep the submitted draft instead of flashing back to the previous scene before echo.
+    expect((within(sceneForm).getByLabelText('Título da cena') as HTMLInputElement).value).toBe(
+      'Portões da Cidadela',
+    );
     expect(socket.sentMessages.at(-1)).toMatchObject({
       type: 'command',
       command: {
@@ -624,7 +703,9 @@ describe('/sessao/$sessionId route', () => {
     });
     expect(document.querySelectorAll('.session-stage__ruler-line')).toHaveLength(2);
 
+    const sentBeforeEscape = socket.sentMessages.length;
     fireEvent.keyDown(stageSurface, { key: 'Escape' });
+    expect(socket.sentMessages).toHaveLength(sentBeforeEscape + 1);
     expect(socket.sentMessages.at(-1)).toMatchObject({
       type: 'ephemeral',
       payload: { kind: 'ruler.clear' },
@@ -830,5 +911,101 @@ describe('/sessao/$sessionId route', () => {
       `/campanhas/${campaignId}`,
     );
     expect(sockets).toHaveLength(0);
+  });
+
+  it('survives React 19 StrictMode double mount/unmount cleanly with one active socket', async () => {
+    const sockets = stubWebSocket();
+    const bootstrap = makeBootstrap({ role: 'player' });
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(async (input, init) => {
+        const key = `${init?.method ?? 'GET'} ${String(input)}`;
+        if (key === 'GET /api/me') return jsonResponse(200, { user: playerUser });
+        if (key === `GET /api/sessions/${sessionId}`) return jsonResponse(200, bootstrap);
+        if (key === 'GET /api/notifications') return jsonResponse(200, { invites: [] });
+        throw new Error(`unexpected request: ${key}`);
+      }),
+    );
+
+    const router = createAppRouter(
+      createMemoryHistory({ initialEntries: [`/sessao/${sessionId}`] }),
+    );
+    render(
+      <StrictMode>
+        <RouterProvider router={router} />
+      </StrictMode>,
+    );
+
+    await screen.findByText('Antessala');
+    expect(sockets).toHaveLength(2);
+    expect(socketAt(sockets, 0).closedByClientWith).toBe(1000);
+
+    const activeSocket = socketAt(sockets, 1);
+    openWithSnapshot(activeSocket, bootstrap.state);
+    expect(screen.getByText('Conectado')).toBeTruthy();
+
+    sendServerMessage(activeSocket, {
+      type: 'event',
+      event: {
+        id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        sessionId,
+        seq: 3,
+        type: 'participant.ready_changed',
+        actorUserId: playerUser.id,
+        actorDisplayName: 'Baldo',
+        audience: { scope: 'public' },
+        createdAt: '2026-12-22T22:02:00.000Z',
+        payload: { userId: playerUser.id, displayName: 'Baldo', ready: true },
+      },
+    });
+    expect(screen.getByText('2 de 3 na sala · 1 de 2 prontos')).toBeTruthy();
+  });
+
+  it('isolates high-frequency ephemeral cursor/ruler traffic to StageBoard without re-rendering siblings (R09)', () => {
+    const sockets = stubWebSocket();
+    const state = makeState({
+      status: 'live',
+      startedAt: '2026-12-22T22:00:00.000Z',
+      lastSeq: 5,
+      canUndo: true,
+      nextUndoLabel: 'Desfazer nota na crônica',
+    });
+    const client = createSessionClient({
+      sessionId,
+      viewer: { userId: gmUser.id, role: 'gm' },
+      initialState: state,
+      initialPresence: defaultPresence,
+      location: { protocol: 'https:', host: 'searud.example.com' },
+    });
+    const socket = socketAt(sockets, 0);
+    openWithSnapshot(socket, state);
+
+    const counts: RenderCounts = { main: 0, controls: 0, chronicle: 0 };
+    const { unmount } = render(<EphemeralIsolationHarness client={client} counts={counts} />);
+    expect(counts).toEqual({ main: 1, controls: 1, chronicle: 1 });
+
+    for (let i = 0; i < 5; i += 1) {
+      sendServerMessage(socket, {
+        type: 'ephemeral',
+        event: {
+          kind: 'cursor.move',
+          userId: playerUser.id,
+          displayName: 'Baldo',
+          role: 'player',
+          x: 10 + i * 5,
+          y: 20 + i * 5,
+        },
+      });
+    }
+
+    const cursorEl = document.querySelector('.session-stage__cursor') as HTMLElement | null;
+    expect(cursorEl).not.toBeNull();
+    expect(cursorEl?.style.getPropertyValue('--cursor-x')).toBe('30%');
+    expect(cursorEl?.style.getPropertyValue('--cursor-y')).toBe('40%');
+    expect(counts).toEqual({ main: 1, controls: 1, chronicle: 1 });
+
+    unmount();
+    client.stop();
   });
 });

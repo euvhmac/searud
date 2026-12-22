@@ -30,6 +30,7 @@ const EMPTY_EPHEMERAL: SessionEphemeralSnapshot = {
 };
 
 const NOOP_SUBSCRIBE = () => () => {};
+const GET_EMPTY_EPHEMERAL = () => EMPTY_EPHEMERAL;
 const KEYBOARD_RULER_STEP = 5;
 
 const DISTANCE_FORMATTER = new Intl.NumberFormat('pt-BR', {
@@ -89,8 +90,8 @@ export function StageBoard({
 }: StageBoardProps) {
   const ephemeral = useSyncExternalStore(
     client ? client.subscribeEphemeral : NOOP_SUBSCRIBE,
-    client ? client.getEphemeralSnapshot : () => EMPTY_EPHEMERAL,
-    () => EMPTY_EPHEMERAL,
+    client ? client.getEphemeralSnapshot : GET_EMPTY_EPHEMERAL,
+    GET_EMPTY_EPHEMERAL,
   );
 
   const isPaused = status === 'paused';
@@ -99,10 +100,12 @@ export function StageBoard({
   const [rulerMode, setRulerMode] = useState(false);
   const [localRuler, setLocalRuler] = useState<RulerCoords | null>(null);
   const isDraggingRulerRef = useRef(false);
+  const rulerOriginRef = useRef<{ x: number; y: number } | null>(null);
   const surfaceRef = useRef<HTMLDivElement | null>(null);
 
   const clearLocalRuler = useCallback(() => {
     isDraggingRulerRef.current = false;
+    rulerOriginRef.current = null;
     setLocalRuler(null);
     client?.sendRulerClear();
   }, [client]);
@@ -111,6 +114,7 @@ export function StageBoard({
   useEffect(() => {
     if (status !== 'live') {
       isDraggingRulerRef.current = false;
+      rulerOriginRef.current = null;
       setLocalRuler(null);
       setRulerMode(false);
     }
@@ -122,7 +126,7 @@ export function StageBoard({
       return;
     }
     const handleWindowKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key !== 'Escape') {
+      if (event.key !== 'Escape' || event.defaultPrevented) {
         return;
       }
       if (localRuler !== null) {
@@ -159,6 +163,7 @@ export function StageBoard({
       endY: point.y,
     };
     isDraggingRulerRef.current = true;
+    rulerOriginRef.current = point;
     setLocalRuler(nextRuler);
     client.sendRulerUpdate(nextRuler);
     if (typeof event.currentTarget.setPointerCapture === 'function') {
@@ -175,10 +180,10 @@ export function StageBoard({
       return;
     }
     const point = pointerToBoardCoords(event, surfaceRef.current);
-    if (isDraggingRulerRef.current && localRuler !== null) {
+    if (isDraggingRulerRef.current && rulerOriginRef.current !== null) {
       const nextRuler: RulerCoords = {
-        startX: localRuler.startX,
-        startY: localRuler.startY,
+        startX: rulerOriginRef.current.x,
+        startY: rulerOriginRef.current.y,
         endX: point.x,
         endY: point.y,
       };
@@ -194,6 +199,7 @@ export function StageBoard({
       return;
     }
     isDraggingRulerRef.current = false;
+    rulerOriginRef.current = null;
     if (typeof event.currentTarget.releasePointerCapture === 'function') {
       try {
         event.currentTarget.releasePointerCapture(event.pointerId);
@@ -218,6 +224,7 @@ export function StageBoard({
     }
     if (event.key === 'Escape') {
       event.preventDefault();
+      event.stopPropagation();
       if (localRuler !== null) {
         clearLocalRuler();
       } else if (rulerMode) {

@@ -1,5 +1,5 @@
 import type { ChronicleEntry, EventAudience, SessionParticipant, StageScene } from '@searud/shared';
-import { type FormEvent, useEffect, useId, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { ChoiceCard, type ChoiceCardOption } from '../ui/ChoiceCard';
@@ -50,8 +50,14 @@ export function ChroniclePanel({
   onUpdateScene,
 }: ChroniclePanelProps) {
   const selectId = useId();
-  const playerMembers = members.filter((member) => member.role === 'player');
-  const memberNameById = new Map(members.map((member) => [member.userId, member.displayName]));
+  const playerMembers = useMemo(
+    () => members.filter((member) => member.role === 'player'),
+    [members],
+  );
+  const memberNameById = useMemo(
+    () => new Map(members.map((member) => [member.userId, member.displayName])),
+    [members],
+  );
 
   const [audienceMode, setAudienceMode] = useState<AudienceMode>('public');
   const [recipientId, setRecipientId] = useState<string>(() => playerMembers[0]?.userId ?? '');

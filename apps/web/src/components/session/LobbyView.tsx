@@ -4,7 +4,7 @@ import type {
   SessionPresenceMember,
   StageScene,
 } from '@searud/shared';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { formatCampaignRole, formatRulesetFull } from '../campaign/labels';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -92,9 +92,16 @@ export function LobbyView({
   const [sceneTitle, setSceneTitle] = useState(scene.title);
   const [sceneSubtitle, setSceneSubtitle] = useState(scene.subtitle);
   const [sceneDirty, setSceneDirty] = useState(false);
+  const lastAuthoritativeSceneRef = useRef({ title: scene.title, subtitle: scene.subtitle });
 
-  // Sync draft inputs when authoritative scene changes externally (e.g. undo or another GM tab).
+  // Sync draft inputs only when the authoritative scene changes externally (e.g. undo or another
+  // GM tab), so submitting never flashes stale text back before the server event returns.
   useEffect(() => {
+    const prev = lastAuthoritativeSceneRef.current;
+    if (prev.title === scene.title && prev.subtitle === scene.subtitle) {
+      return;
+    }
+    lastAuthoritativeSceneRef.current = { title: scene.title, subtitle: scene.subtitle };
     if (!sceneDirty) {
       setSceneTitle(scene.title);
       setSceneSubtitle(scene.subtitle);
